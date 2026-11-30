@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
-import { isStatus, noStore } from "@/lib/layanan-server";
+import { isStatus, noStore, requestDisplay } from "@/lib/layanan-server";
+import { readPublishedLayanan } from "@/lib/layanan-cms/server";
 
 export const dynamic = "force-dynamic";
 
@@ -24,12 +25,13 @@ export async function GET(request) {
   }
 
   try {
-    const [rows, grouped] = await Promise.all([
+    const [rows, grouped, { data, legacy }] = await Promise.all([
       prisma.serviceRequest.findMany({ where, orderBy: { createdAt: "desc" }, take: 200, include: { events: { orderBy: { createdAt: "asc" } } } }),
       prisma.serviceRequest.groupBy({ by: ["status"], _count: { _all: true } }),
+      readPublishedLayanan(),
     ]);
     const counts = Object.fromEntries(grouped.map((g) => [g.status, g._count._all]));
-    return noStore({ success: true, data: rows, counts });
+    return noStore({ success: true, data: rows.map((row) => ({ ...row, display: requestDisplay(row, legacy) })), counts, statuses: data.statuses });
   } catch (error) {
     console.error("[layanan] admin list", error);
     return noStore({ success: false, error: "Gagal memuat pengajuan. Pastikan migrasi database sudah dijalankan." }, { status: 500 });

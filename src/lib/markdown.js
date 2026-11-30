@@ -4,6 +4,7 @@
  * inline **tebal**, *miring*, `kode`, [teks](url).
  */
 import { slugify } from "./berita-content";
+import { safeWartaLink } from "./warta-config";
 
 const IMG = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/;
 
@@ -100,7 +101,7 @@ export function inline(text = "") {
 
 /** Hanya http(s), mailto, dan tautan internal. */
 export function safeHref(h = "") {
-  return /^(https?:\/\/|mailto:|\/|#)/i.test(h) ? h : "#";
+  return safeWartaLink(h) || /^mailto:[^\s\\]+$/i.test(h) ? h : "#";
 }
 
 /** Teks polos (RSS, meta). */

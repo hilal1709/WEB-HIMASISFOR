@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { readLayananPage } from "@/lib/layanan-cms/server";
 import { CURTAIN_KEY, mergeKontak } from "@/lib/kontak-content";
 import { SiteHeader, Topbar } from "@/components/home/site-header";
 import { SiteFooter } from "@/components/home/site-footer";
@@ -24,11 +25,11 @@ async function getData() {
   try {
     const [row, layanan] = await Promise.all([
       prisma.pageContent.findFirst({ where: { section: "kontak", isActive: true } }),
-      prisma.pageContent.findFirst({ where: { section: "layanan-akademik", isActive: true } }),
+      readLayananPage(),
     ]);
-    return mergeKontak(row, layanan);
+    return mergeKontak(row, layanan.contact);
   } catch {
-    return mergeKontak(null, null);
+    return mergeKontak(null);
   }
 }
 

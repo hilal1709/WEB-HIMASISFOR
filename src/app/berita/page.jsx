@@ -1,48 +1,18 @@
-import { CURTAIN_KEY } from "@/lib/berita-content";
-import { getWarta } from "@/lib/berita-server";
-import { SiteHeader, Topbar } from "@/components/home/site-header";
-import { SiteFooter } from "@/components/home/site-footer";
-import { AosReady } from "@/components/motion/aos-provider";
-import { HeadingStyle } from "@/components/home/shared";
-import { PageCurtain } from "@/components/motion/page-curtain";
-import { WartaProvider } from "@/components/berita/warta-provider";
-import { MastheadHero } from "@/components/berita/masthead-hero";
-import { RubricIndex } from "@/components/berita/rubric-index";
-import { WartaBanner } from "@/components/berita/warta-banner";
-import { RubricPanels } from "@/components/berita/rubric-panels";
-import { EventModal } from "@/components/berita/event-modal";
-import { RedaksiClosing } from "@/components/berita/redaksi-closing";
+import { getWarta, readWartaConfig } from "@/lib/berita-server";
+import { WartaPage } from "@/components/berita/warta-page";
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Warta — Berita, Artikel & Agenda | Sistem Informasi UISI",
-  description: "Kabar kampus, tulisan dosen dan mahasiswa, serta agenda Program Studi Sistem Informasi UISI dalam satu halaman bergaya koran.",
-  alternates: { types: { "application/rss+xml": "/berita/rss.xml" } },
-};
+export async function generateMetadata() {
+  const { seo } = await readWartaConfig();
+  return {
+    title: seo.title,
+    description: seo.description,
+    alternates: { canonical: "/berita", types: { "application/rss+xml": "/berita/rss.xml" } },
+    openGraph: { title: seo.title, description: seo.description, images: seo.image ? [seo.image] : undefined },
+  };
+}
 
-/** Warta SISFOR — tema beranda "Kampus v3", konsep koran kampus broadsheet. */
 export default async function BeritaPage() {
-  const data = await getWarta();
-  return (
-    <div className="kampus" data-aos-wait>
-      <PageCurtain storageKey={CURTAIN_KEY} title="Warta" accent="SISFOR" label="Mencetak edisi hari ini" />
-      <Topbar />
-      <SiteHeader />
-      <WartaProvider data={data}>
-        <HeadingStyle value="masthead">
-          <main>
-            <MastheadHero />
-            <RubricIndex />
-            <WartaBanner />
-            <RubricPanels />
-            <RedaksiClosing />
-          </main>
-          <EventModal />
-        </HeadingStyle>
-      </WartaProvider>
-      <SiteFooter />
-      <AosReady />
-    </div>
-  );
+  return <WartaPage data={await getWarta()} />;
 }

@@ -1,7 +1,8 @@
 "use client";
-import { createContext, useCallback, useContext, useLayoutEffect as useEffect, useMemo, useState } from "react";
-import { PAGE_SIZE, RUBRICS } from "@/lib/berita-content";
+import { createContext, useCallback, useContext, useLayoutEffect as useEffect, useMemo, useRef, useState } from "react";
+import { isBlockVisible, RUBRIC_KEYS } from "@/lib/warta-config";
 import { prefersReducedMotion } from "@/lib/motion";
+import { WartaCopyProvider } from "./warta-copy";
 
 const Ctx = createContext(null);
 export const useWarta = () => useContext(Ctx);
@@ -17,24 +18,42 @@ const matches = (q) => (x) => !q || norm(`${x.title} ${x.excerpt ?? x.summary ??
  * State bersama Warta: rubrik aktif (sinkron `?rubrik=`), kategori (`?kategori=`), kata kunci ber-debounce,
  * jumlah berita tampil, agenda yang dibuka di modal (`#agenda-<slug>`), dan `now` klien (null saat SSR).
  */
-export function WartaProvider({ data, children }) {
-  const [rubric, setRubric] = useState("berita");
+export function WartaProvider({ data, initialRubric, initialEvent, preview = false, children }) {
+  const { config } = data;
+  const pageSize = config.search.pageSize;
+  const defaultRubric = config.rubricOrder[0];
+  const [rubric, setRubric] = useState(initialRubric ?? defaultRubric);
   const [category, setCategory] = useState(null);
   const [rawQuery, setRawQuery] = useState("");
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
-  const [visible, setVisible] = useState(PAGE_SIZE);
-  const [eventSlug, setEventSlug] = useState(null);
+  const [visible, setVisible] = useState(pageSize);
+  const [eventSlug, setEventSlug] = useState(initialEvent ?? null);
   const [now, setNow] = useState(null);
+  const eventTrigger = useRef(null);
+
+  const openEvent = useCallback((slug, trigger) => {
+    if (slug && !eventSlug) eventTrigger.current = trigger ?? document.activeElement;
+    setEventSlug(slug);
+  }, [eventSlug]);
+
+  const restoreEventFocus = useCallback((event) => {
+    const target = eventTrigger.current?.isConnected ? eventTrigger.current : document.querySelector('[data-tab="agenda"]');
+    if (target) {
+      event.preventDefault();
+      requestAnimationFrame(() => target.focus({ preventScroll: true }));
+    }
+    eventTrigger.current = null;
+  }, []);
 
   // URL → state (sekali saat mount)
   useEffect(() => {
     const sp = new URLSearchParams(location.search);
     const r = sp.get("rubrik");
-    if (RUBRICS.some((x) => x.key === r)) setRubric(r);
+    if (RUBRIC_KEYS.includes(r)) setRubric(r);
     if (sp.get("kategori")) setCategory(sp.get("kategori"));
     if (sp.get("q")) setRawQuery(sp.get("q"));
-    const h = decodeURIComponent(location.hash.slice(1));
+    const h = location.hash.slice(1);
     if (h.startsWith("agenda-") && data.events.some((e) => e.slug === h.slice(7))) {
       setRubric("agenda");
       setEventSlug(h.slice(7));
@@ -56,35 +75,41 @@ export function WartaProvider({ data, children }) {
 
   // state → URL (tanpa menambah riwayat)
   useEffect(() => {
-    if (now === null) return;
+    if (now === null || preview) return;
     const sp = new URLSearchParams();
-    if (rubric !== "berita") sp.set("rubrik", rubric);
+    if (rubric !== defaultRubric) sp.set("rubrik", rubric);
     if (category) sp.set("kategori", category);
     if (query) sp.set("q", rawQuery.trim());
     const hash = eventSlug ? `#agenda-${eventSlug}` : "";
     history.replaceState(null, "", `${location.pathname}${sp.size ? `?${sp}` : ""}${hash}`);
-  }, [rubric, category, query, eventSlug, now === null]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [rubric, category, query, eventSlug, now === null, defaultRubric, preview]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pickRubric = useCallback((key, { scroll = false } = {}) => {
     setRubric(key);
     setCategory(null);
-    setVisible(PAGE_SIZE);
+    setVisible(pageSize);
     if (scroll) requestAnimationFrame(() => smoothTo("rubrik"));
-  }, []);
+  }, [pageSize]);
 
   const pickCategory = useCallback((c) => {
     setCategory((cur) => (cur === c ? null : c));
-    setVisible(PAGE_SIZE);
-  }, []);
+    setVisible(pageSize);
+  }, [pageSize]);
 
   const value = useMemo(() => {
     const m = matches(query);
     const berita = data.posts.filter((p) => p.type === "berita");
     const artikel = data.posts.filter((p) => p.type === "artikel");
     // halaman depan: berita utama (featured terbaru, atau terbaru) + dua berita berikutnya
+    const byIds = (items, ids) => [...new Set(ids.split(","))]
+      .map((id) => items.find((p) => String(p.id) === id)).filter(Boolean);
     const lead = berita.find((p) => p.featured) ?? berita[0] ?? null;
-    const front = lead ? [lead, ...berita.filter((p) => p !== lead).slice(0, 2)] : [];
-    const picks = artikel.filter((p) => p.featured);
+    const automaticFront = lead ? [lead, ...berita.filter((p) => p !== lead).slice(0, 2)] : [];
+    const front = !isBlockVisible(config, "masthead") || !config.masthead.showCover ? [] :
+      config.masthead.coverMode === "manual"
+        ? byIds(berita, `${config.masthead.leadId},${config.masthead.sideIds}`).slice(0, 3) : automaticFront;
+    const picks = !config.picks.show ? [] : config.picks.mode === "manual"
+      ? byIds(artikel, config.picks.ids) : artikel.filter((p) => p.featured);
     const results = {
       berita: berita.filter(m),
       artikel: artikel.filter(m),
@@ -92,6 +117,7 @@ export function WartaProvider({ data, children }) {
     };
     return {
       ...data,
+      preview,
       berita,
       artikel,
       front,
@@ -108,12 +134,13 @@ export function WartaProvider({ data, children }) {
       visible,
       setVisible,
       eventSlug,
-      openEvent: setEventSlug,
+      openEvent,
+      restoreEventFocus,
       now,
     };
-  }, [data, rubric, pickRubric, category, pickCategory, rawQuery, query, busy, visible, eventSlug, now]);
+  }, [data, config, preview, rubric, pickRubric, category, pickCategory, rawQuery, query, busy, visible, eventSlug, openEvent, restoreEventFocus, now]);
 
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return <WartaCopyProvider value={config}><Ctx.Provider value={value}>{children}</Ctx.Provider></WartaCopyProvider>;
 }
 
 /** Sorot kata kunci di dalam teks. */

@@ -1,11 +1,14 @@
 "use client";
+import Link from "next/link";
 import { useLayoutEffect as useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/scroll";
+import { wartaText } from "@/lib/warta-config";
+import { useWartaCopy } from "./warta-copy";
 import { fmtDate } from "@/lib/berita-content";
 import { prefersReducedMotion } from "@/lib/motion";
 import { useToast } from "@/components/ui/toast";
 import { LordIcon } from "@/components/media/lord-icon";
-import { Container, PlaceholderTag } from "@/components/home/shared";
+import { Container } from "@/components/home/shared";
 import { cn } from "@/lib/utils";
 import { Cover } from "./cover";
 import { Prose } from "./prose";
@@ -44,6 +47,7 @@ function ReadingProgress({ target }) {
 
 /** Daftar isi sticky (≥ lg) dengan scroll-spy; bagian aktif ditandai garis emas. */
 function Toc({ toc }) {
+  const { reader: copy } = useWartaCopy();
   const [active, setActive] = useState(toc[0]?.id);
   useEffect(() => {
     const els = toc.map((t) => document.getElementById(t.id)).filter(Boolean);
@@ -60,8 +64,8 @@ function Toc({ toc }) {
   }, [toc]);
   if (toc.length < 2) return null;
   return (
-    <nav aria-label="Daftar isi" className="sticky top-28">
-      <p className="kicker text-text/45">Di tulisan ini</p>
+    <nav aria-label={copy.toc} className="sticky top-28">
+      <p className="kicker text-text/45">{copy.tocTitle}</p>
       <ol className="mt-4 border-l border-line">
         {toc.map((t) => (
           <li key={t.id}>
@@ -93,6 +97,7 @@ function Toc({ toc }) {
  */
 function ShareButton({ post }) {
   const toast = useToast();
+  const { reader: copy } = useWartaCopy();
   const [done, setDone] = useState(false);
   const share = async () => {
     const url = location.href.split("#")[0];
@@ -107,16 +112,16 @@ function ShareButton({ post }) {
     try {
       await navigator.clipboard.writeText(url);
       setDone(true);
-      toast.success("Tautan disalin", { description: "Tempel di WhatsApp, LINE, atau grup kelasmu." });
+      toast.success(copy.copiedTitle, { description: copy.copiedBody, appearance: "warta" });
       setTimeout(() => setDone(false), 2400);
     } catch {
-      toast.error("Tidak bisa menyalin", { description: "Salin alamat dari bilah peramban." });
+      toast.error(copy.shareError, { description: copy.shareErrorBody, appearance: "warta" });
     }
   };
   return (
     <button type="button" onClick={share} className="group inline-flex h-9 items-center gap-2 rounded-md border border-navy/15 bg-white px-3 text-sm font-medium text-navy transition-colors hover:border-navy/40">
       <LordIcon key={done ? "c" : "s"} name={done ? "check" : "arrow-right"} size={18} trigger={done ? "once" : "hover"} target=".group" colors="primary:#14213d,secondary:#c9a227" />
-      {done ? "Tersalin" : "Bagikan"}
+      {done ? copy.copied : copy.share}
     </button>
   );
 }
@@ -126,6 +131,7 @@ function ShareButton({ post }) {
  * isi 68ch + daftar isi sticky, progres baca, lalu "Baca berikutnya".
  */
 export function Reader({ post, related, toc }) {
+  const { masthead, reader: copy, rubrics } = useWartaCopy();
   const ref = useRef(null);
   const body = useRef(null);
 
@@ -138,16 +144,16 @@ export function Reader({ post, related, toc }) {
     return () => ctx.revert();
   }, []);
 
-  const rubric = post.type === "artikel" ? "Artikel" : "Berita";
+  const rubric = rubrics[post.type].label;
 
   return (
     <article ref={ref}>
       <ReadingProgress target={body} />
       <Container className="pt-8 md:pt-12">
-        <nav aria-label="Breadcrumb" data-rd-fade className="text-sm text-text/55">
+        <nav aria-label={masthead.breadcrumbLabel} data-rd-fade className="text-sm text-text/55">
           <ol className="flex flex-wrap items-center gap-2">
             <li>
-              <a href="/berita" className="u-gold transition-colors hover:text-maroon">Warta</a>
+              <Link href="/berita" className="u-gold transition-colors hover:text-maroon">{masthead.breadcrumb}</Link>
             </li>
             <li aria-hidden>/</li>
             <li>
@@ -163,9 +169,9 @@ export function Reader({ post, related, toc }) {
           <h1 data-rd-fade className="mt-4 text-balance font-serif text-[clamp(2.1rem,5vw,3.6rem)] font-normal leading-[1.06] text-navy">
             {post.title}
           </h1>
-          {post.excerpt && (
+          {post.deck && (
             <p data-rd-fade className="mx-auto mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-text/65">
-              {post.excerpt}
+              {post.deck}
             </p>
           )}
           <div data-rd-fade className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 border-y border-line py-4 text-sm text-text/60">
@@ -177,8 +183,8 @@ export function Reader({ post, related, toc }) {
                 <span className="grid size-9 place-items-center rounded-full bg-cream-2 font-serif text-navy">{post.author.slice(0, 1)}</span>
               )}
               <span className="text-left">
-                {post.authorSlug ? (
-                  <a href={`/dosen#dosen-${post.authorSlug}`} className="u-gold block font-medium text-navy">{post.author}</a>
+                {post.authorLink ? (
+                  <a href={post.authorLink} className="u-gold block font-medium text-navy">{post.author}</a>
                 ) : (
                   <span className="block font-medium text-navy">{post.author}</span>
                 )}
@@ -187,12 +193,11 @@ export function Reader({ post, related, toc }) {
             </span>
             <span aria-hidden className="hidden h-6 w-px bg-line sm:block" />
             <time dateTime={post.publishedAt}>{fmtDate(post.publishedAt)}</time>
-            <span>{post.readMinutes} menit baca</span>
-            {post.sample && <PlaceholderTag />}
+            <span>{wartaText(copy.minutes, { jumlah: post.readMinutes })}</span>
           </div>
         </header>
 
-        {post.cover && <Cover data-rd-cover src={post.cover} alt="" priority sizes="(min-width:1240px) 1180px, 100vw" className="mx-auto mt-10 aspect-[21/9] max-w-6xl rounded-lg" />}
+        {post.cover && <Cover data-rd-cover src={post.cover} alt={post.coverAlt} priority sizes="(min-width:1240px) 1180px, 100vw" className="mx-auto mt-10 aspect-[21/9] max-w-6xl rounded-lg" />}
 
         <div className="mx-auto mt-12 grid max-w-6xl gap-12 lg:grid-cols-[13rem_minmax(0,68ch)_1fr] lg:gap-14">
           <aside className="hidden lg:block">
@@ -200,30 +205,28 @@ export function Reader({ post, related, toc }) {
           </aside>
           <div ref={body} className="min-w-0">
             <Prose content={post.content} />
-            <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t-[3px] border-double border-navy pt-5">
-              <p className="text-sm text-text/55">
-                Diterbitkan {fmtDate(post.publishedAt)} di rubrik {rubric}.
-              </p>
+            <div className={`mt-12 flex flex-wrap items-center ${copy.footer ? "justify-between" : "justify-end"} gap-4 border-t-[3px] border-double border-navy pt-5`}>
+              {copy.footer && <p className="text-sm text-text/55">{wartaText(copy.footer, { tanggal: fmtDate(post.publishedAt), rubrik })}</p>}
               <ShareButton post={post} />
             </div>
           </div>
         </div>
       </Container>
 
-      {related.length > 0 && (
+      {copy.showRelated && related.length > 0 && (
         <section aria-labelledby="baca-berikutnya" className="mt-20 bg-cream-2/60 py-14 md:py-20">
           <Container>
-            <div className="flex items-end justify-between gap-4 border-t-[3px] border-navy pt-[3px]">
+            <div className="flex items-end justify-end gap-4 border-t-[3px] border-navy pt-[3px]">
               <h2 id="baca-berikutnya" className="w-full border-t border-navy pt-5 font-serif text-3xl text-navy">
-                Baca <em className="italic text-maroon">berikutnya</em>
+                {copy.related} <em className="italic text-maroon">{copy.relatedAccent}</em>
               </h2>
             </div>
             <div className="mt-8 grid gap-8 md:grid-cols-3">
               {related.map((p, i) => (
                 <a key={p.slug} href={`/berita/${p.slug}`} data-aos="fade-up" data-aos-delay={i * 70} className="wt-story group">
-                  <Cover src={p.cover} sizes="(min-width:768px) 380px, 100vw" className="aspect-[16/10] rounded-md" imgClassName="wt-ink transition-transform duration-[1.2s] ease-cinematic group-hover:scale-[1.04]" />
+                  <Cover src={p.cover} alt={p.coverAlt} sizes="(min-width:768px) 380px, 100vw" className="aspect-[16/10] rounded-md" imgClassName="wt-ink transition-transform duration-[1.2s] ease-cinematic group-hover:scale-[1.04]" />
                   <p className="kicker mt-4 text-maroon">
-                    {p.category} <span className="text-text/40">· {p.readMinutes} menit</span>
+                    {p.category} <span className="text-text/40">· {wartaText(copy.shortMinutes, { jumlah: p.readMinutes })}</span>
                   </p>
                   <h3 className="wt-headline mt-2 font-serif text-xl leading-snug text-navy">{p.title}</h3>
                 </a>

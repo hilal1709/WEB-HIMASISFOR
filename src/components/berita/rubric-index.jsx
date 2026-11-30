@@ -1,7 +1,7 @@
 "use client";
 import { useLayoutEffect as useEffect, useRef } from "react";
 import { animate, svg } from "animejs";
-import { CATEGORIES, RUBRICS } from "@/lib/berita-content";
+import { wartaText } from "@/lib/warta-config";
 import { prefersReducedMotion } from "@/lib/motion";
 import { Container } from "@/components/home/shared";
 import { DotsLoader } from "@/components/ui/loader";
@@ -16,8 +16,10 @@ const INK = "M3 9c18-5 38-6 58-3s40 3 56-1";
  * Baris kedua: chip kategori rubrik aktif (klik lagi = lepas).
  */
 export function RubricIndex() {
-  const { rubric, pickRubric, results, rawQuery, setRawQuery, query, busy, category, pickCategory } = useWarta();
+  const { config, rubric, pickRubric, results, rawQuery, setRawQuery, query, busy, category, pickCategory } = useWarta();
   const ref = useRef(null);
+  const order = config.rubricOrder;
+  const copy = config.search;
 
   useEffect(() => {
     const path = ref.current?.querySelector(`[data-ink="${rubric}"]`);
@@ -31,21 +33,23 @@ export function RubricIndex() {
   const onKey = (e) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
-    const i = RUBRICS.findIndex((r) => r.key === rubric);
-    const n = RUBRICS[(i + (e.key === "ArrowRight" ? 1 : RUBRICS.length - 1)) % RUBRICS.length];
-    pickRubric(n.key);
-    ref.current?.querySelector(`[data-tab="${n.key}"]`)?.focus();
+    const i = order.indexOf(rubric);
+    const n = order[(i + (e.key === "ArrowRight" ? 1 : order.length - 1)) % order.length];
+    pickRubric(n);
+    ref.current?.querySelector(`[data-tab="${n}"]`)?.focus();
   };
 
-  const cats = CATEGORIES[rubric];
-  const total = results[rubric].length;
+  const cats = new Map(config.rubrics[rubric].categories.map(({ key, label }) => [key, label]));
+  for (const item of results[rubric]) if (!cats.has(item.categoryKey)) cats.set(item.categoryKey, item.category);
+  const total = results[rubric].filter((item) => !category || item.categoryKey === category).length;
 
   return (
     <div id="rubrik" className="sticky top-16 z-30 scroll-mt-16 border-y border-navy/15 bg-cream/95 backdrop-blur-sm">
       <Container>
         <div ref={ref} className="flex flex-col gap-3 py-3 md:flex-row md:items-center md:justify-between md:py-2">
-          <div role="tablist" aria-label="Rubrik Warta" onKeyDown={onKey} className="-mx-1 flex items-end gap-1 overflow-x-auto px-1 md:gap-4">
-            {RUBRICS.map((r) => {
+          <div role="tablist" aria-label={copy.tabs} onKeyDown={onKey} className="-mx-1 flex items-end gap-1 overflow-x-auto px-1 md:gap-4">
+            {order.map((key) => {
+              const r = { key, label: config.rubrics[key].label };
               const on = rubric === r.key;
               return (
                 <button
@@ -77,12 +81,12 @@ export function RubricIndex() {
               <circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
               <path d="M13.2 13.2 17 17" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             </svg>
-            <span className="sr-only">Cari di Warta</span>
+            <span className="sr-only">{copy.label}</span>
             <input
               type="search"
               value={rawQuery}
               onChange={(e) => setRawQuery(e.target.value)}
-              placeholder="Cari judul, kategori, tempat…"
+              placeholder={copy.placeholder}
               className="min-w-0 flex-1 bg-transparent text-sm text-navy outline-none placeholder:text-text/40 [&::-webkit-search-cancel-button]:hidden"
             />
             {busy && rawQuery ? (
@@ -90,7 +94,7 @@ export function RubricIndex() {
             ) : (
               rawQuery && (
                 <button type="button" onClick={() => setRawQuery("")} className="text-xs font-semibold text-maroon hover:underline">
-                  Hapus
+                  {copy.clear}
                 </button>
               )
             )}
@@ -98,7 +102,7 @@ export function RubricIndex() {
         </div>
 
         <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-3">
-          {cats.map((c) => {
+          {[...cats].map(([c, label]) => {
             const on = category === c;
             return (
               <button
@@ -111,12 +115,12 @@ export function RubricIndex() {
                   on ? "border-navy bg-navy text-white" : "border-navy/15 bg-white text-text/70 hover:border-navy/40 hover:text-navy"
                 )}
               >
-                {c}
+                {label}
               </button>
             );
           })}
           <span aria-live="polite" className="ml-auto shrink-0 pl-3 text-xs text-text/50">
-            {query ? `${total} hasil untuk "${rawQuery.trim()}"` : ""}
+            {query ? wartaText(copy.results, { jumlah: total, kata: rawQuery.trim() }) : ""}
           </span>
         </div>
       </Container>

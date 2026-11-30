@@ -75,7 +75,10 @@ const SCENES = {
 
 /** Beranda — seluruh isi, urutan, dan visibilitas section dikelola di Studio Beranda (/admin/home). */
 export default async function Home() {
-  const [achievements, warta, c, bidang] = await Promise.all([getAchievements(), getWarta(), getHomeContent(), getBidangCards().catch(() => [])]);
+  const [achievements, warta, c, bidang] = await Promise.all([getAchievements(), getWarta().catch((error) => {
+    console.error("[warta] beranda", error);
+    return { posts: [], events: [] };
+  }), getHomeContent(), getBidangCards().catch(() => [])]);
   const data = { achievements, warta, bidang };
   return (
     <div className="kampus" data-aos-wait>

@@ -6,7 +6,7 @@ import { createTimeline, stagger } from "animejs";
  * Loader rute Warta — "mesin cetak": masthead muncul, garis rangkap memanjang, lalu baris tiga kolom
  * koran tercetak berurutan (anime.js) dan berulang. Bukan spinner.
  */
-export function PressLoader({ label = "Memuat…" }) {
+export function PressLoader({ label, title, accent }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
@@ -23,7 +23,7 @@ export function PressLoader({ label = "Memuat…" }) {
     <div className="fixed inset-0 z-[100] grid place-items-center bg-cream">
       <div ref={ref} role="status" aria-label={label} className="w-[min(320px,80vw)]">
         <p className="text-center font-serif text-4xl text-navy">
-          Warta <em className="italic text-maroon">SISFOR</em>
+          {title} <em className="italic text-maroon">{accent}</em>
         </p>
         <span data-pl-rule className="mt-3 block h-[3px] origin-left bg-navy" />
         <span data-pl-rule className="mt-[3px] block h-px origin-left bg-navy" />

@@ -1,15 +1,18 @@
 import Image from "next/image";
+import { safeWartaImage, wartaMediaId } from "@/lib/warta-config";
 import { HOME_DEFAULTS } from "@/lib/home-cms/defaults";
 import { dateParts, fmtShort, fmtTime } from "@/lib/berita-content";
 import { ArrowLink, Container, SectionHeader } from "./shared";
 import { ElvoPeek } from "./elvo-peek";
 import { LottieIllustration } from "@/components/media/lottie-illustration";
 
+const unoptimized = (url) => /^http:\/\//i.test(url) || Boolean(wartaMediaId(url));
+
 /** Berita (2/3) + Agenda dengan blok tanggal (1/3) — tata letak khas situs kampus. */
 export function NewsScene({ data, content: c = HOME_DEFAULTS.news }) {
   const news = (data?.posts ?? []).filter((p) => p.type === "berita");
   const lead0 = news.find((p) => p.featured) ?? news[0];
-  const items = lead0 ? [lead0, ...news.filter((p) => p !== lead0)].slice(0, 4).map((p) => ({ ...p, tag: p.category, date: fmtShort(p.publishedAt), body: p.excerpt, image: p.cover, href: `/berita/${p.slug}` })) : [];
+  const items = lead0 ? [lead0, ...news.filter((p) => p !== lead0)].slice(0, 4).map((p) => ({ ...p, tag: p.category, date: fmtShort(p.publishedAt), body: p.excerpt, image: safeWartaImage(p.cover) ? p.cover : null, href: `/berita/${p.slug}` })) : [];
   const [lead, ...rest] = items;
   const now = Date.now();
   const AGENDA = (data?.events ?? [])
@@ -30,7 +33,7 @@ export function NewsScene({ data, content: c = HOME_DEFAULTS.news }) {
           <div className="grid gap-6 md:grid-cols-2">
             {lead && <a href={lead.href} data-aos="fade-up" className="group md:col-span-2 md:grid md:grid-cols-[1.2fr_1fr] md:gap-6">
               <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-cream-2">
-                {lead.image && <Image src={lead.image} alt="" fill sizes="(min-width:1024px) 480px, 100vw" className="scale-[1.06] object-cover transition-transform duration-700 ease-cinematic group-hover:scale-[1.12]" />}
+                {lead.image && <Image src={lead.image} unoptimized={unoptimized(lead.image)} alt={lead.coverAlt} fill sizes="(min-width:1024px) 480px, 100vw" className="scale-[1.06] object-cover transition-transform duration-700 ease-cinematic group-hover:scale-[1.12]" />}
               </div>
               <div className="mt-4 md:mt-0 md:self-center">
                 <Meta item={lead} />
@@ -43,7 +46,7 @@ export function NewsScene({ data, content: c = HOME_DEFAULTS.news }) {
             {rest.map((n, i) => (
               <a key={n.title} href={n.href} data-aos="fade-up" data-aos-delay={(i + 1) * 70} className={`group ${i === 2 ? "md:hidden lg:hidden" : ""}`}>
                 <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-cream-2">
-                  {n.image && <Image src={n.image} alt="" fill sizes="(min-width:1024px) 320px, 100vw" className="scale-[1.06] object-cover transition-transform duration-700 ease-cinematic group-hover:scale-[1.12]" />}
+                  {n.image && <Image src={n.image} unoptimized={unoptimized(n.image)} alt={n.coverAlt} fill sizes="(min-width:1024px) 320px, 100vw" className="scale-[1.06] object-cover transition-transform duration-700 ease-cinematic group-hover:scale-[1.12]" />}
                 </div>
                 <Meta item={n} className="mt-4" />
                 <h3 className="mt-1.5 font-serif text-xl leading-snug text-navy transition-colors group-hover:text-maroon">{n.title}</h3>

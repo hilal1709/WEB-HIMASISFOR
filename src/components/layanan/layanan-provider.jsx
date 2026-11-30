@@ -35,28 +35,32 @@ const readCodes = () => {
  * - `codes`       : kode pengajuan di perangkat ini (localStorage `sisfor:layanan:kode`)
  * - `track`       : permintaan pelacakan dari bagian lain (`trackCode(code)` → isi pelacak + gulir)
  */
-export function LayananProvider({ data, children }) {
+export function LayananProvider({ data, preview, children }) {
   const [now, setNow] = useState(null);
   const [serviceKey, setServiceKey] = useState(null);
   const [wizard, setWizard] = useState(null);
   const [codes, setCodes] = useState([]);
   const [track, setTrack] = useState(null);
+  const [trackerOpen, setTrackerOpen] = useState(false);
+  const trackerVisible = data.blocks.some(({ id, visible }) => id === "pelacak" && visible);
 
   useEffect(() => {
     setNow(new Date());
-    setCodes(readCodes());
+    if (!preview) setCodes(readCodes());
     const t = setInterval(() => setNow(new Date()), 60_000);
+    return () => clearInterval(t);
+  }, [preview]);
+
+  useEffect(() => {
     const fromHash = () => {
       const m = location.hash.match(/^#layanan-(.+)$/);
-      if (m && serviceByKey(m[1], data.services)) setServiceKey(m[1]);
+      setServiceKey(m && serviceByKey(m[1], data.services) ? m[1] : null);
+      if (!trackerVisible) setTrackerOpen(location.hash === "#lacak");
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
-    return () => {
-      clearInterval(t);
-      window.removeEventListener("hashchange", fromHash);
-    };
-  }, [data.services]);
+    return () => window.removeEventListener("hashchange", fromHash);
+  }, [data.services, trackerVisible]);
 
   const openService = useCallback((key) => {
     setServiceKey(key);
@@ -65,11 +69,13 @@ export function LayananProvider({ data, children }) {
 
   const openWizard = useCallback((preset = {}) => {
     setServiceKey(null);
+    setTrackerOpen(false);
     setHash("");
     setWizard({ ...preset, id: Date.now() });
   }, []);
 
   const addCode = useCallback((entry) => {
+    if (preview) return;
     setCodes((prev) => {
       const next = [entry, ...prev.filter((c) => c.code !== entry.code)].slice(0, 8);
       try {
@@ -77,9 +83,10 @@ export function LayananProvider({ data, children }) {
       } catch {}
       return next;
     });
-  }, []);
+  }, [preview]);
 
   const forgetCode = useCallback((code) => {
+    if (preview) return;
     setCodes((prev) => {
       const next = prev.filter((c) => c.code !== code);
       try {
@@ -87,18 +94,24 @@ export function LayananProvider({ data, children }) {
       } catch {}
       return next;
     });
-  }, []);
+  }, [preview]);
 
   const trackCode = useCallback((code) => {
     setWizard(null);
     setTrack({ code, id: Date.now() });
-    requestAnimationFrame(() => smoothTo("lacak"));
-  }, []);
+    if (trackerVisible) {
+      requestAnimationFrame(() => smoothTo("lacak"));
+    } else {
+      setHash("lacak");
+      setTrackerOpen(true);
+    }
+  }, [trackerVisible]);
 
   const loket = useMemo(() => loketStatus(now, data.hours), [now, data.hours]);
 
   const value = {
     ...data,
+    preview,
     now,
     loket,
     serviceKey,
@@ -111,6 +124,11 @@ export function LayananProvider({ data, children }) {
     forgetCode,
     track,
     trackCode,
+    trackerOpen,
+    closeTracker: () => {
+      setTrackerOpen(false);
+      if (location.hash === "#lacak") setHash("");
+    },
   };
 
   return (

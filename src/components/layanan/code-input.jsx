@@ -1,5 +1,6 @@
 "use client";
 import { useRef } from "react";
+import { fillLayanan } from "@/lib/layanan-cms/copy";
 import { cn } from "@/lib/utils";
 
 const LEN = 8;
@@ -11,7 +12,7 @@ export const charsToCode = (chars) => (/^\d{4}[A-Z0-9]{4}$/.test(chars) ? `LA-${
  * Kolom kode per karakter (pola 21st.dev OTP Input): awalan "LA" tetap, 4 angka periode + 4 karakter acak.
  * Maju otomatis, Backspace mundur, ←/→ berpindah, tempel kode lengkap mengisi semua kotak.
  */
-export function CodeInput({ value, onChange, invalid, tone = "dark", id }) {
+export function CodeInput({ value, onChange, invalid, tone = "dark", id, label, characterLabel }) {
   const refs = useRef([]);
   const chars = value.padEnd(LEN, " ").slice(0, LEN).split("");
 
@@ -73,7 +74,7 @@ export function CodeInput({ value, onChange, invalid, tone = "dark", id }) {
       autoCapitalize="characters"
       autoComplete="off"
       maxLength={LEN + 3}
-      aria-label={`Karakter kode ke-${i + 1}`}
+      aria-label={fillLayanan(characterLabel, { nomor: i + 1 })}
       aria-invalid={invalid || undefined}
       className={cn(
         "h-12 w-[2.35rem] rounded-md border text-center font-mono text-[18px] font-bold uppercase outline-none transition-[border-color,background-color,transform] duration-200 focus:-translate-y-0.5 sm:h-14 sm:w-11 sm:text-[20px]",
@@ -87,7 +88,7 @@ export function CodeInput({ value, onChange, invalid, tone = "dark", id }) {
   );
 
   return (
-    <div className="flex items-center gap-1.5 sm:gap-2" role="group" aria-label="Kode pengajuan">
+    <div className="flex items-center gap-1.5 sm:gap-2" role="group" aria-label={label}>
       <span className={cn("font-mono text-[18px] font-bold sm:text-[20px]", dark ? "text-gold" : "text-maroon")}>LA</span>
       <span aria-hidden className={dark ? "text-white/30" : "text-text/30"}>–</span>
       {[0, 1, 2, 3].map(box)}

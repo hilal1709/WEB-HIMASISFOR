@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { CHANNELS, NEEDS_KEY, estimateReady, fmtDate, serviceByKey } from "@/lib/layanan-content";
+import { NEEDS_KEY, estimateReady, serviceByKey } from "@/lib/layanan-content";
+import { fillLayanan } from "@/lib/layanan-cms/copy";
 import { ModalDescription, ModalTitle } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { LottieIllustration } from "@/components/media/lottie-illustration";
-import { PlaceholderTag } from "@/components/home/shared";
 import { cn } from "@/lib/utils";
 import { ResponsiveDialog } from "./responsive-dialog";
 import { useLayanan } from "./layanan-provider";
+import { LayananDate, LayananSample } from "./layanan-copy";
 
 const readNeeds = () => {
   try {
@@ -32,10 +33,13 @@ function Check({ on }) {
  * berpindah layanan dalam urutan papan. Lembar bawah di ponsel.
  */
 export function ServiceModal() {
-  const { services, categories, serviceKey, openService, openWizard, now, hours } = useLayanan();
+  const { services, categories, serviceKey, openService, openWizard, now, hours, copy, preview } = useLayanan();
+  const { detail: labels } = copy;
   const s = serviceByKey(serviceKey, services);
   const [needs, setNeeds] = useState({});
-  useEffect(() => setNeeds(readNeeds()), [serviceKey]);
+  useEffect(() => {
+    if (!preview) setNeeds(readNeeds());
+  }, [preview]);
 
   const idx = s ? services.findIndex((x) => x.key === s.key) : -1;
   const go = (d) => openService(services[(idx + d + services.length) % services.length].key);
@@ -55,10 +59,12 @@ export function ServiceModal() {
   if (!s) return <ResponsiveDialog open={false} onOpenChange={() => {}} />;
 
   const cat = categories.find((c) => c.key === s.category);
-  const checked = needs[s.key] ?? [];
-  const toggle = (i) => {
-    const next = { ...needs, [s.key]: checked.includes(i) ? checked.filter((x) => x !== i) : [...checked, i] };
+  const saved = Array.isArray(needs[s.key]) ? needs[s.key] : [];
+  const checked = s.needs.filter((item, index) => saved.includes(item) || saved.includes(index));
+  const toggle = (item) => {
+    const next = { ...needs, [s.key]: checked.includes(item) ? checked.filter((x) => x !== item) : [...checked, item] };
     setNeeds(next);
+    if (preview) return;
     try {
       localStorage.setItem(NEEDS_KEY, JSON.stringify(next));
     } catch {}
@@ -66,12 +72,12 @@ export function ServiceModal() {
   const dark = cat?.lottie?.endsWith("-dark.json");
 
   return (
-    <ResponsiveDialog open={!!s} onOpenChange={(o) => !o && openService(null)} className="max-w-2xl">
+    <ResponsiveDialog open={!!s} onOpenChange={(o) => !o && openService(null)} closeLabel={copy.halaman.tutupDialog} className="max-w-2xl">
       <div key={s.key} className="animate-in fade-in-0 slide-in-from-bottom-2 duration-500">
         <header className="relative flex items-center gap-5 bg-maroon px-6 pb-6 pt-8 text-white sm:px-8">
-          <span className={cn("grid size-20 shrink-0 place-items-center rounded-xl", dark ? "bg-maroon-deep" : "bg-white")}>
-            <LottieIllustration src={cat?.lottie} label={`Ilustrasi ${cat?.label}`} className="size-16" />
-          </span>
+          {cat?.lottie && <span className={cn("grid size-20 shrink-0 place-items-center rounded-xl", dark ? "bg-maroon-deep" : "bg-white")}>
+            <LottieIllustration src={cat.lottie} label={fillLayanan(labels.ilustrasi, { kategori: cat.label })} className="size-16" />
+          </span>}
           <div className="min-w-0 pr-6">
             <p className="kicker text-[11px] text-gold-soft">{cat?.label}</p>
             <ModalTitle className="mt-1 !text-[1.55rem] !leading-tight text-white">{s.title}</ModalTitle>
@@ -83,11 +89,11 @@ export function ServiceModal() {
 
           <dl className="mt-5 grid grid-cols-3 divide-x divide-line rounded-lg border border-line text-center">
             {[
-              ["Estimasi", `${s.sla} hari kerja`],
-              ["Kanal", CHANNELS[s.channel]],
-              ["Hasil", s.output],
-            ].map(([k, v]) => (
-              <div key={k} className="px-2 py-3">
+              [labels.estimasi, `${s.sla} ${copy.halaman.hariKerja}`],
+              [labels.kanal, copy.kanal[s.channel]],
+              [labels.hasil, s.output],
+            ].map(([k, v], index) => (
+              <div key={index} className="px-2 py-3">
                 <dt className="text-[11px] text-text/50">{k}</dt>
                 <dd className="mt-0.5 text-[13px] font-semibold leading-snug text-navy">{v}</dd>
               </div>
@@ -98,42 +104,44 @@ export function ServiceModal() {
             <span aria-hidden className="size-2 rounded-full bg-gold" />
             {ready ? (
               <span>
-                Kalau diajukan sekarang, siap paling cepat <strong className="font-semibold">{fmtDate(ready)}</strong>.
+                <LayananDate template={labels.siap} date={ready} className="font-semibold" />
               </span>
+            ) : now ? (
+              <span>{labels.tanpaEstimasi}</span>
             ) : (
               <span className="h-4 w-56 animate-shimmer rounded bg-cream-2" />
             )}
           </p>
 
-          <div className="mt-6 grid gap-6 sm:grid-cols-2">
-            <div>
-              <h3 className="kicker text-[11px] text-maroon">Siapkan dulu</h3>
+          {(s.needs.length > 0 || s.steps.length > 0) && <div className="mt-6 grid gap-6 sm:grid-cols-2">
+            {s.needs.length > 0 && <div>
+              <h3 className="kicker text-[11px] text-maroon">{labels.syarat}</h3>
               <ul className="mt-3 space-y-2">
                 {s.needs.map((n, i) => (
-                  <li key={n}>
-                    <button type="button" onClick={() => toggle(i)} aria-pressed={checked.includes(i)} className="flex w-full items-start gap-2.5 rounded-md p-1.5 text-left text-[14px] text-text/80 transition-colors hover:bg-cream">
-                      <Check on={checked.includes(i)} />
-                      <span className={cn("transition-colors", checked.includes(i) && "text-text/50 line-through decoration-gold/70")}>{n}</span>
+                  <li key={i}>
+                    <button type="button" onClick={() => toggle(n)} aria-pressed={checked.includes(n)} className="flex w-full items-start gap-2.5 rounded-md p-1.5 text-left text-[14px] text-text/80 transition-colors hover:bg-cream">
+                      <Check on={checked.includes(n)} />
+                      <span className={cn("transition-colors", checked.includes(n) && "text-text/50 line-through decoration-gold/70")}>{n}</span>
                     </button>
                   </li>
                 ))}
               </ul>
               <p className="mt-2 pl-1.5 text-[12px] text-text/50">
-                {checked.length}/{s.needs.length} siap · centang hanya tersimpan di perangkat ini
+                {fillLayanan(labels.jumlahSiap, { siap: checked.length, jumlah: s.needs.length })}
               </p>
-            </div>
-            <div>
-              <h3 className="kicker text-[11px] text-maroon">Alurnya</h3>
+            </div>}
+            {s.steps.length > 0 && <div>
+              <h3 className="kicker text-[11px] text-maroon">{labels.alur}</h3>
               <ol className="relative mt-3 space-y-3 before:absolute before:bottom-2 before:left-[11px] before:top-2 before:w-px before:bg-navy/15">
                 {s.steps.map((st, i) => (
-                  <li key={st} className="relative flex gap-3 text-[14px] text-text/80">
+                  <li key={i} className="relative flex gap-3 text-[14px] text-text/80">
                     <span className="tabular relative z-10 grid size-6 shrink-0 place-items-center rounded-full border border-navy/15 bg-white text-[11px] font-bold text-navy">{i + 1}</span>
                     <span className="pt-0.5">{st}</span>
                   </li>
                 ))}
               </ol>
-            </div>
-          </div>
+            </div>}
+          </div>}
 
           {s.related && (
             <a href={s.related.href} className="group mt-6 inline-flex items-center gap-2 text-[14px] font-semibold text-maroon">
@@ -143,14 +151,14 @@ export function ServiceModal() {
               </svg>
             </a>
           )}
-          {s.sample && <PlaceholderTag className="mt-4 flex w-fit" />}
+          {s.sample && <LayananSample className="mt-4 flex w-fit" />}
         </div>
 
         <footer className="sticky bottom-0 flex items-center gap-3 border-t border-line bg-white px-6 py-4 sm:px-8">
           <div className="flex items-center gap-1">
             {[
-              [-1, "Layanan sebelumnya", "M10 4L6 8l4 4"],
-              [1, "Layanan berikutnya", "M6 4l4 4-4 4"],
+              [-1, labels.sebelumnya, "M10 4L6 8l4 4"],
+              [1, labels.berikutnya, "M6 4l4 4-4 4"],
             ].map(([d, label, p]) => (
               <button key={d} type="button" onClick={() => go(d)} aria-label={label} className="grid size-10 place-items-center rounded-md border border-line text-navy transition-colors hover:border-navy/30 hover:bg-cream">
                 <svg aria-hidden viewBox="0 0 16 16" className="size-4">
@@ -163,7 +171,7 @@ export function ServiceModal() {
             </span>
           </div>
           <Button variant="maroon" className="ml-auto h-11 px-5" onClick={() => openWizard({ serviceKey: s.key })}>
-            Ajukan sekarang
+            {copy.halaman.ajukan}
           </Button>
         </footer>
       </div>

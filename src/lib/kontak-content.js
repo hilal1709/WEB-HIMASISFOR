@@ -1,5 +1,5 @@
 import { PMB_URL, FOOTER } from "@/lib/home-content";
-import { mergeLayanan } from "@/lib/layanan-content";
+import { CONTACT } from "@/lib/layanan-content";
 
 /**
  * Konten halaman Kontak (`/kontak`) — konsep "kantor pos & papan sambung".
@@ -65,9 +65,8 @@ export const waNumber = (v) => {
   return d.startsWith("0") ? `62${d.slice(1)}` : d;
 };
 
-export function mergeKontak(row, layananRow) {
+export function mergeKontak(row, fallback = CONTACT) {
   const data = parse(row?.data);
-  const fallback = mergeLayanan(layananRow).contact;
   const overrides = Array.isArray(data.desks) ? data.desks : [];
   const desks = DESKS.map((d) => {
     const o = overrides.find((x) => x?.key === d.key);

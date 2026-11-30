@@ -64,8 +64,8 @@ export function InboxTimeline({ rows, loading, onSelect }) {
       <span ref={rail} aria-hidden className="absolute bottom-3 left-[7px] top-3 w-px origin-top bg-gold" />
       <ol className="space-y-1">
         {rows.map((r) => {
-          const service = serviceByKey(r.serviceKey)?.title ?? r.serviceKey;
-          const status = statusOf(r.status);
+          const service = r.serviceTitle ?? serviceByKey(r.serviceKey)?.title ?? r.serviceKey;
+          const status = { ...statusOf(r.status), ...(r.statusLabel && { label: r.statusLabel }) };
           return (
             <li key={r.id}>
               <button

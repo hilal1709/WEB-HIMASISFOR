@@ -1,6 +1,7 @@
 import { auth } from "@/auth";
 import prisma from "@/lib/prisma";
-import { noStore } from "@/lib/layanan-server";
+import { noStore, requestDisplay } from "@/lib/layanan-server";
+import { readPublishedLayanan } from "@/lib/layanan-cms/server";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ export async function GET() {
     }
   };
 
-  const [achievements, gallery, requestGroups, recentRequests, postGroups, recentPosts, upcomingEvents] = await Promise.all([
+  const [achievements, gallery, requestGroups, recentRequests, postGroups, recentPosts, upcomingEvents, catalog] = await Promise.all([
     safe(() => prisma.achievement.count(), 0),
     safe(() => prisma.gallery.count({ where: { isActive: true } }), 0),
     safe(() => prisma.serviceRequest.groupBy({ by: ["status"], _count: { _all: true } }), []),
@@ -32,7 +33,7 @@ export async function GET() {
         prisma.serviceRequest.findMany({
           orderBy: { createdAt: "desc" },
           take: 5,
-          select: { id: true, code: true, serviceKey: true, name: true, nim: true, status: true, createdAt: true },
+          select: { id: true, code: true, serviceKey: true, serviceSnapshot: true, name: true, nim: true, status: true, createdAt: true },
         }),
       []
     ),
@@ -56,6 +57,7 @@ export async function GET() {
         }),
       []
     ),
+    safe(() => readPublishedLayanan(), null),
   ]);
 
   const byStatus = Object.fromEntries(requestGroups.map((g) => [g.status, g._count._all]));
@@ -73,7 +75,11 @@ export async function GET() {
         postsPublished: postCounts.terbit ?? 0,
         postsDraft: postCounts.draf ?? 0,
       },
-      recentRequests,
+      recentRequests: recentRequests.map(({ serviceSnapshot, ...row }) => ({
+        ...row,
+        serviceTitle: requestDisplay({ ...row, serviceSnapshot }, catalog?.legacy).title,
+        statusLabel: catalog?.data.statuses.find(({ key }) => key === row.status)?.label,
+      })),
       recentPosts,
       upcomingEvents,
     },

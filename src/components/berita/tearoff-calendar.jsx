@@ -1,9 +1,11 @@
 "use client";
 import { useLayoutEffect as useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "@/lib/scroll";
-import { MODES, dateParts, fmtShort, fmtTime, monthKey } from "@/lib/berita-content";
+import { dateParts, fmtShort, fmtTime, monthKey } from "@/lib/berita-content";
 import { prefersReducedMotion } from "@/lib/motion";
 import { LottieIllustration } from "@/components/media/lottie-illustration";
+import { wartaText } from "@/lib/warta-config";
+import { useWartaCopy } from "./warta-copy";
 import { cn } from "@/lib/utils";
 import { EmptyEdition } from "./empty-edition";
 import { EventActions, countdown } from "./event-actions";
@@ -14,8 +16,9 @@ const endOf = (e) => new Date(e.endAt ?? new Date(e.startAt).getTime() + 2 * 360
 
 /** Lembar kalender (dipakai untuk halaman aktif & halaman yang sedang disobek). */
 function Sheet({ ev, now, onDetail, query }) {
+  const { agenda: copy } = useWartaCopy();
   const p = dateParts(ev.startAt);
-  const cd = countdown(ev, now);
+  const cd = countdown(ev, now, copy);
   return (
     <div className="relative bg-white px-6 pb-7 pt-8 md:px-9">
       {/* perforasi sobekan */}
@@ -32,19 +35,19 @@ function Sheet({ ev, now, onDetail, query }) {
       </p>
       <span aria-hidden className="mt-5 block h-px bg-line" />
       <p className="kicker mt-5 text-text/50">
-        {ev.category} · {MODES[ev.mode]}
+        {ev.category} · {copy.modes[ev.mode]}
       </p>
       <h3 className="mt-2 font-serif text-[1.55rem] leading-snug text-navy">
         <Highlight text={ev.title} query={query} />
       </h3>
       <p className="mt-2 text-[15px] text-text/65">
         {fmtTime(ev.startAt)}
-        {ev.endAt && `–${fmtTime(ev.endAt)}`} WIB · {ev.place}
+        {ev.endAt && `–${fmtTime(ev.endAt)}`} {copy.zone} · {ev.place}
       </p>
       <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
         <EventActions ev={ev} size="sm" />
         <button type="button" onClick={onDetail} className="u-gold text-sm font-semibold text-maroon">
-          Lihat brosur
+          {copy.detail}
         </button>
       </div>
     </div>
@@ -57,8 +60,9 @@ function Sheet({ ev, now, onDetail, query }) {
  * Kanan: pita hari dalam bulan (titik emas = ada acara) + daftar acara bulan itu. Bawah: arsip terlipat.
  */
 export function TearoffCalendar() {
-  const { results, category, query, now, openEvent } = useWarta();
-  const events = useMemo(() => results.agenda.filter((e) => !category || e.category === category), [results.agenda, category]);
+  const { results, category, query, now, openEvent, config } = useWarta();
+  const copy = config.agenda;
+  const events = useMemo(() => results.agenda.filter((e) => !category || e.categoryKey === category), [results.agenda, category]);
   const ref = useRef(null);
   const [i, setI] = useState(0);
   const [leaving, setLeaving] = useState(null);
@@ -121,9 +125,9 @@ export function TearoffCalendar() {
       {active ? (
         <div className="grid gap-10 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-14">
           {/* kalender sobek */}
-          <div ref={ref} tabIndex={0} onKeyDown={onKey} aria-label="Kalender agenda. Gunakan panah kiri dan kanan untuk berpindah." className="relative outline-none focus-visible:ring-2 focus-visible:ring-gold/60">
+          <div ref={ref} tabIndex={0} onKeyDown={onKey} aria-label={copy.keyboard} className="relative outline-none focus-visible:ring-2 focus-visible:ring-gold/60">
             <div className="relative z-20 flex h-12 items-center justify-between rounded-t-md bg-navy px-5">
-              <span className="kicker text-gold-soft">Agenda prodi</span>
+              <span className="kicker text-gold-soft">{copy.title}</span>
               <span className="flex gap-10" aria-hidden>
                 {[0, 1].map((k) => (
                   <span key={k} className="relative block size-3.5 rounded-full bg-cream ring-2 ring-navy-deep">
@@ -140,7 +144,7 @@ export function TearoffCalendar() {
               <span aria-hidden className="absolute inset-x-1.5 -bottom-1.5 top-0 rounded-b-md border border-line bg-white" />
               <span aria-hidden className="absolute inset-x-3 -bottom-3 top-0 rounded-b-md border border-line bg-cream-2" />
               <div data-page key={active.slug} className="relative z-10 overflow-hidden rounded-b-md border border-t-0 border-line shadow-[0_18px_40px_-28px_rgb(14_24_48/0.5)]">
-                <Sheet ev={active} now={now} query={query} onDetail={() => openEvent(active.slug)} />
+                <Sheet ev={active} now={now} query={query} onDetail={(event) => openEvent(active.slug, event.currentTarget)} />
               </div>
               {leaving && (
                 <div data-leaving aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-20 overflow-hidden rounded-b-md border border-t-0 border-line shadow-xl">
@@ -153,10 +157,10 @@ export function TearoffCalendar() {
                 <svg aria-hidden viewBox="0 0 16 16" className="size-4 transition-transform group-hover:-translate-x-0.5">
                   <path d="M13 8H3M7 4 3 8l4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                Kembalikan lembar
+                {copy.previousSheet}
               </button>
               <button type="button" onClick={() => go(idx + 1)} disabled={idx >= upcoming.length - 1} className="group inline-flex items-center gap-2 text-sm font-semibold text-maroon disabled:opacity-30">
-                Sobek, acara berikutnya
+                {copy.nextSheet}
                 <svg aria-hidden viewBox="0 0 16 16" className="size-4 transition-transform group-hover:translate-x-0.5">
                   <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
@@ -177,7 +181,7 @@ export function TearoffCalendar() {
                     type="button"
                     disabled={!months[mi + d]}
                     onClick={() => go(upcoming.findIndex((e) => monthKey(e.startAt) === months[mi + d]))}
-                    aria-label={d < 0 ? "Bulan sebelumnya" : "Bulan berikutnya"}
+                    aria-label={d < 0 ? copy.previousMonth : copy.nextMonth}
                     className="grid size-9 place-items-center rounded-md border border-navy/15 bg-white text-navy transition-colors hover:border-navy disabled:opacity-30"
                   >
                     <svg aria-hidden viewBox="0 0 16 16" className={cn("size-4", d < 0 && "rotate-180")}>
@@ -217,39 +221,39 @@ export function TearoffCalendar() {
             <ol className="mt-6 border-t border-navy/15">
               {inMonth.map(({ e, k }) => (
                 <li key={e.slug} className="border-b border-line">
-                  <button type="button" onClick={() => (k === idx ? openEvent(e.slug) : go(k))} className={cn("group grid w-full grid-cols-[3.25rem_1fr_auto] items-center gap-4 py-4 text-left transition-colors", k === idx ? "text-navy" : "text-text/70 hover:text-navy")}>
+                  <button type="button" onClick={(event) => (k === idx ? openEvent(e.slug, event.currentTarget) : go(k))} className={cn("group grid w-full grid-cols-[3.25rem_1fr_auto] items-center gap-4 py-4 text-left transition-colors", k === idx ? "text-navy" : "text-text/70 hover:text-navy")}>
                     <span className={cn("font-serif text-3xl leading-none tabular", k === idx ? "text-maroon" : "text-text/35 group-hover:text-navy")}>{dayOf(e)}</span>
                     <span className="min-w-0">
                       <span className="block truncate font-medium">
                         <Highlight text={e.title} query={query} />
                       </span>
                       <span className="mt-0.5 block truncate text-[13px] text-text/50">
-                        {fmtTime(e.startAt)} WIB · {e.place}
+                        {fmtTime(e.startAt)} {copy.zone} · {e.place}
                       </span>
                     </span>
-                    <span className={cn("rounded px-2 py-0.5 text-[11px] font-semibold", e.mode === "daring" ? "bg-navy/10 text-navy" : e.mode === "hibrid" ? "bg-gold/20 text-navy" : "bg-maroon/10 text-maroon")}>{MODES[e.mode]}</span>
+                    <span className={cn("rounded px-2 py-0.5 text-[11px] font-semibold", e.mode === "daring" ? "bg-navy/10 text-navy" : e.mode === "hibrid" ? "bg-gold/20 text-navy" : "bg-maroon/10 text-maroon")}>{copy.modes[e.mode]}</span>
                   </button>
                 </li>
               ))}
             </ol>
-            <p className="mt-3 text-xs text-text/45">Klik acara untuk membalik kalender ke tanggalnya; klik sekali lagi untuk membuka brosurnya.</p>
+            <p className="mt-3 text-xs text-text/45">{copy.hint}</p>
           </div>
         </div>
       ) : (
         <div className="flex flex-col items-center py-10 text-center">
-          <LottieIllustration src="/lottie/calendar.json" label="Kalender kosong" className="w-32" />
-          <p className="mt-3 font-serif text-xl text-navy">Belum ada agenda terdekat</p>
-          <p className="mt-1 text-sm text-text/55">Agenda baru akan muncul di sini begitu dijadwalkan redaksi.</p>
+          {copy.emptyIllustration && <LottieIllustration src={copy.emptyIllustration} className="w-32" />}
+          <p className="mt-3 font-serif text-xl text-navy">{copy.empty}</p>
+          <p className="mt-1 text-sm text-text/55">{copy.emptyBody}</p>
         </div>
       )}
 
       {past.length > 0 && (
         <div className="mt-14">
           <button type="button" aria-expanded={archive} onClick={() => setArchive((v) => !v)} className="group flex w-full items-center gap-4 text-left">
-            <span className="font-serif text-xl text-navy">Arsip agenda</span>
-            <span className="tabular text-sm text-text/45">{past.length} acara</span>
+            <span className="font-serif text-xl text-navy">{copy.archive}</span>
+            <span className="tabular text-sm text-text/45">{wartaText(copy.archiveCount, { jumlah: past.length })}</span>
             <span aria-hidden className="h-px flex-1 bg-line" />
-            <span className="u-gold text-sm font-semibold text-maroon">{archive ? "Lipat" : "Buka lipatan"}</span>
+            <span className="u-gold text-sm font-semibold text-maroon">{archive ? copy.archiveClose : copy.archiveOpen}</span>
           </button>
           <div className={cn("grid transition-[grid-template-rows] duration-500 ease-cinematic", archive ? "grid-rows-[1fr]" : "grid-rows-[0fr]")}>
             <ul className="overflow-hidden">

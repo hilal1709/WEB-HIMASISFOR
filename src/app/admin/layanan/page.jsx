@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ALL_STATUSES, SERVICES, fmtStamp, statusOf } from "@/lib/layanan-content";
+import Link from "next/link";
+import { ALL_STATUSES, fmtStamp } from "@/lib/layanan-content";
 import { useToast } from "@/components/ui/toast";
 import { Skeleton, Spinner } from "@/components/ui/loader";
 
@@ -13,8 +14,7 @@ const TONE = {
   "perlu-perbaikan": "bg-orange-100 text-orange-800",
   ditolak: "bg-red-100 text-red-700",
 };
-const serviceTitle = (key) => SERVICES.find((s) => s.key === key)?.title ?? key;
-const fieldLabel = (serviceKey, name) => SERVICES.find((s) => s.key === serviceKey)?.fields.find((f) => f.name === name)?.label ?? name;
+const serviceTitle = (request) => request.display?.title ?? request.serviceKey;
 const parse = (s) => {
   try {
     return JSON.parse(s);
@@ -30,6 +30,7 @@ export default function LayananInbox() {
   const [q, setQ] = useState("");
   const [query, setQuery] = useState("");
   const [rows, setRows] = useState([]);
+  const [statuses, setStatuses] = useState(ALL_STATUSES);
   const [counts, setCounts] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -53,6 +54,7 @@ export default function LayananInbox() {
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.error || "Gagal memuat");
       setRows(json.data);
+      setStatuses(json.statuses ?? ALL_STATUSES);
       setCounts(json.counts || {});
     } catch (e) {
       setError(e.message);
@@ -71,6 +73,7 @@ export default function LayananInbox() {
   }, [active?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  const statusLabel = (key) => statuses.find((item) => item.key === key)?.label ?? key;
 
   const save = async () => {
     if (!active) return;
@@ -83,9 +86,9 @@ export default function LayananInbox() {
       });
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.error || "Gagal menyimpan");
-      setRows((rs) => rs.map((r) => (r.id === active.id ? json.data : r)));
+      setRows((rs) => rs.map((r) => (r.id === active.id ? { ...r, ...json.data } : r)));
       setDraft({ status: json.data.status, note: "" });
-      toast.success("Status diperbarui", { description: `${json.data.code} → ${statusOf(json.data.status).label}` });
+      toast.success("Status diperbarui", { description: `${json.data.code} → ${statusLabel(json.data.status)}` });
       load();
     } catch (e) {
       toast.error("Gagal menyimpan", { description: e.message });
@@ -101,13 +104,13 @@ export default function LayananInbox() {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">Kotak Masuk Layanan</h1>
-          <p className="text-sm text-gray-500">Pengajuan dari halaman /layanan-akademik. Setiap perubahan status tampil di pelacak mahasiswa.</p>
+          <Link href="/admin/layanan-akademik" className="text-sm font-medium text-maroon underline underline-offset-4">Kelola konten dan formulir</Link>
         </div>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari nama, NIM, atau kode" className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm sm:w-72" />
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {[{ key: "", label: "Semua" }, ...ALL_STATUSES].map((s) => (
+        {[{ key: "", label: "Semua" }, ...statuses].map((s) => (
           <button
             key={s.key || "all"}
             type="button"
@@ -138,13 +141,13 @@ export default function LayananInbox() {
                 <li key={r.id}>
                   <button type="button" onClick={() => setActiveId(r.id)} className={`flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-gray-50 ${activeId === r.id ? "bg-gray-50" : ""}`}>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-gray-900">{serviceTitle(r.serviceKey)}</p>
+                      <p className="truncate text-sm font-semibold text-gray-900">{serviceTitle(r)}</p>
                       <p className="truncate text-xs text-gray-500">
                         {r.name} · {r.nim} · <span className="font-mono">{r.code}</span>
                       </p>
                     </div>
                     <div className="flex shrink-0 flex-col items-end gap-1">
-                      <span className={`rounded px-2 py-0.5 text-xs font-medium ${TONE[r.status] ?? TONE.diterima}`}>{statusOf(r.status).label}</span>
+                      <span className={`rounded px-2 py-0.5 text-xs font-medium ${TONE[r.status] ?? TONE.diterima}`}>{statusLabel(r.status)}</span>
                       <span className="text-[11px] text-gray-400">{fmtStamp(r.createdAt)}</span>
                     </div>
                   </button>
@@ -161,7 +164,7 @@ export default function LayananInbox() {
             <div className="space-y-5">
               <div>
                 <p className="font-mono text-xs text-gray-500">{active.code}</p>
-                <h2 className="text-lg font-semibold text-gray-900">{serviceTitle(active.serviceKey)}</h2>
+                <h2 className="text-lg font-semibold text-gray-900">{serviceTitle(active)}</h2>
                 <p className="text-sm text-gray-600">
                   {active.name} · NIM {active.nim}
                 </p>
@@ -174,7 +177,7 @@ export default function LayananInbox() {
               <dl className="divide-y divide-gray-100 rounded-lg border border-gray-100 text-sm">
                 {Object.entries(parse(active.fields)).map(([k, v]) => (
                   <div key={k} className="grid grid-cols-[9rem_1fr] gap-3 px-3 py-2">
-                    <dt className="text-gray-500">{fieldLabel(active.serviceKey, k)}</dt>
+                    <dt className="text-gray-500">{active.display?.fieldLabels?.[k] ?? k}</dt>
                     <dd className="whitespace-pre-line break-words text-gray-900">{v}</dd>
                   </div>
                 ))}
@@ -194,7 +197,7 @@ export default function LayananInbox() {
                 <label className="block text-sm font-medium text-gray-700">
                   Ubah status
                   <select value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value })} className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
-                    {ALL_STATUSES.map((s) => (
+                    {statuses.map((s) => (
                       <option key={s.key} value={s.key}>
                         {s.label}
                       </option>
@@ -216,7 +219,7 @@ export default function LayananInbox() {
                 <ol className="mt-2 space-y-2 border-l border-gray-200 pl-4">
                   {active.events.map((e) => (
                     <li key={e.id} className="text-sm">
-                      <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${TONE[e.status] ?? TONE.diterima}`}>{statusOf(e.status).label}</span>
+                      <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${TONE[e.status] ?? TONE.diterima}`}>{statusLabel(e.status)}</span>
                       <span className="ml-2 text-xs text-gray-400">
                         {fmtStamp(e.createdAt)}
                         {e.by && ` · ${e.by}`}

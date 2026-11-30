@@ -2,23 +2,27 @@
 import { useLayoutEffect as useEffect, useRef, useState } from "react";
 import { gsap } from "@/lib/scroll";
 import { prefersReducedMotion } from "@/lib/motion";
-import { STATUSES, fmtDate, fmtStamp, statusOf } from "@/lib/layanan-content";
+import { STATUSES, fmtStamp } from "@/lib/layanan-content";
+import { fillLayanan } from "@/lib/layanan-cms/copy";
 import { Container, SceneTitle } from "@/components/home/shared";
 import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
 import { DotsLoader, Skeleton } from "@/components/ui/loader";
+import { ModalTitle } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
 import { LottieIllustration } from "@/components/media/lottie-illustration";
 import { cn } from "@/lib/utils";
 import { CodeInput, charsToCode, codeToChars } from "./code-input";
 import { useLayanan } from "./layanan-provider";
+import { LayananDate } from "./layanan-copy";
+import { ResponsiveDialog } from "./responsive-dialog";
 
-function Timeline({ data }) {
+function Timeline({ data, statuses }) {
   const ref = useRef(null);
   const flagged = ["perlu-perbaikan", "ditolak"].includes(data.status);
-  const reached = Math.max(0, STATUSES.findIndex((s) => s.key === data.status));
+  const reached = Math.max(0, statuses.findIndex((s) => s.key === data.status));
   const lastNormal = flagged
-    ? Math.max(0, ...data.events.map((e) => STATUSES.findIndex((s) => s.key === e.status)).filter((i) => i >= 0))
+    ? Math.max(0, ...data.events.map((e) => statuses.findIndex((s) => s.key === e.status)).filter((i) => i >= 0))
     : reached;
   const eventFor = (key) => [...data.events].reverse().find((e) => e.status === key);
 
@@ -26,21 +30,24 @@ function Timeline({ data }) {
     const el = ref.current;
     if (!el) return;
     const fill = el.querySelector("[data-fill]");
-    const pct = STATUSES.length > 1 ? (lastNormal / (STATUSES.length - 1)) * 100 : 0;
+    const pct = statuses.length > 1 ? (lastNormal / (statuses.length - 1)) * 100 : 0;
     if (prefersReducedMotion()) {
       gsap.set(fill, { height: `${pct}%` });
       return;
     }
-    gsap.fromTo(fill, { height: "0%" }, { height: `${pct}%`, duration: 1.2, ease: "power3.inOut", delay: 0.2 });
-    gsap.from(el.querySelectorAll("[data-step]"), { x: -12, opacity: 0, duration: 0.5, stagger: 0.08, ease: "expo.out" });
-  }, [data, lastNormal]);
+    const animation = gsap.context(() => {
+      gsap.fromTo(fill, { height: "0%" }, { height: `${pct}%`, duration: 1.2, ease: "power3.inOut", delay: 0.2 });
+      gsap.from(el.querySelectorAll("[data-step]"), { x: -12, opacity: 0, duration: 0.5, stagger: 0.08, ease: "expo.out" });
+    }, el);
+    return () => animation.revert();
+  }, [data, lastNormal, statuses.length]);
 
   return (
     <ol ref={ref} className="relative mt-6 space-y-6 pl-1">
       <span aria-hidden className="absolute bottom-3 left-[13px] top-3 w-0.5 rounded bg-white/10">
         <span data-fill className="absolute inset-x-0 top-0 rounded bg-gold" />
       </span>
-      {STATUSES.map((s, i) => {
+      {statuses.map((s, i) => {
         const ev = eventFor(s.key);
         const done = i < lastNormal || (i === lastNormal && (flagged || data.status === "selesai"));
         const now = i === lastNormal && !flagged && data.status !== "selesai";
@@ -79,33 +86,45 @@ function Timeline({ data }) {
  * Chip "di perangkat ini" mengisi cepat. Hasil: kartu status + linimasa (garis emas tumbuh, langkah aktif berdenyut).
  * Status perlu perbaikan / ditolak → Banner catatan staf + "Ajukan ulang" (wizard terisi isian lama).
  */
-export function Tracker() {
-  const { codes, forgetCode, track, openWizard, services } = useLayanan();
+export function Tracker({ inDialog = false }) {
+  const { codes, forgetCode, track, openWizard, services, statuses, copy, media, preview } = useLayanan();
+  const labels = copy.pelacak;
+  const normal = statuses.slice(0, STATUSES.length);
   const toast = useToast();
   const [chars, setChars] = useState("");
   const [nim, setNim] = useState("");
   const [state, setState] = useState({ status: "idle" });
   const result = useRef(null);
+  const lookupRequest = useRef(null);
+  useEffect(() => () => lookupRequest.current?.abort(), []);
 
   const lookup = async (codeArg, nimArg) => {
+    lookupRequest.current?.abort();
     const code = codeArg ?? charsToCode(chars.replace(/ /g, ""));
     const n = (nimArg ?? nim).replace(/\D/g, "");
-    if (!code || n.length < 8) {
-      setState({ status: "error", message: !code ? "Kode pengajuan belum lengkap (8 karakter setelah LA)." : "NIM terdiri dari 8–12 angka." });
+    if (!code || n.length < 8 || n.length > 12) {
+      setState({ status: "error", message: !code ? labels.kodeBelumLengkap : copy.validasi.nim });
       return;
     }
+    if (preview) {
+      setState({ status: "error", message: "Pelacakan tiket tersedia di halaman publik." });
+      return;
+    }
+    const controller = new AbortController();
+    lookupRequest.current = controller;
     setState({ status: "loading" });
     try {
-      const res = await fetch("/api/layanan/lacak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, nim: n }), cache: "no-store" });
+      const res = await fetch("/api/layanan/lacak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, nim: n }), cache: "no-store", signal: controller.signal });
       const json = await res.json().catch(() => ({}));
+      if (controller.signal.aborted) return;
       if (!res.ok || !json.success) {
-        setState({ status: "error", message: json.error ?? "Pengajuan tidak ditemukan." });
+        setState({ status: "error", message: (Object.hasOwn(copy.validasi, json.errorKey) && copy.validasi[json.errorKey]) || json.error || copy.validasi.tidakDitemukan });
         return;
       }
       setState({ status: "ok", data: json.data });
       requestAnimationFrame(() => result.current?.focus({ preventScroll: true }));
     } catch {
-      setState({ status: "error", message: "Koneksi terputus. Coba lagi sebentar lagi." });
+      if (!controller.signal.aborted) setState({ status: "error", message: labels.putus });
     }
   };
 
@@ -133,19 +152,19 @@ export function Tracker() {
   };
 
   const data = state.status === "ok" ? state.data : null;
-  const st = data ? statusOf(data.status) : null;
+  const st = data ? statuses.find(({ key }) => key === data.status) ?? statuses[0] : null;
   const flagged = data && ["perlu-perbaikan", "ditolak"].includes(data.status);
 
   return (
-    <section id="lacak" className="scroll-mt-24 py-16 md:py-24">
-      <Container>
+    <section id="lacak" className={cn("scroll-mt-24", !inDialog && "py-16 md:py-24")}>
+      <Container className={inDialog ? "!max-w-none !p-0" : undefined}>
         <div className="overflow-hidden rounded-2xl bg-navy text-white shadow-[0_40px_80px_-50px_rgb(14_24_48/0.9)]">
           <div className="grid lg:grid-cols-[0.95fr_1.05fr]">
             {/* formulir lacak */}
             <div className="relative border-b border-white/10 p-6 sm:p-10 lg:border-b-0 lg:border-r">
               <span aria-hidden className="mb-5 block h-[3px] w-10 bg-gold" />
-              <SceneTitle title={["Di mana", "berkasku", "sekarang?"]} tone="dark" />
-              <p className="mt-4 max-w-md text-[15.5px] leading-relaxed text-white/65">Masukkan kode yang kamu terima saat mengajukan dan NIM yang sama dengan isian pengajuan.</p>
+              <SceneTitle title={labels.judul} tone="dark" trigger={inDialog ? "mount" : "scroll"} />
+              <p className="mt-4 max-w-md text-[15.5px] leading-relaxed text-white/65">{labels.pengantar}</p>
 
               <form
                 className="mt-8 space-y-5"
@@ -156,15 +175,15 @@ export function Tracker() {
               >
                 <div>
                   <label htmlFor="lacak-kode" className="kicker text-[11px] text-gold-soft">
-                    Kode pengajuan
+                    {copy.formulir.kode}
                   </label>
                   <div className="mt-2">
-                    <CodeInput id="lacak-kode" value={chars} onChange={setChars} invalid={state.status === "error" && !charsToCode(chars.replace(/ /g, ""))} />
+                    <CodeInput id="lacak-kode" label={copy.formulir.kode} characterLabel={labels.karakterKode} value={chars} onChange={setChars} invalid={state.status === "error" && !charsToCode(chars.replace(/ /g, ""))} />
                   </div>
                 </div>
                 <div>
                   <label htmlFor="lacak-nim" className="kicker text-[11px] text-gold-soft">
-                    NIM
+                    {copy.formulir.nim}
                   </label>
                   <input
                     id="lacak-nim"
@@ -173,16 +192,16 @@ export function Tracker() {
                     value={nim}
                     onChange={(e) => setNim(e.target.value.replace(/\D/g, "").slice(0, 12))}
                     className="mt-2 h-12 w-full max-w-[22rem] rounded-md border border-white/15 bg-white/5 px-4 font-mono text-[16px] tracking-wider text-white outline-none transition-colors placeholder:text-white/30 focus:border-gold focus:bg-white/10"
-                    placeholder="contoh: 3012310001"
+                    placeholder={labels.contohNIM}
                   />
                 </div>
                 <div className="flex flex-wrap items-center gap-4">
                   <Button type="submit" className="h-12 rounded-md bg-gold px-6 text-navy hover:bg-gold-soft" loading={state.status === "loading"}>
-                    Lacak
+                    {labels.lacak}
                   </Button>
                   {data && (
                     <button type="button" onClick={() => lookup(data.code)} className="text-[14px] font-semibold text-white/70 transition-colors hover:text-white">
-                      <span className="u-gold">Muat ulang status</span>
+                      <span className="u-gold">{labels.muatUlang}</span>
                     </button>
                   )}
                 </div>
@@ -190,7 +209,7 @@ export function Tracker() {
 
               {codes.length > 0 && (
                 <div className="mt-8">
-                  <p className="text-[12.5px] text-white/50">Pengajuan di perangkat ini</p>
+                  <p className="text-[12.5px] text-white/50">{labels.kodeTersimpan}</p>
                   <ul className="mt-2 flex flex-wrap gap-2">
                     {codes.map((c) => (
                       <li key={c.code} className="group/chip flex items-center overflow-hidden rounded-md border border-white/15 bg-white/5 text-[13px] transition-colors hover:border-gold/60">
@@ -200,10 +219,10 @@ export function Tracker() {
                         </button>
                         <button
                           type="button"
-                          aria-label={`Lupakan kode ${c.code} dari perangkat ini`}
+                          aria-label={fillLayanan(labels.lupakan, { kode: c.code })}
                           onClick={() => {
                             forgetCode(c.code);
-                            toast.info("Kode dilupakan", { description: "Pengajuannya tetap ada di sistem prodi." });
+                            toast.info(labels.kodeDilupakan, { description: labels.pengajuanTersimpan });
                           }}
                           className="grid h-full place-items-center px-2 py-1.5 text-white/40 transition-colors hover:text-white"
                         >
@@ -241,17 +260,17 @@ export function Tracker() {
 
               {state.status === "error" && (
                 <div className="flex h-full flex-col items-center justify-center text-center">
-                  <span className="w-32 opacity-90"><LottieIllustration src="/lottie/empty-news.json" label="Pengajuan tidak ditemukan" /></span>
+                  {media.trackerEmpty && <span className="w-32 opacity-90" aria-hidden><LottieIllustration src={media.trackerEmpty} /></span>}
                   <p className="mt-4 font-serif text-[1.4rem] text-white">{state.message}</p>
-                  <p className="mt-2 max-w-sm text-[13.5px] text-white/55">Kode berawalan LA, lalu 4 angka periode dan 4 karakter acak. Bagian acak tidak memakai huruf O, I, atau L.</p>
+                  <p className="mt-2 max-w-sm text-[13.5px] text-white/55">{labels.formatKode}</p>
                 </div>
               )}
 
               {state.status === "idle" && (
                 <div className="flex h-full flex-col justify-center">
-                  <p className="kicker text-[11px] text-gold-soft">Alur setiap pengajuan</p>
+                  <p className="kicker text-[11px] text-gold-soft">{labels.alur}</p>
                   <ol className="mt-5 divide-y divide-white/10 border-y border-white/10">
-                    {STATUSES.map((s, i) => (
+                    {normal.map((s, i) => (
                       <li key={s.key} className="group flex items-baseline gap-4 py-3.5" data-aos="fade-up" data-aos-delay={i * 70}>
                         <span className="tabular w-6 font-serif text-[1.35rem] leading-none text-gold transition-transform duration-500 ease-cinematic group-hover:-translate-y-0.5">{i + 1}</span>
                         <span className="w-28 shrink-0 text-[14.5px] font-semibold">{s.label}</span>
@@ -259,12 +278,12 @@ export function Tracker() {
                       </li>
                     ))}
                   </ol>
-                  <p className="mt-6 text-[13px] text-white/50">
-                    Belum punya kode?{" "}
+                  {services.length > 0 && <p className="mt-6 text-[13px] text-white/50">
+                    {labels.belumPunyaKode}{" "}
                     <button type="button" onClick={() => openWizard()} className="font-semibold text-gold-soft">
-                      <span className="u-gold">Ajukan layanan dulu</span>
+                      <span className="u-gold">{labels.ajukan}</span>
                     </button>
-                  </p>
+                  </p>}
                 </div>
               )}
 
@@ -275,7 +294,7 @@ export function Tracker() {
                       <p className="font-mono text-[13px] font-semibold tracking-wider text-gold-soft">{data.code}</p>
                       <p className="mt-1 font-serif text-[1.55rem] leading-tight">{data.service.title}</p>
                       <p className="mt-1 text-[13px] text-white/55">
-                        {data.name} · diajukan {fmtStamp(data.createdAt)}
+                        {fillLayanan(labels.diajukan, { nama: data.name, waktu: fmtStamp(data.createdAt) })}
                       </p>
                     </div>
                     <span
@@ -291,28 +310,29 @@ export function Tracker() {
                   {flagged && (
                     <Banner
                       variant="warning"
-                      title={data.status === "ditolak" ? "Pengajuan ditolak" : "Ada yang perlu kamu lengkapi"}
+                      title={data.status === "ditolak" ? labels.ditolak : labels.perbaikan}
                       className="mt-5"
                       action={
                         services.some((s) => s.key === data.service.key) && (
                           <Button size="sm" variant="navy" onClick={resubmit}>
-                            Ajukan ulang
+                            {copy.formulir.judulAjukanUlang}
                           </Button>
                         )
                       }
                     >
                       {data.staffNote || st.desc}
+                      {!services.some((s) => s.key === data.service.key) && <p className="mt-1">{labels.diarsipkan}</p>}
                     </Banner>
                   )}
 
                   {!flagged && data.estimate && data.status !== "selesai" && (
                     <p className="mt-5 rounded-md bg-white/5 px-3 py-2.5 text-[13.5px] text-white/75">
-                      Perkiraan siap <strong className="font-semibold text-white">{fmtDate(data.estimate)}</strong>
+                      <LayananDate template={labels.siap} date={data.estimate} className="font-semibold text-white" />
                       {data.service.output && <> · {data.service.output}</>}
                     </p>
                   )}
 
-                  <Timeline data={data} />
+                  <Timeline data={data} statuses={normal} />
                 </div>
               )}
             </div>
@@ -320,5 +340,16 @@ export function Tracker() {
         </div>
       </Container>
     </section>
+  );
+}
+
+export function TrackerDialog() {
+  const { trackerOpen, closeTracker, copy } = useLayanan();
+  return (
+    <ResponsiveDialog open={trackerOpen} onOpenChange={(open) => !open && closeTracker()} closeLabel={copy.halaman.tutupDialog}
+      aria-describedby={undefined} className="max-w-5xl !bg-navy [&>button]:text-white" sheetClassName="!bg-navy [&>button]:text-white">
+      <ModalTitle className="sr-only">{copy.pelacak.judulDialog}</ModalTitle>
+      <Tracker inDialog />
+    </ResponsiveDialog>
   );
 }

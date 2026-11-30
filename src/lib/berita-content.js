@@ -1,29 +1,8 @@
-/**
- * Warta SISFOR — berita, artikel, dan agenda prodi (/berita).
- * Sumber utama: model Prisma `Post` & `Event` (Admin › Warta). Bila DB kosong/gagal, halaman memakai
- * contoh di bawah (ditandai `sample` → <PlaceholderTag/>). Contoh berita diturunkan dari `NEWS` beranda
- * dan contoh agenda dari `AGENDA` beranda agar tidak ada dua versi data yang berbeda.
- */
-import { SEED_EVENTS, SEED_POSTS } from "./berita-seed";
 import { LECTURERS } from "./dosen-content";
 
 export const CURTAIN_KEY = "sisfor:curtain:berita";
 export const BANNER_KEY = "sisfor:banner:berita";
 export const TZ = "Asia/Jakarta";
-export const PAGE_SIZE = 7;
-
-export const RUBRICS = [
-  { key: "berita", label: "Berita", hint: "Kabar dari kampus" },
-  { key: "artikel", label: "Artikel", hint: "Tulisan & gagasan" },
-  { key: "agenda", label: "Agenda", hint: "Acara terdekat" },
-];
-
-export const CATEGORIES = {
-  berita: ["Prestasi", "Kegiatan", "Akademik", "Kerja Sama"],
-  artikel: ["Opini", "Riset", "Tips Kuliah", "Industri"],
-  agenda: ["Akademik", "Kuliah Tamu", "Workshop", "Karier"],
-};
-
 export const MODES = { luring: "Luring", daring: "Daring", hibrid: "Hibrid" };
 
 /* ---------------- util ---------------- */
@@ -81,30 +60,36 @@ export function authorInfo(name) {
 
 /* ---------------- normalisasi ---------------- */
 
-export function normalizePost(p, sample = false) {
+export function normalizePost(p) {
   const content = p.content ?? "";
   const author = authorInfo(p.author);
+  const firstParagraph = content.replace(/[#>*_`]/g, "").split(/\n\s*\n/).find((x) => x.trim() && !x.trim().startsWith("!"))?.trim() ?? "";
+  const excerpt = p.excerpt?.trim() ?? "";
   return {
     id: p.id ?? null,
     slug: p.slug,
     type: p.type === "artikel" ? "artikel" : "berita",
     title: p.title,
-    excerpt: p.excerpt || content.replace(/[#>*_`]/g, "").split(/\n\s*\n/).find((x) => x.trim() && !x.trim().startsWith("!"))?.trim().slice(0, 180) || "",
+    excerpt: excerpt || firstParagraph.slice(0, 180),
+    deck: firstParagraph === excerpt ? "" : excerpt,
     content,
     cover: p.cover || null,
+    coverAlt: p.editorial?.coverAlt ?? "",
     category: p.category || "Kegiatan",
     author: p.author || "Redaksi Warta SISFOR",
     authorRole: p.authorRole || null,
-    authorPhoto: author?.photo ?? null,
-    authorSlug: author?.slug ?? null,
+    authorPhoto: p.editorial ? p.editorial.authorPhoto : author?.photo ?? null,
+    authorLink: p.editorial ? p.editorial.authorLink : (author?.slug ? `/dosen#dosen-${author.slug}` : null),
+    seoTitle: p.editorial?.seoTitle ?? "",
+    seoDescription: p.editorial?.seoDescription ?? "",
     featured: !!p.featured,
     publishedAt: new Date(p.publishedAt ?? p.createdAt ?? Date.now()).toISOString(),
     readMinutes: readMinutes(content),
-    sample,
+    updatedAt: new Date(p.updatedAt ?? p.publishedAt ?? p.createdAt ?? Date.now()).toISOString(),
   };
 }
 
-export function normalizeEvent(e, sample = false) {
+export function normalizeEvent(e) {
   return {
     id: e.id ?? null,
     slug: e.slug,
@@ -119,17 +104,6 @@ export function normalizeEvent(e, sample = false) {
     link: e.link || null,
     registerUrl: e.registerUrl || null,
     cover: e.cover || null,
-    sample,
+    coverAlt: e.editorial?.coverAlt ?? "",
   };
 }
-
-/** Event → bentuk `AGENDA` lama (day, month, title, place, time) untuk `downloadIcs`. */
-export function toIcsItem(ev) {
-  const p = dateParts(ev.startAt);
-  return { day: p.day, month: p.month.slice(0, 3), title: ev.title, place: ev.place, time: fmtTime(ev.startAt) };
-}
-
-/* ---------------- contoh (fallback) ---------------- */
-
-export const SAMPLE_POSTS = SEED_POSTS.map((p) => normalizePost(p, true));
-export const SAMPLE_EVENTS = SEED_EVENTS.map((e) => normalizeEvent(e, true));

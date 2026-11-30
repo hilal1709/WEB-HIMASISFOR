@@ -1,5 +1,7 @@
 import { getWarta } from '@/lib/berita-server';
 
+export const dynamic = "force-dynamic";
+
 export default async function sitemap() {
   const baseUrl = 'https://sisfor.uisi.ac.id';
   
@@ -133,7 +135,7 @@ export default async function sitemap() {
     },
     ...posts.map((p) => ({
       url: `${baseUrl}/berita/${p.slug}`,
-      lastModified: new Date(p.publishedAt),
+      lastModified: new Date(p.updatedAt),
       changeFrequency: 'monthly',
       priority: 0.6,
     })),

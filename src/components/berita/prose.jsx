@@ -1,7 +1,9 @@
 "use client";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
 import { inline, parseMarkdown } from "@/lib/markdown";
 import { Modal, ModalContent, ModalTitle } from "@/components/ui/modal";
+import { safeWartaImage, wartaText } from "@/lib/warta-config";
+import { useWartaCopy } from "./warta-copy";
 import { Cover } from "./cover";
 
 function Inline({ text }) {
@@ -26,9 +28,11 @@ function Inline({ text }) {
  * Gambar membuka lightbox (‹ › + panah keyboard). Dipakai halaman baca dan pratinjau editor admin.
  */
 export function Prose({ content, className }) {
-  const blocks = useMemo(() => parseMarkdown(content), [content]);
+  const { reader: copy } = useWartaCopy();
+  const blocks = useMemo(() => parseMarkdown(content).filter((b) => b.type !== "img" || safeWartaImage(b.src)), [content]);
   const images = blocks.filter((b) => b.type === "img");
   const [open, setOpen] = useState(-1);
+  const trigger = useRef(null);
   const img = images[open];
 
   return (
@@ -69,7 +73,7 @@ export function Prose({ content, className }) {
             const n = images.indexOf(b);
             return (
               <figure key={i} className="!my-9">
-                <button type="button" onClick={() => setOpen(n)} className="group block w-full cursor-zoom-in overflow-hidden rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60" aria-label={`Perbesar foto: ${b.alt || "gambar"}`}>
+                <button type="button" onClick={(event) => { trigger.current = event.currentTarget; setOpen(n); }} className="group block w-full cursor-zoom-in overflow-hidden rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60" aria-label={wartaText(copy.enlarge, { gambar: b.alt || copy.photo })}>
                   <Cover src={b.src} alt={b.alt} sizes="(min-width:1024px) 720px, 100vw" className="aspect-[16/10]" imgClassName="transition-transform duration-700 ease-cinematic group-hover:scale-[1.03]" />
                 </button>
                 {b.caption && <figcaption className="mt-2.5 border-l-2 border-gold pl-3 text-sm text-text/55">{b.caption}</figcaption>}
@@ -89,6 +93,14 @@ export function Prose({ content, className }) {
 
       <Modal open={!!img} onOpenChange={(v) => !v && setOpen(-1)}>
         <ModalContent
+          closeLabel={copy.close}
+          aria-describedby={undefined}
+          onCloseAutoFocus={(event) => {
+            if (trigger.current?.isConnected) {
+              event.preventDefault();
+              trigger.current.focus({ preventScroll: true });
+            }
+          }}
           className="max-w-5xl bg-navy-deep p-3 text-white sm:p-4"
           onKeyDown={(e) => {
             if (e.key === "ArrowRight" && open < images.length - 1) setOpen(open + 1);
@@ -97,7 +109,7 @@ export function Prose({ content, className }) {
         >
           {img && (
             <>
-              <ModalTitle className="sr-only">{img.alt || "Foto"}</ModalTitle>
+              <ModalTitle className="sr-only">{img.alt || copy.photo}</ModalTitle>
               <div className="relative aspect-[16/10] w-full">
                 <Cover src={img.src} alt={img.alt} sizes="90vw" className="absolute inset-0 rounded bg-navy" imgClassName="!object-contain" />
               </div>
@@ -105,13 +117,13 @@ export function Prose({ content, className }) {
                 <p className="text-white/70">{img.caption}</p>
                 {images.length > 1 && (
                   <div className="flex shrink-0 items-center gap-3">
-                    <button type="button" disabled={open === 0} onClick={() => setOpen(open - 1)} className="font-semibold disabled:opacity-30">
+                    <button type="button" aria-label={copy.previousPhoto} disabled={open === 0} onClick={() => setOpen(open - 1)} className="font-semibold disabled:opacity-30">
                       ‹
                     </button>
                     <span className="tabular text-white/50">
                       {open + 1}/{images.length}
                     </span>
-                    <button type="button" disabled={open === images.length - 1} onClick={() => setOpen(open + 1)} className="font-semibold disabled:opacity-30">
+                    <button type="button" aria-label={copy.nextPhoto} disabled={open === images.length - 1} onClick={() => setOpen(open + 1)} className="font-semibold disabled:opacity-30">
                       ›
                     </button>
                   </div>

@@ -18,7 +18,7 @@ const STEP = 6;
  * Berita di halaman depan tidak diulang selama tidak sedang menyaring. Filter → GSAP Flip.
  */
 export function NewsColumns() {
-  const { results, front, category, query, visible, setVisible, busy } = useWarta();
+  const { results, front, category, query, visible, setVisible, busy, config } = useWarta();
   const toast = useToast();
   const ref = useRef(null);
   const flip = useRef(null);
@@ -26,7 +26,7 @@ export function NewsColumns() {
 
   const filtering = Boolean(category || query);
   const frontSlugs = new Set(front.map((p) => p.slug));
-  const all = results.berita.filter((p) => (filtering ? true : !frontSlugs.has(p.slug))).filter((p) => !category || p.category === category);
+  const all = results.berita.filter((p) => (filtering ? true : !frontSlugs.has(p.slug))).filter((p) => !category || p.categoryKey === category);
   const items = all.slice(0, visible);
   const more = all.length - items.length;
   const key = `${category}|${query}|${visible}`;
@@ -47,11 +47,11 @@ export function NewsColumns() {
     setTimeout(() => {
       setVisible((v) => v + STEP);
       setLoading(false);
-      if (more <= STEP) toast.info("Itu edisi paling awal", { description: "Semua berita yang terbit sudah ditampilkan." });
+      if (more <= STEP) toast.info(config.search.moreTitle, { description: config.search.moreBody, appearance: "warta" });
     }, 450);
   };
 
-  if (!busy && !all.length) return <EmptyEdition what="berita" />;
+  if (!busy && !all.length) return !filtering && results.berita.length ? null : <EmptyEdition what="berita" />;
 
   return (
     <div>
@@ -62,7 +62,7 @@ export function NewsColumns() {
           return (
             <article key={p.slug} data-flip={p.slug} className="mb-9 break-inside-avoid">
               <a href={`/berita/${p.slug}`} className="wt-story group block">
-                {photo && <Cover src={p.cover} sizes="(min-width:1024px) 360px, (min-width:768px) 45vw, 100vw" className={`mb-4 rounded-md ${big ? "aspect-[4/3]" : "aspect-[16/10]"}`} imgClassName="wt-ink transition-transform duration-[1.2s] ease-cinematic group-hover:scale-[1.04]" />}
+                {photo && <Cover src={p.cover} alt={p.coverAlt} sizes="(min-width:1024px) 360px, (min-width:768px) 45vw, 100vw" className={`mb-4 rounded-md ${big ? "aspect-[4/3]" : "aspect-[16/10]"}`} imgClassName="wt-ink transition-transform duration-[1.2s] ease-cinematic group-hover:scale-[1.04]" />}
                 <p className="kicker flex gap-2 text-maroon">
                   <span>{p.category}</span>
                   <span aria-hidden className="text-text/25">/</span>
@@ -93,7 +93,7 @@ export function NewsColumns() {
         <div className="mt-4 flex items-center gap-5">
           <span aria-hidden className="h-px flex-1 bg-line" />
           <Button variant="outline-navy" loading={loading} onClick={loadMore}>
-            Muat edisi sebelumnya <span className="tabular text-text/45">({more})</span>
+            {config.search.loadMore} <span className="tabular text-text/45">({more})</span>
           </Button>
           <span aria-hidden className="h-px flex-1 bg-line" />
         </div>

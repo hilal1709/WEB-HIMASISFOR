@@ -1,63 +1,45 @@
 import { notFound } from "next/navigation";
-import { getPost, getWarta } from "@/lib/berita-server";
+import { getPost, readWartaConfig } from "@/lib/berita-server";
 import { parseMarkdown, plain, tocOf } from "@/lib/markdown";
-import { SiteHeader, Topbar } from "@/components/home/site-header";
-import { SiteFooter } from "@/components/home/site-footer";
-import { AosReady } from "@/components/motion/aos-provider";
-import { Reader } from "@/components/berita/reader";
+import { WartaReaderPage } from "@/components/berita/warta-page";
+import { safeWartaImage } from "@/lib/warta-config";
 
-export const revalidate = 300;
-export const dynamicParams = true;
+export const dynamic = "force-dynamic";
 
 const BASE = "https://sisfor.uisi.ac.id";
-
-export async function generateStaticParams() {
-  const { posts } = await getWarta();
-  return posts.map((p) => ({ slug: p.slug }));
-}
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const data = await getPost(slug);
-  if (!data) return { title: "Tulisan tidak ditemukan — Warta SISFOR" };
-  const { post } = data;
-  const description = post.excerpt || plain(post.content).slice(0, 160);
+  if (!data) return { title: (await readWartaConfig()).seo.missing, robots: { index: false } };
+  const { post, config } = data;
+  const title = post.seoTitle || `${post.title} — ${config.masthead.title} ${config.masthead.accent}`.trim();
+  const description = post.seoDescription || post.excerpt || plain(post.content).slice(0, 160);
   return {
-    title: `${post.title} — Warta SISFOR`,
+    title,
     description,
     alternates: { canonical: `/berita/${post.slug}` },
-    openGraph: { type: "article", title: post.title, description, publishedTime: post.publishedAt, images: post.cover ? [post.cover] : undefined },
+    openGraph: { type: "article", title, description, publishedTime: post.publishedAt, images: safeWartaImage(post.cover) ? [post.cover] : undefined },
   };
 }
 
-/** Halaman baca Warta SISFOR (berita & artikel). */
 export default async function BacaPage({ params }) {
   const { slug } = await params;
   const data = await getPost(slug);
   if (!data) notFound();
-  const { post, related } = data;
+  const { config, post, related } = data;
   const toc = tocOf(parseMarkdown(post.content));
-  const ld = {
+  const structuredData = {
     "@context": "https://schema.org",
     "@type": post.type === "artikel" ? "Article" : "NewsArticle",
     headline: post.title,
     description: post.excerpt,
     datePublished: post.publishedAt,
-    image: post.cover ? [`${BASE}${post.cover.startsWith("/") ? post.cover : `/${post.cover}`}`] : undefined,
-    author: { "@type": post.authorSlug ? "Person" : "Organization", name: post.author },
-    publisher: { "@type": "Organization", name: "Program Studi Sistem Informasi UISI" },
+    dateModified: post.updatedAt,
+    image: safeWartaImage(post.cover) ? [new URL(post.cover, BASE).href] : undefined,
+    author: { "@type": post.authorLink ? "Person" : "Organization", name: post.author },
+    publisher: { "@type": "Organization", name: config.seo.publisher },
     mainEntityOfPage: `${BASE}/berita/${post.slug}`,
   };
-  return (
-    <div className="kampus" data-aos-wait>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
-      <Topbar />
-      <SiteHeader />
-      <main>
-        <Reader post={post} related={related} toc={toc} />
-      </main>
-      <SiteFooter />
-      <AosReady />
-    </div>
-  );
+  return <WartaReaderPage config={config} post={post} related={related} toc={toc} structuredData={structuredData} />;
 }

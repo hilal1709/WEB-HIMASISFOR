@@ -69,7 +69,7 @@ export default function AdminLayout({ children }) {
     }
   }
 
-  if (pathname === '/admin/login' || pathname === '/admin/jalur-kelulusan/pratinjau' || pathname === '/admin/regulasi-akademik/pratinjau' || pathname === '/admin/magang/pratinjau' || pathname === '/admin/konversi-sks/pratinjau' || pathname === '/admin/bootcamp/pratinjau') {
+  if (pathname === '/admin/login' || pathname === '/admin/jalur-kelulusan/pratinjau' || pathname === '/admin/regulasi-akademik/pratinjau' || pathname === '/admin/magang/pratinjau' || pathname === '/admin/konversi-sks/pratinjau' || pathname === '/admin/bootcamp/pratinjau' || pathname === '/admin/warta/pratinjau' || pathname === '/admin/layanan-akademik' || pathname === '/admin/layanan-akademik/pratinjau') {
     return children
   }
 
@@ -92,6 +92,7 @@ export default function AdminLayout({ children }) {
 
   const menuItems = [
     { href: '/admin/dashboard', label: 'Dashboard' },
+    { href: '/admin/layanan-akademik', label: 'CMS Layanan Akademik' },
     { href: '/admin/layanan', label: 'Kotak Masuk Layanan' },
     { href: '/admin/jalur-kelulusan', label: 'CMS Jalur Kelulusan' },
     { href: '/admin/regulasi-akademik', label: 'CMS Regulasi Akademik' },
@@ -121,7 +122,7 @@ export default function AdminLayout({ children }) {
   const closeMobileMenu = () => {
     setMobileMenuOpen(false)
   }
-  const hasOwnHeading = pathname === '/admin/bootcamp' || pathname === '/admin/course-registrations'
+  const hasOwnHeading = pathname === '/admin/warta' || pathname === '/admin/bootcamp' || pathname === '/admin/course-registrations'
 
   return (
     <div className="min-h-screen bg-cream text-text">

@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
-import { SERVICES as LAYANAN_SERVICES, HOURS as LAYANAN_HOURS, DAYS as LAYANAN_DAYS } from "@/lib/layanan-content";
 import { DESKS as KONTAK_DESKS } from "@/lib/kontak-content";
 import { CARDS as FAQ_CARDS, DRAWERS as FAQ_DRAWERS, PERSONAS as FAQ_PERSONAS } from "@/lib/faq-content";
 import { SCHOLARSHIPS as BEASISWA_ITEMS } from "@/lib/beasiswa-content";
@@ -182,7 +181,9 @@ export default function ContentManagement() {
               <a href="/admin/bootcamp" className="inline-flex min-h-10 items-center rounded-md bg-maroon px-4 text-sm font-semibold text-white hover:bg-maroon-deep">Buka CMS Bootcamp &amp; Course</a>
             )}
             {activeTab === "layanan-akademik" && (
-              <LayananEditor data={contents["layanan-akademik"]} onSave={(data) => handleSave("layanan-akademik", data)} saving={saving} />
+              <Link href="/admin/layanan-akademik" className="inline-flex min-h-11 items-center rounded-md bg-maroon px-4 text-sm font-semibold text-white hover:bg-maroon-deep">
+                Buka CMS Layanan Akademik
+              </Link>
             )}
             {activeTab === "kontak" && (
               <KontakEditor data={contents.kontak} onSave={(data) => handleSave("kontak", data)} saving={saving} />
@@ -722,7 +723,7 @@ function KontakEditor({ data, onSave, saving }) {
     <form onSubmit={handleSubmit} className="space-y-6">
       <p className="text-sm text-gray-600">
         Pengaturan halaman <code>/kontak</code>. Surat dari pengunjung tidak disimpan di server: tombol kirim membuka aplikasi email atau WhatsApp
-        pengunjung ke alamat di bawah. Bila email & WhatsApp kosong, dipakai kontak dari tab Layanan Akademik; bila keduanya kosong, pengunjung hanya bisa menyalin surat.
+        pengunjung ke alamat di bawah. Kolom kosong mengikuti kontak terbit di CMS Layanan Akademik.
       </p>
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">Intro hero</label>
@@ -748,139 +749,6 @@ function KontakEditor({ data, onSave, saving }) {
           </div>
         ))}
       </div>
-      <button type="submit" disabled={saving} className="w-full sm:w-auto px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">
-        {saving ? "Menyimpan..." : "Simpan Perubahan"}
-      </button>
-    </form>
-  );
-}
-
-/* ---------- Layanan Akademik (/layanan-akademik) ---------- */
-const LAYANAN_DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
-function readLayanan(d) {
-  const raw = d?.data && typeof d.data === "object" ? d.data : {};
-  const hours = Array.isArray(raw.hours) && raw.hours.length ? raw.hours : LAYANAN_HOURS;
-  return {
-    intro: raw.intro || "",
-    notice: { title: raw.notice?.title || "", body: raw.notice?.body || "", service: raw.notice?.service || "" },
-    contact: { email: raw.contact?.email || "", whatsapp: raw.contact?.whatsapp || "", room: raw.contact?.room || "", building: raw.contact?.building || "" },
-    hours: LAYANAN_DAY_ORDER.map((day) => {
-      const h = hours.find((x) => x.day === day);
-      return { day, open: h?.open || "", close: h?.close || "", restFrom: h?.rest?.[0] || "", restTo: h?.rest?.[1] || "" };
-    }),
-    services: LAYANAN_SERVICES.map((s) => {
-      const o = (raw.services || []).find((x) => x?.key === s.key) || {};
-      return { key: s.key, title: s.title, sla: o.sla ?? "", needs: Array.isArray(o.needs) ? o.needs.join("\n") : "", hidden: o.hidden === true };
-    }),
-  };
-}
-
-function LayananEditor({ data, onSave, saving }) {
-  const [form, setForm] = useState(() => readLayanan(data));
-  useEffect(() => setForm(readLayanan(data)), [data]);
-  const input = "w-full px-3 py-2 border border-gray-300 rounded-lg text-sm";
-  const setHour = (i, k, v) => setForm((f) => ({ ...f, hours: f.hours.map((h, j) => (j === i ? { ...h, [k]: v } : h)) }));
-  const setSvc = (i, k, v) => setForm((f) => ({ ...f, services: f.services.map((s, j) => (j === i ? { ...s, [k]: v } : s)) }));
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const hours = form.hours
-      .filter((h) => h.open && h.close)
-      .map((h) => ({ day: h.day, open: h.open, close: h.close, ...(h.restFrom && h.restTo ? { rest: [h.restFrom, h.restTo] } : {}) }));
-    const services = form.services
-      .map((s) => ({
-        key: s.key,
-        ...(Number(s.sla) > 0 ? { sla: Number(s.sla) } : {}),
-        ...(s.needs.trim() ? { needs: s.needs.split("\n").map((x) => x.trim()).filter(Boolean) } : {}),
-        ...(s.hidden ? { hidden: true } : {}),
-      }))
-      .filter((s) => Object.keys(s).length > 1);
-    onSave({ title: "Layanan Akademik", data: { intro: form.intro, notice: form.notice, contact: form.contact, hours, services } });
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <p className="text-sm text-gray-600">
-        Pengaturan halaman <code>/layanan-akademik</code>. Pengajuan yang masuk dikelola di menu{" "}
-        <a href="/admin/layanan" className="text-red-600 underline">Kotak Masuk Layanan</a>. Kolom kosong memakai nilai bawaan (bertanda contoh).
-      </p>
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Intro hero</label>
-        <textarea rows={3} value={form.intro} onChange={(e) => setForm({ ...form, intro: e.target.value })} className={input} />
-      </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Judul banner</label>
-          <input value={form.notice.title} onChange={(e) => setForm({ ...form, notice: { ...form.notice, title: e.target.value } })} className={input} />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Isi banner</label>
-          <input value={form.notice.body} onChange={(e) => setForm({ ...form, notice: { ...form.notice, body: e.target.value } })} className={input} />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Tombol banner membuka layanan</label>
-          <select value={form.notice.service} onChange={(e) => setForm({ ...form, notice: { ...form.notice, service: e.target.value } })} className={input}>
-            <option value="">(pilih di wizard)</option>
-            {LAYANAN_SERVICES.map((s) => (
-              <option key={s.key} value={s.key}>
-                {s.title}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      <div className="border-t pt-6">
-        <h3 className="text-lg font-semibold mb-4">Kontak & lokasi</h3>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {[
-            ["email", "Email sekretariat", "sisfor@…"],
-            ["whatsapp", "WhatsApp layanan", "08…"],
-            ["room", "Nama ruang", "Sekretariat Prodi Sistem Informasi"],
-            ["building", "Gedung & lantai", "Gedung …, Lantai …"],
-          ].map(([k, label, ph]) => (
-            <div key={k}>
-              <label className="block text-sm text-gray-700 mb-1">{label}</label>
-              <input value={form.contact[k]} placeholder={ph} onChange={(e) => setForm({ ...form, contact: { ...form.contact, [k]: e.target.value } })} className={input} />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="border-t pt-6">
-        <h3 className="text-lg font-semibold mb-1">Jam loket</h3>
-        <p className="mb-4 text-sm text-gray-500">Kosongkan jam buka/tutup untuk hari libur.</p>
-        <div className="space-y-2">
-          {form.hours.map((h, i) => (
-            <div key={h.day} className="grid grid-cols-[6rem_repeat(4,1fr)] items-center gap-2 text-sm">
-              <span className="font-medium">{LAYANAN_DAYS[h.day]}</span>
-              <input type="time" value={h.open} onChange={(e) => setHour(i, "open", e.target.value)} className={input} aria-label={`Buka ${LAYANAN_DAYS[h.day]}`} />
-              <input type="time" value={h.close} onChange={(e) => setHour(i, "close", e.target.value)} className={input} aria-label={`Tutup ${LAYANAN_DAYS[h.day]}`} />
-              <input type="time" value={h.restFrom} onChange={(e) => setHour(i, "restFrom", e.target.value)} className={input} aria-label={`Mulai istirahat ${LAYANAN_DAYS[h.day]}`} />
-              <input type="time" value={h.restTo} onChange={(e) => setHour(i, "restTo", e.target.value)} className={input} aria-label={`Selesai istirahat ${LAYANAN_DAYS[h.day]}`} />
-            </div>
-          ))}
-          <p className="text-xs text-gray-400">Kolom: buka · tutup · mulai istirahat · selesai istirahat</p>
-        </div>
-      </div>
-
-      <div className="border-t pt-6">
-        <h3 className="text-lg font-semibold mb-1">Layanan</h3>
-        <p className="mb-4 text-sm text-gray-500">
-          Isi estimasi (hari kerja) dan syarat resmi; syarat yang diisi menghapus tanda contoh. Centang Sembunyikan untuk layanan yang belum dibuka.
-        </p>
-        {form.services.map((s, i) => (
-          <div key={s.key} className="mb-3 grid gap-3 rounded-lg border border-gray-200 p-4 sm:grid-cols-[1fr_7rem_2fr_auto] sm:items-start">
-            <p className="text-sm font-medium">{s.title}</p>
-            <input type="number" min="1" value={s.sla} onChange={(e) => setSvc(i, "sla", e.target.value)} className={input} placeholder="Hari" aria-label={`Estimasi ${s.title}`} />
-            <textarea rows={2} value={s.needs} onChange={(e) => setSvc(i, "needs", e.target.value)} className={input} placeholder="Syarat, satu per baris" aria-label={`Syarat ${s.title}`} />
-            <label className="flex items-center gap-2 text-sm text-gray-600">
-              <input type="checkbox" checked={s.hidden} onChange={(e) => setSvc(i, "hidden", e.target.checked)} /> Sembunyikan
-            </label>
-          </div>
-        ))}
-      </div>
-
       <button type="submit" disabled={saving} className="w-full sm:w-auto px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">
         {saving ? "Menyimpan..." : "Simpan Perubahan"}
       </button>

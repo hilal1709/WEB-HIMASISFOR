@@ -95,8 +95,8 @@ const TONE = {
 /** Isi modal untuk satu pengajuan layanan (baca saja). */
 export function RequestDetail({ row }) {
   if (!row) return null;
-  const service = serviceByKey(row.serviceKey)?.title ?? row.serviceKey;
-  const status = statusOf(row.status);
+  const service = row.serviceTitle ?? serviceByKey(row.serviceKey)?.title ?? row.serviceKey;
+  const status = { ...statusOf(row.status), ...(row.statusLabel && { label: row.statusLabel }) };
   const rows = [
     ["Kode", row.code],
     ["Layanan", service],

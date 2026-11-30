@@ -110,6 +110,7 @@ model ServiceRequest {
   email      String
   phone      String?
   fields     String                @db.Text // JSON isian khusus layanan
+  serviceSnapshot Json?            // Nama, label isian, dan estimasi saat tiket dibuat
   attachment String?               // URL berkas (mis. Google Drive)
   status     String                @default("diterima")
   staffNote  String?               @db.Text
@@ -211,6 +212,7 @@ model Post {
   category    String    @default("Kegiatan")
   author      String?
   authorRole  String?
+  editorial   Json?
   featured    Boolean   @default(false)
   status      String    @default("draf") // "draf" | "terbit"
   publishedAt DateTime?
@@ -235,9 +237,39 @@ model Event {
   link        String?
   registerUrl String?
   cover       String?
+  editorial   Json?
   status      String    @default("terbit") // "draf" | "terbit"
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
   @@index([status, startAt])
+}
+
+model WartaDraft {
+  id          String   @id @default(uuid())
+  kind        String
+  itemId      Int?
+  value       Json
+  revision    String   @default(uuid())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([kind, itemId])
+}
+
+model WartaMedia {
+  id        String          @id @default(uuid())
+  type      String
+  bytes     Bytes
+  createdAt DateTime        @default(now())
+  uses      WartaMediaUse[]
+}
+
+model WartaMediaUse {
+  mediaId   String
+  owner     String
+  visibleAt DateTime
+  media     WartaMedia @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+
+  @@id([mediaId, owner])
+  @@index([owner])
 }

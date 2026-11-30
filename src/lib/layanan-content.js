@@ -304,23 +304,27 @@ const toMin = (hhmm) => {
   return h * 60 + (m || 0);
 };
 export const fmtTime = (hhmm) => String(hhmm).replace(":", ".");
-const minutesOf = (d) => d.getHours() * 60 + d.getMinutes();
+// Gunakan kalender loket di Gresik di server dan di perangkat pengunjung.
+export const jakartaClock = (d) => new Date(new Date(d).getTime() + 7 * 60 * 60 * 1000);
+const minutesOf = (d) => d.getUTCHours() * 60 + d.getUTCMinutes();
 
 /** Status loket saat `now`: { open, resting, until, next: {day, time} }. */
 export function loketStatus(now, hours = HOURS) {
   if (!now) return null;
-  const today = hours.find((h) => h.day === now.getDay());
-  const m = minutesOf(now);
+  const local = jakartaClock(now);
+  const day = local.getUTCDay();
+  const today = hours.find((h) => h.day === day);
+  const m = minutesOf(local);
   if (today && m >= toMin(today.open) && m < toMin(today.close)) {
     if (today.rest && m >= toMin(today.rest[0]) && m < toMin(today.rest[1])) {
-      return { open: false, resting: true, until: today.rest[1], next: { day: now.getDay(), time: today.rest[1], today: true } };
+      return { open: false, resting: true, until: today.rest[1], next: { day, time: today.rest[1], today: true } };
     }
     const until = today.rest && m < toMin(today.rest[0]) ? today.rest[0] : today.close;
     return { open: true, resting: false, until, closing: today.close };
   }
   // cari pembukaan berikutnya
   for (let i = 0; i < 8; i++) {
-    const d = (now.getDay() + i) % 7;
+    const d = (day + i) % 7;
     const h = hours.find((x) => x.day === d);
     if (!h) continue;
     if (i === 0 && m >= toMin(h.open)) continue;
@@ -334,34 +338,38 @@ export function loketStatus(now, hours = HOURS) {
  * diajukan setelah loket tutup atau di hari libur.
  */
 export function estimateReady(sla, from = new Date(), hours = HOURS) {
-  const work = new Set(hours.map((h) => h.day));
-  const d = new Date(from);
-  d.setHours(12, 0, 0, 0);
-  const today = hours.find((h) => h.day === from.getDay());
+  if (!Number.isFinite(sla) || sla < 1 || !hours.length) return null;
+  const work = new Set(hours.map((h) => h.day).filter((day) => Number.isInteger(day) && day >= 0 && day < 7));
+  if (!work.size) return null;
+  const d = jakartaClock(from);
+  if (!Number.isFinite(d.getTime())) return null;
+  const today = hours.find((h) => h.day === d.getUTCDay());
+  const afterClosing = !today || minutesOf(d) >= toMin(today.close);
+  d.setUTCHours(5, 0, 0, 0); // tengah hari WIB
   let counted = 0;
-  // hari ini dihitung sebagai hari ke-0 hanya bila masih dalam jam layanan
-  if (!today || minutesOf(from) >= toMin(today.close)) {
-    do d.setDate(d.getDate() + 1);
-    while (!work.has(d.getDay()));
+  if (afterClosing) {
+    do d.setUTCDate(d.getUTCDate() + 1);
+    while (!work.has(d.getUTCDay()));
   }
   while (counted < sla) {
-    d.setDate(d.getDate() + 1);
-    if (work.has(d.getDay())) counted++;
+    d.setUTCDate(d.getUTCDate() + 1);
+    if (work.has(d.getUTCDay())) counted++;
   }
   return d;
 }
 
 export const fmtDate = (d, opts = { weekday: "long", day: "numeric", month: "long" }) =>
-  new Date(d).toLocaleDateString("id-ID", opts);
+  new Date(d).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta", ...opts });
 export const fmtStamp = (d) =>
-  new Date(d).toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  new Date(d).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /* ---------------- CMS ---------------- */
 
 function parse(raw) {
   if (!raw) return {};
   try {
-    return typeof raw === "string" ? JSON.parse(raw) : raw;
+    const value = typeof raw === "string" ? JSON.parse(raw) : raw;
+    return value && typeof value === "object" && !Array.isArray(value) ? value : {};
   } catch {
     return {};
   }
@@ -370,7 +378,7 @@ function parse(raw) {
 const str = (v) => (typeof v === "string" ? v.trim() : "");
 
 /** Gabungkan konten bawaan dengan CMS `PageContent` section `layanan-akademik`. Aman dipakai di server & klien. */
-export function mergeLayanan(row) {
+export function mergeLayanan(row, { includeHidden = false } = {}) {
   const data = parse(row?.data);
   const intro = { body: str(data.intro) || str(row?.content) || INTRO.body };
   const notice =
@@ -396,7 +404,7 @@ export function mergeLayanan(row) {
   const hoursOk =
     Array.isArray(data.hours) &&
     data.hours.length > 0 &&
-    data.hours.every((h) => Number.isInteger(h.day) && /^\d{1,2}[:.]\d{2}$/.test(h.open) && /^\d{1,2}[:.]\d{2}$/.test(h.close));
+    data.hours.every((h) => Number.isInteger(h?.day) && h.day >= 0 && h.day < 7 && /^\d{1,2}[:.]\d{2}$/.test(h.open) && /^\d{1,2}[:.]\d{2}$/.test(h.close));
   const hours = hoursOk
     ? data.hours.map((h) => ({ day: h.day, open: h.open.replace(".", ":"), close: h.close.replace(".", ":"), rest: Array.isArray(h.rest) && h.rest.length === 2 ? h.rest : null }))
     : HOURS;
@@ -419,7 +427,7 @@ export function mergeLayanan(row) {
       hidden: o.hidden === true,
       sample: needs ? false : s.sample,
     };
-  }).filter((s) => !s.hidden);
+  }).filter((s) => includeHidden || !s.hidden);
 
   return { intro, notice, contact, hours, hoursSample: !hoursOk, services, categories: CATEGORIES, faq: FAQ, rooms: ROOMS };
 }

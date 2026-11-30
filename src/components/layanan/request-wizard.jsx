@@ -1,7 +1,10 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { CHANNELS, DRAFT_KEY, estimateReady, fmtDate, serviceByKey } from "@/lib/layanan-content";
+import { DRAFT_KEY, estimateReady, serviceByKey } from "@/lib/layanan-content";
+import { fillLayanan } from "@/lib/layanan-cms/copy";
+import { compatibleAnswers, validateLayananSubmission } from "@/lib/layanan-cms/submission";
 import { ModalDescription, ModalTitle, ConfirmModal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Input, Textarea } from "@/components/ui/input";
@@ -13,10 +16,9 @@ import { LottieIllustration } from "@/components/media/lottie-illustration";
 import { cn } from "@/lib/utils";
 import { ResponsiveDialog } from "./responsive-dialog";
 import { useLayanan } from "./layanan-provider";
+import { LayananDate } from "./layanan-copy";
 
-const STEPS = ["Layanan", "Data diri", "Isian", "Tinjau"];
 const EMPTY = { serviceKey: "", name: "", nim: "", email: "", phone: "", fields: {}, attachment: "", confirm: false, website: "" };
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const readDraft = () => {
   try {
@@ -27,40 +29,28 @@ const readDraft = () => {
   }
 };
 
-/** Validasi per langkah (cermin validasi server di `lib/layanan-server.js`). */
-function validate(step, form, service) {
-  const e = {};
-  if (step === 0 && !service) e.serviceKey = "Pilih salah satu layanan.";
-  if (step === 1) {
-    if (form.name.trim().length < 3) e.name = "Tulis nama lengkap sesuai KTM.";
-    const nim = form.nim.replace(/\D/g, "");
-    if (nim.length < 8 || nim.length > 12) e.nim = "NIM terdiri dari 8–12 angka.";
-    if (!EMAIL.test(form.email.trim())) e.email = "Alamat email belum benar.";
-    const ph = form.phone.replace(/[^\d+]/g, "");
-    if (ph && (ph.length < 9 || ph.length > 16)) e.phone = "Nomor WhatsApp belum benar.";
-  }
-  if (step === 2 && service) {
-    for (const f of service.fields) if (f.required && !String(form.fields[f.name] ?? "").trim()) e[`fields.${f.name}`] = `${f.label} wajib diisi.`;
-    if (form.attachment && !/^https?:\/\//i.test(form.attachment.trim())) e.attachment = "Tautan berkas harus diawali http:// atau https://.";
-  }
-  if (step === 3 && !form.confirm) e.confirm = "Centang pernyataan sebelum mengirim.";
-  return e;
+function saveDraft(form) {
+  try {
+    const { confirm, website, ...rest } = form;
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(rest));
+  } catch {}
 }
+
 const stepOfError = (key) => (key === "serviceKey" ? 0 : ["name", "nim", "email", "phone"].includes(key) ? 1 : key === "confirm" ? 3 : 2);
 
-function Field({ id, label, error, hint, children }) {
+function Field({ id, label, error, hint, group, children }) {
   return (
     <div>
-      <Label htmlFor={id} className="text-[13px] font-semibold text-navy">
-        {label}
-      </Label>
+      {group
+        ? <p id={id + "-label"} className="text-[13px] font-semibold text-navy">{label}</p>
+        : <Label htmlFor={id} className="text-[13px] font-semibold text-navy">{label}</Label>}
       <div className="mt-1.5">{children}</div>
       {error ? (
         <p id={`${id}-err`} className="mt-1 text-[12.5px] text-maroon">
           {error}
         </p>
       ) : (
-        hint && <p className="mt-1 text-[12px] text-text/50">{hint}</p>
+        hint && <p id={`${id}-hint`} className="mt-1 text-[12px] text-text/50">{hint}</p>
       )}
     </div>
   );
@@ -92,7 +82,9 @@ function SuccessCode({ code }) {
  * menutup. Kirim → POST /api/layanan/pengajuan → layar sukses dengan kode tiket (per karakter) + salin + lacak.
  */
 export function RequestWizard() {
-  const { wizard, closeWizard, services, categories, now, hours, addCode, trackCode } = useLayanan();
+  const { wizard, closeWizard, services, categories, now, hours, addCode, trackCode, copy: content, media, preview } = useLayanan();
+  const labels = content.formulir;
+  const router = useRouter();
   const toast = useToast();
   const reduce = useReducedMotion();
   const [form, setForm] = useState(EMPTY);
@@ -105,6 +97,7 @@ export function RequestWizard() {
   const [confirmClose, setConfirmClose] = useState(false);
   const [copied, setCopied] = useState(false);
   const body = useRef(null);
+  const priorService = useRef(null);
 
   const open = !!wizard;
   const service = serviceByKey(form.serviceKey, services);
@@ -112,13 +105,13 @@ export function RequestWizard() {
   // buka: gabungkan draf + preset (pengajuan ulang membawa isian lama)
   useEffect(() => {
     if (!wizard) return;
-    const d = readDraft() ?? {};
+    const d = (preview ? null : readDraft()) ?? {};
     const base = { ...EMPTY, ...d, confirm: false, website: "" };
     const serviceKey = wizard.serviceKey ?? base.serviceKey ?? "";
     const next = {
       ...base,
       serviceKey,
-      fields: wizard.fields ?? (serviceKey === d.serviceKey ? d.fields ?? {} : {}),
+      fields: compatibleAnswers(serviceByKey(serviceKey, services), wizard.fields ?? (serviceKey === d.serviceKey ? d.fields : {})),
       attachment: wizard.attachment ?? (serviceKey === d.serviceKey ? d.attachment ?? "" : ""),
     };
     setForm(next);
@@ -128,19 +121,32 @@ export function RequestWizard() {
     setServerError(null);
     setResult(null);
     setCopied(false);
-  }, [wizard]);
+    // Revisi katalog ditangani terpisah agar perubahan server tidak menghapus isian saat wizard terbuka.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wizard, preview]);
+
+  useEffect(() => {
+    const previous = priorService.current;
+    priorService.current = open ? service : null;
+    if (!open || !previous || (service && previous.key !== service.key) || previous.formRevision === service?.formRevision) return;
+    setForm((current) => ({
+      ...current,
+      fields: compatibleAnswers(service, current.fields, previous.fields),
+      attachment: service?.attachmentMode === "hidden" ? "" : current.attachment,
+      phone: service?.phoneMode === "hidden" ? "" : current.phone,
+      confirm: false,
+    }));
+    setErrors({});
+    setStep((current) => service ? Math.min(2, current) : 0);
+    setServerError({ variant: "warning", title: labels.perluTinjau });
+  }, [open, service, labels.perluTinjau]);
 
   // draf otomatis
   useEffect(() => {
-    if (!open || result) return;
-    const t = setTimeout(() => {
-      try {
-        const { confirm, website, ...rest } = form;
-        localStorage.setItem(DRAFT_KEY, JSON.stringify(rest));
-      } catch {}
-    }, 400);
+    if (!open || result || preview) return;
+    const t = setTimeout(() => saveDraft(form), 400);
     return () => clearTimeout(t);
-  }, [form, open, result]);
+  }, [form, open, result, preview]);
 
   const set = (k, v) => {
     setForm((f) => ({ ...f, [k]: v }));
@@ -158,7 +164,8 @@ export function RequestWizard() {
     requestAnimationFrame(() => body.current?.scrollTo?.({ top: 0 }));
   };
   const next = () => {
-    const e = validate(step, form, service);
+    const { errors: all } = validateLayananSubmission(form, service, content);
+    const e = Object.fromEntries(Object.entries(all).filter(([key]) => stepOfError(key) === step));
     setErrors(e);
     if (Object.keys(e).length) return;
     goto(step + 1);
@@ -167,28 +174,45 @@ export function RequestWizard() {
   const ready = useMemo(() => (service && now ? estimateReady(service.sla, now, hours) : null), [service, now, hours]);
 
   const submit = async () => {
-    const e = validate(3, form, service);
+    if (sending) return;
+    const { errors: e } = validateLayananSubmission(form, service, content);
     setErrors(e);
-    if (Object.keys(e).length) return;
+    if (Object.keys(e).length) {
+      goto(stepOfError(Object.keys(e)[0]));
+      return;
+    }
+    if (preview) {
+      setResult({ code: "LA-0000-DEMO", estimate: ready });
+      return;
+    }
     setSending(true);
     setServerError(null);
     try {
       const res = await fetch("/api/layanan/pengajuan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, resubmitOf: wizard?.resubmitOf }),
+        body: JSON.stringify({ ...form, formRevision: service.formRevision, resubmitOf: wizard?.resubmitOf }),
       });
       const json = await res.json().catch(() => ({}));
+      if (res.status === 409) {
+        setForm((current) => ({ ...current, confirm: false }));
+        setServerError({ variant: "warning", title: json.error ?? labels.perluTinjau });
+        router.refresh();
+        return;
+      }
       if (res.status === 422 && json.errors) {
         setErrors(json.errors);
         const first = Object.keys(json.errors)[0];
         goto(stepOfError(first));
-        setServerError({ variant: "danger", title: json.error, body: Object.values(json.errors)[0] });
+        setServerError({ variant: "danger", title: json.error });
         return;
       }
       if (!res.ok || !json.success) {
-        setServerError({ variant: res.status === 429 ? "warning" : "danger", title: res.status === 429 ? "Tunggu sebentar" : "Pengajuan belum terkirim", body: json.error ?? "Coba lagi beberapa saat lagi." });
-        if (res.status >= 500) toast.error("Pengajuan belum terkirim", { description: "Isianmu aman tersimpan sebagai draf.", action: { label: "Coba lagi", onClick: submit } });
+        setServerError({
+          variant: res.status === 429 ? "warning" : "danger",
+          title: res.status === 429 ? labels.tunggu : labels.belumTerkirim,
+          body: (Object.hasOwn(content.validasi, json.errorKey) && content.validasi[json.errorKey]) || json.error || content.validasi.gangguan,
+        });
         return;
       }
       setResult({ code: json.code, estimate: json.estimate });
@@ -197,9 +221,9 @@ export function RequestWizard() {
         const { name, nim, email, phone } = form;
         localStorage.setItem(DRAFT_KEY, JSON.stringify({ name, nim, email, phone }));
       } catch {}
-      toast.success("Pengajuan terkirim", { description: `Kode ${json.code} tersimpan di perangkat ini.` });
+      toast.success(fillLayanan(labels.kodeTersimpan, { kode: json.code }));
     } catch {
-      toast.error("Koneksi terputus", { description: "Isianmu aman tersimpan sebagai draf.", action: { label: "Coba lagi", onClick: submit } });
+      toast.error(labels.putus, { description: labels.drafAman, action: { label: labels.cobaLagi, onClick: submit } });
     } finally {
       setSending(false);
     }
@@ -209,28 +233,28 @@ export function RequestWizard() {
     try {
       await navigator.clipboard.writeText(result.code);
       setCopied(true);
-      toast.success("Kode disalin");
+      toast.success(labels.kodeDisalin);
       setTimeout(() => setCopied(false), 2200);
     } catch {
-      toast.warning("Tidak bisa menyalin otomatis", { description: "Catat kodenya secara manual." });
+      toast.warning(labels.salinGagal, { description: labels.catatKode });
     }
   };
 
   const dirty = !result && (form.serviceKey || form.name || Object.values(form.fields).some(Boolean)) && step > 0;
   const requestClose = (o) => {
-    if (o) return;
-    if (dirty) setConfirmClose(true);
+    if (o || sending) return;
+    if (dirty && !preview) setConfirmClose(true);
     else closeWizard();
   };
 
   const discard = () => {
     try {
-      localStorage.removeItem(DRAFT_KEY);
+      if (!preview) localStorage.removeItem(DRAFT_KEY);
     } catch {}
     setForm(EMPTY);
     setErrors({});
     goto(0);
-    toast.info("Draf dihapus");
+    toast.info(labels.drafDihapus);
   };
 
   const variants = {
@@ -239,21 +263,22 @@ export function RequestWizard() {
     exit: (d) => (reduce ? { opacity: 0 } : { x: d * -40, opacity: 0 }),
   };
 
-  const errId = (k) => (errors[k] ? `${k}-err` : undefined);
+  const descriptionId = (key, hint) => errors[key] ? `${key}-err` : hint ? `${key}-hint` : undefined;
+  const optional = (label, mode) => mode === "optional" && labels.opsional ? `${label} ${labels.opsional}` : label;
 
   return (
     <>
-      <ResponsiveDialog open={open} onOpenChange={requestClose} className="max-w-xl">
+      <ResponsiveDialog open={open} onOpenChange={requestClose} closeLabel={content.halaman.tutupDialog} className="max-w-xl">
         {/* kepala + bar langkah */}
         <header className="border-b border-line px-6 pb-5 pt-7 sm:px-8">
-          <ModalTitle className="!text-[1.45rem]">{result ? "Pengajuan terkirim" : wizard?.resubmitOf ? "Ajukan ulang" : "Ajukan layanan"}</ModalTitle>
+          <ModalTitle className="!text-[1.45rem]">{result ? labels.berhasil : wizard?.resubmitOf ? labels.judulAjukanUlang : labels.judul}</ModalTitle>
           <ModalDescription className="mt-1">
-            {result ? "Simpan kodenya untuk melacak status." : service ? service.title : "Empat langkah singkat, sekitar dua menit."}
+            {result ? labels.petunjukKode : service ? service.title : labels.pengantar}
           </ModalDescription>
           {!result && (
-            <ol className="mt-5 grid grid-cols-4 gap-2" aria-label="Langkah pengajuan">
-              {STEPS.map((label, i) => (
-                <li key={label}>
+            <ol className="mt-5 grid grid-cols-4 gap-2" aria-label={labels.labelLangkah}>
+              {labels.langkah.map((label, i) => (
+                <li key={i}>
                   <button
                     type="button"
                     disabled={i > step}
@@ -283,19 +308,14 @@ export function RequestWizard() {
 
           {result ? (
             <div className="flex flex-col items-center text-center">
-              <span className="w-28"><LottieIllustration src="/lottie/stamp.json" loop={false} label="Stempel diterima" /></span>
-              <p className="kicker mt-2 text-[11px] text-maroon">Kode pengajuan</p>
+              {media.success && <span className="w-28"><LottieIllustration src={media.success} loop={false} label={labels.ilustrasiBerhasil} /></span>}
+              <p className="kicker mt-2 text-[11px] text-maroon">{labels.kode}</p>
               <div className="mt-2 w-full rounded-xl border border-dashed border-gold bg-cream px-4 py-5">
                 <SuccessCode code={result.code} />
               </div>
               <p className="mt-4 max-w-sm text-[14px] leading-relaxed text-text/70">
-                {result.estimate ? (
-                  <>
-                    Perkiraan siap <strong className="font-semibold text-navy">{fmtDate(result.estimate)}</strong>. Status berubah setiap staf memproses berkasmu.
-                  </>
-                ) : (
-                  "Status berubah setiap staf memproses berkasmu."
-                )}
+                {result.estimate && <><LayananDate template={labels.siapBerhasil} date={result.estimate} className="font-semibold text-navy" />{" "}</>}
+                {labels.statusBerubah}
               </p>
               <div className="mt-6 flex w-full flex-col gap-2 sm:flex-row sm:justify-center">
                 <Button variant="outline-navy" className="h-11 gap-2" onClick={copy}>
@@ -313,10 +333,10 @@ export function RequestWizard() {
                       )}
                     </AnimatePresence>
                   </span>
-                  {copied ? "Tersalin" : "Salin kode"}
+                  {copied ? labels.tersalin : labels.salin}
                 </Button>
                 <Button variant="maroon" className="h-11" onClick={() => trackCode(result.code)}>
-                  Lacak sekarang
+                  {labels.lacakSekarang}
                 </Button>
               </div>
             </div>
@@ -325,9 +345,9 @@ export function RequestWizard() {
               <motion.div key={step} custom={dir} variants={variants} initial="enter" animate="center" exit="exit" transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
                 {step === 0 && (
                   <fieldset>
-                    <legend className="sr-only">Pilih layanan</legend>
+                    <legend className="sr-only">{labels.pilihLayanan}</legend>
                     <div className="space-y-5">
-                      {categories.map((c) => (
+                      {categories.filter((c) => services.some((s) => s.category === c.key)).map((c) => (
                         <div key={c.key}>
                           <p className="kicker text-[11px] text-maroon">{c.label}</p>
                           <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -339,18 +359,21 @@ export function RequestWizard() {
                                   <label
                                     key={s.key}
                                     className={cn(
-                                      "relative flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-3 text-[14px] transition-[border-color,background-color,box-shadow] duration-300",
+                                      "relative flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-3 text-[14px] transition-[border-color,background-color,box-shadow] duration-300 focus-within:ring-2 focus-within:ring-gold",
                                       on ? "border-navy bg-navy text-white shadow-[0_14px_30px_-20px_rgb(20_33_61/0.9)]" : "border-line bg-white text-navy hover:border-navy/30"
                                     )}
                                   >
-                                    <input type="radio" name="service" value={s.key} checked={on} onChange={() => set("serviceKey", s.key)} className="sr-only" />
+                                    <input type="radio" name="service" value={s.key} checked={on} onChange={() => {
+                                      setForm((current) => ({ ...current, serviceKey: s.key, fields: {}, attachment: "", confirm: false }));
+                                      setErrors({});
+                                    }} className="sr-only" />
                                     <span className={cn("mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border", on ? "border-gold" : "border-navy/30")}>
                                       {on && <motion.span layoutId="wz-dot" className="size-2 rounded-full bg-gold" />}
                                     </span>
                                     <span className="min-w-0">
                                       <span className="block font-semibold leading-snug">{s.title}</span>
                                       <span className={cn("mt-0.5 block text-[12px]", on ? "text-white/65" : "text-text/50")}>
-                                        {s.sla} hari kerja · {CHANNELS[s.channel]}
+                                        {s.sla} {content.halaman.hariKerja} · {content.kanal[s.channel]}
                                       </span>
                                     </span>
                                   </label>
@@ -367,19 +390,19 @@ export function RequestWizard() {
                 {step === 1 && (
                   <div className="grid gap-4 sm:grid-cols-2">
                     <div className="sm:col-span-2">
-                      <Field id="name" label="Nama lengkap" error={errors.name}>
-                        <Input id="name" autoComplete="name" value={form.name} onChange={(e) => set("name", e.target.value)} invalid={!!errors.name} aria-describedby={errId("name")} />
+                      <Field id="name" label={labels.nama} error={errors.name}>
+                        <Input id="name" autoComplete="name" value={form.name} onChange={(e) => set("name", e.target.value)} invalid={!!errors.name} aria-describedby={descriptionId("name")} />
                       </Field>
                     </div>
-                    <Field id="nim" label="NIM" error={errors.nim}>
-                      <Input id="nim" inputMode="numeric" value={form.nim} onChange={(e) => set("nim", e.target.value.replace(/[^\d]/g, ""))} invalid={!!errors.nim} aria-describedby={errId("nim")} />
+                    <Field id="nim" label={labels.nim} error={errors.nim}>
+                      <Input id="nim" inputMode="numeric" value={form.nim} onChange={(e) => set("nim", e.target.value.replace(/[^\d]/g, ""))} invalid={!!errors.nim} aria-describedby={descriptionId("nim")} />
                     </Field>
-                    <Field id="phone" label="WhatsApp (opsional)" error={errors.phone} hint="Dipakai bila staf perlu konfirmasi cepat.">
-                      <Input id="phone" type="tel" autoComplete="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} invalid={!!errors.phone} aria-describedby={errId("phone")} />
-                    </Field>
+                    {service?.phoneMode !== "hidden" && <Field id="phone" label={optional(labels.whatsapp, service?.phoneMode)} error={errors.phone} hint={labels.petunjukWhatsApp}>
+                      <Input id="phone" type="tel" autoComplete="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} invalid={!!errors.phone} aria-describedby={descriptionId("phone", labels.petunjukWhatsApp)} />
+                    </Field>}
                     <div className="sm:col-span-2">
-                      <Field id="email" label="Email" error={errors.email} hint="Surat daring dikirim ke alamat ini.">
-                        <Input id="email" type="email" autoComplete="email" value={form.email} onChange={(e) => set("email", e.target.value)} invalid={!!errors.email} aria-describedby={errId("email")} />
+                      <Field id="email" label={labels.email} error={errors.email} hint={labels.petunjukEmail}>
+                        <Input id="email" type="email" autoComplete="email" value={form.email} onChange={(e) => set("email", e.target.value)} invalid={!!errors.email} aria-describedby={descriptionId("email", labels.petunjukEmail)} />
                       </Field>
                     </div>
                     {/* honeypot — disembunyikan dari pengguna */}
@@ -394,41 +417,39 @@ export function RequestWizard() {
                       const err = errors[`fields.${f.name}`];
                       const v = form.fields[f.name] ?? "";
                       return (
-                        <Field key={f.name} id={id} label={f.label} error={err}>
+                        <Field key={f.name} id={id} label={f.label} hint={f.hint} error={err} group={f.type === "select"}>
                           {f.type === "textarea" ? (
-                            <Textarea id={id} value={v} placeholder={f.placeholder} onChange={(e) => setField(f.name, e.target.value)} aria-invalid={!!err || undefined} className="min-h-20" />
+                            <Textarea id={id} value={v} placeholder={f.placeholder} onChange={(e) => setField(f.name, e.target.value)} aria-invalid={!!err || undefined} aria-describedby={err ? id + "-err" : f.hint ? id + "-hint" : undefined} aria-required={f.required || undefined} className="min-h-20" />
                           ) : f.type === "select" ? (
-                            <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={f.label}>
+                            <div className="flex flex-wrap gap-2" role="radiogroup" aria-labelledby={id + "-label"} aria-invalid={!!err || undefined} aria-describedby={err ? id + "-err" : f.hint ? id + "-hint" : undefined} aria-required={f.required || undefined}>
                               {f.options.map((o) => (
-                                <button
+                                <label
                                   key={o}
-                                  type="button"
-                                  role="radio"
-                                  aria-checked={v === o}
-                                  onClick={() => setField(f.name, o)}
-                                  className={cn("h-9 rounded-md border px-3.5 text-[13.5px] font-medium transition-[background-color,border-color,color] duration-300", v === o ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:border-navy/30")}
+                                  className={cn("inline-flex min-h-9 cursor-pointer items-center rounded-md border px-3.5 py-1.5 text-[13.5px] font-medium transition-[background-color,border-color,color] duration-300 focus-within:ring-2 focus-within:ring-gold", v === o ? "border-navy bg-navy text-white" : "border-line bg-white text-navy hover:border-navy/30")}
                                 >
+                                  <input type="radio" name={id} value={o} checked={v === o} onChange={() => setField(f.name, o)} className="sr-only" />
                                   {o}
-                                </button>
+                                </label>
                               ))}
                             </div>
                           ) : (
-                            <Input id={id} type={f.type === "date" ? "date" : "text"} value={v} placeholder={f.placeholder} onChange={(e) => setField(f.name, e.target.value)} invalid={!!err} />
+                            <Input id={id} type={f.type === "date" ? "date" : "text"} value={v} placeholder={f.placeholder} onChange={(e) => setField(f.name, e.target.value)} invalid={!!err} aria-describedby={err ? id + "-err" : f.hint ? id + "-hint" : undefined} aria-required={f.required || undefined} />
                           )}
                         </Field>
                       );
                     })}
-                    <Field id="attachment" label="Tautan berkas (opsional)" error={errors.attachment} hint="Unggah syarat ke Google Drive / OneDrive, lalu tempel tautannya. Pastikan aksesnya terbuka.">
-                      <Input id="attachment" type="url" inputMode="url" placeholder="https://drive.google.com/…" value={form.attachment} onChange={(e) => set("attachment", e.target.value)} invalid={!!errors.attachment} />
-                    </Field>
-                    <div className="rounded-md bg-cream px-3 py-3 text-[13px] text-text/70">
-                      <p className="font-semibold text-navy">Syarat layanan ini</p>
+                    {service.attachmentMode !== "hidden" && <Field id="attachment" label={optional(labels.lampiran, service.attachmentMode)} error={errors.attachment} hint={labels.petunjukLampiran}>
+                      <Input id="attachment" type="url" inputMode="url" placeholder={labels.contohLampiran} value={form.attachment} onChange={(e) => set("attachment", e.target.value)} invalid={!!errors.attachment} aria-describedby={descriptionId("attachment", labels.petunjukLampiran)} />
+                    </Field>}
+                    {service.needs.length > 0 && <div className="rounded-md bg-cream px-3 py-3 text-[13px] text-text/70">
+                      <p className="font-semibold text-navy">{labels.syarat}</p>
                       <ul className="mt-1 list-inside list-disc space-y-0.5">
-                        {service.needs.map((n) => (
-                          <li key={n}>{n}</li>
+                        {service.needs.map((n, index) => (
+                          <li key={index}>{n}</li>
                         ))}
                       </ul>
-                    </div>
+                    </div>}
+                    {!service.fields.length && !service.needs.length && service.attachmentMode === "hidden" && <p className="text-sm text-text/70">{labels.tanpaIsian}</p>}
                   </div>
                 )}
 
@@ -436,31 +457,31 @@ export function RequestWizard() {
                   <div>
                     <dl className="divide-y divide-line rounded-lg border border-line text-[14px]">
                       {[
-                        ["Layanan", service.title, 0],
-                        ["Nama", form.name, 1],
-                        ["NIM", form.nim, 1],
-                        ["Email", form.email, 1],
-                        ...(form.phone ? [["WhatsApp", form.phone, 1]] : []),
+                        [labels.langkah[0], service.title, 0],
+                        [labels.namaRingkas, form.name, 1],
+                        [labels.nim, form.nim, 1],
+                        [labels.email, form.email, 1],
+                        ...(form.phone && service.phoneMode !== "hidden" ? [[labels.whatsapp, form.phone, 1]] : []),
                         ...service.fields.filter((f) => form.fields[f.name]).map((f) => [f.label, form.fields[f.name], 2]),
-                        ...(form.attachment ? [["Berkas", form.attachment, 2]] : []),
-                      ].map(([k, v, s]) => (
-                        <div key={k} className="group flex items-start gap-4 px-4 py-2.5">
+                        ...(form.attachment && service.attachmentMode !== "hidden" ? [[labels.lampiranRingkas, form.attachment, 2]] : []),
+                      ].map(([k, v, s], index) => (
+                        <div key={index} className="group flex items-start gap-4 px-4 py-2.5">
                           <dt className="w-28 shrink-0 text-[12.5px] text-text/50">{k}</dt>
                           <dd className="min-w-0 flex-1 whitespace-pre-line break-words text-navy">{v}</dd>
                           <button type="button" onClick={() => goto(s)} className="shrink-0 text-[12px] font-semibold text-maroon opacity-60 transition-opacity group-hover:opacity-100">
-                            Ubah
+                            {labels.editRingkasan}
                           </button>
                         </div>
                       ))}
                     </dl>
                     {ready && (
                       <p className="mt-4 text-[13.5px] text-text/70">
-                        Perkiraan siap: <strong className="font-semibold text-navy">{fmtDate(ready)}</strong>
+                        <LayananDate template={labels.siap} date={ready} className="font-semibold text-navy" />
                       </p>
                     )}
                     <label className="mt-4 flex cursor-pointer items-start gap-3 text-[13.5px] text-text/75">
                       <input type="checkbox" checked={form.confirm} onChange={(e) => set("confirm", e.target.checked)} className="mt-0.5 size-4 accent-[var(--navy)]" />
-                      <span>Data di atas benar dan milikku sendiri. Aku paham pengajuan diproses pada hari kerja.</span>
+                      <span>{labels.pernyataan}</span>
                     </label>
                     {errors.confirm && <p className="mt-1 text-[12.5px] text-maroon">{errors.confirm}</p>}
                   </div>
@@ -474,20 +495,20 @@ export function RequestWizard() {
           <footer className="sticky bottom-0 flex items-center gap-3 border-t border-line bg-white px-6 py-4 sm:px-8">
             {step > 0 ? (
               <Button variant="outline-navy" className="h-11" onClick={() => goto(step - 1)} disabled={sending}>
-                Kembali
+                {labels.kembali}
               </Button>
             ) : (
               <button type="button" onClick={discard} className="text-[13px] font-semibold text-text/50 transition-colors hover:text-maroon">
-                Hapus draf
+                {labels.hapusDraf}
               </button>
             )}
             {step < 3 ? (
-              <Button variant="navy" className="ml-auto h-11 px-6" onClick={next}>
-                Lanjut
+              <Button variant="navy" className="ml-auto h-11 px-6" onClick={next} disabled={step === 0 && !services.length}>
+                {labels.lanjut}
               </Button>
             ) : (
               <Button variant="maroon" className="ml-auto h-11 px-6" loading={sending} onClick={submit}>
-                {sending ? "Mengirim…" : "Kirim pengajuan"}
+                {sending ? labels.mengirim : labels.kirim}
               </Button>
             )}
           </footer>
@@ -497,12 +518,13 @@ export function RequestWizard() {
       <ConfirmModal
         open={confirmClose}
         onOpenChange={setConfirmClose}
-        title="Tutup formulir?"
-        description="Isianmu tersimpan sebagai draf di perangkat ini dan bisa dilanjutkan kapan saja."
-        confirmLabel="Tutup"
-        cancelLabel="Lanjut mengisi"
+        title={labels.tutupJudul}
+        description={labels.tutupPesan}
+        confirmLabel={content.halaman.tutupDialog}
+        cancelLabel={labels.lanjutMengisi}
         onConfirm={() => {
           setConfirmClose(false);
+          saveDraft(form);
           closeWizard();
         }}
       />

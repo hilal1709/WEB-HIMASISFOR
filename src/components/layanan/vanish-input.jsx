@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  * kanvas, dipecah jadi partikel per piksel, lalu "menguap" ke kanan sebelum kolom dikosongkan.
  * `onChange(value)` dipanggil tiap ketikan; `onSubmit(value)` saat Enter / tombol kirim.
  */
-export function VanishInput({ placeholders, value, onChange, onSubmit, label = "Cari layanan", className }) {
+export function VanishInput({ placeholders, value, onChange, onSubmit, label, submitLabel, className }) {
   const [ph, setPh] = useState(0);
   const [vanishing, setVanishing] = useState(false);
   const input = useRef(null);
@@ -17,7 +17,7 @@ export function VanishInput({ placeholders, value, onChange, onSubmit, label = "
   const particles = useRef([]);
 
   useEffect(() => {
-    if (value || prefersReducedMotion()) return;
+    if (value || placeholders.length < 2 || prefersReducedMotion()) return;
     const t = setInterval(() => setPh((i) => (i + 1) % placeholders.length), 3000);
     return () => clearInterval(t);
   }, [value, placeholders.length]);
@@ -116,7 +116,7 @@ export function VanishInput({ placeholders, value, onChange, onSubmit, label = "
         enterKeyHint="go"
         className={cn("relative z-10 h-full w-full bg-transparent pl-4 pr-16 text-[16px] text-navy outline-none [&::-webkit-search-cancel-button]:hidden", vanishing && "text-transparent")}
       />
-      <span aria-hidden className="pointer-events-none absolute inset-y-0 left-[3.25rem] flex items-center">
+      <span aria-hidden className="pointer-events-none absolute inset-y-0 left-[3.25rem] right-14 flex items-center">
         <AnimatePresence mode="wait">
           {!value && !vanishing && (
             <motion.span
@@ -127,7 +127,7 @@ export function VanishInput({ placeholders, value, onChange, onSubmit, label = "
               transition={{ duration: 0.3, ease: "linear" }}
               className="truncate text-[15.5px] text-text/45"
             >
-              {placeholders[ph]}
+              {placeholders[ph % Math.max(1, placeholders.length)]}
             </motion.span>
           )}
         </AnimatePresence>
@@ -135,7 +135,7 @@ export function VanishInput({ placeholders, value, onChange, onSubmit, label = "
       <button
         type="submit"
         disabled={!value}
-        aria-label="Buka hasil teratas"
+        aria-label={submitLabel}
         className="absolute right-2 z-20 grid size-10 place-items-center rounded-full bg-navy text-white transition-[background-color,opacity,transform] duration-300 hover:bg-maroon disabled:bg-cream-2 disabled:text-text/30"
       >
         <motion.svg viewBox="0 0 16 16" className="size-4" initial={false}>

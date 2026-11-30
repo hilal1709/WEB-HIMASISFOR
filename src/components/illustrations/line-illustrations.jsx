@@ -903,7 +903,7 @@ export const FLOOR_ROOMS = {
  * minilab) menyala lewat `.floorplan[data-active-room]` (lihat globals.css); `[data-pin]` = penanda loket yang
  * berdenyut. `[data-line]` digambar anime.js. Ruang lain (kelas, tangga) netral.
  */
-export function FloorPlanIllustration({ className, active, onRoom }) {
+export function FloorPlanIllustration({ className, active, onRoom, label, roomLabels }) {
   const outline = [[0, 0], [400, 0], [400, 260], [0, 260]];
   const lift = 18;
   const [ox0, oy0] = isoPoint(0, 0);
@@ -911,7 +911,7 @@ export function FloorPlanIllustration({ className, active, onRoom }) {
   const [ox3, oy3] = isoPoint(0, 260);
   const pin = isoPoint(75, 55);
   return (
-    <svg viewBox="0 0 590 400" role="img" aria-label="Denah lantai program studi: sekretariat, ruang kaprodi, ruang dosen, minilab, koridor, dan ruang kelas" data-active-room={active ?? undefined} className={className ?? "floorplan h-auto w-full text-navy"}>
+    <svg viewBox="0 0 590 400" role="img" aria-label={label} data-active-room={active ?? undefined} className={className ?? "floorplan h-auto w-full text-navy"}>
       {/* dinding belakang (tinggi) */}
       <path data-line {...line} opacity="0.45" d={`M${ox3} ${oy3}V${oy3 - lift}L${ox0} ${oy0 - lift}L${ox1} ${oy1 - lift}V${oy1}`} />
       <path data-line {...line} opacity="0.45" d={`M${ox0} ${oy0}V${oy0 - lift}`} />
@@ -931,16 +931,17 @@ export function FloorPlanIllustration({ className, active, onRoom }) {
         const d = isoPath([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
         const door = isoPoint(x + w / 2, y + h);
         const doorB = key === "minilab" ? isoPoint(x + w / 2, y) : door;
+        const interactive = onRoom && (!roomLabels || Object.hasOwn(roomLabels, key));
         return (
           <g
             key={key}
             data-room={key}
-            tabIndex={onRoom ? 0 : undefined}
-            role={onRoom ? "button" : undefined}
-            aria-label={onRoom ? key : undefined}
-            onPointerEnter={onRoom ? () => onRoom(key) : undefined}
-            onFocus={onRoom ? () => onRoom(key) : undefined}
-            onClick={onRoom ? () => onRoom(key) : undefined}
+            tabIndex={interactive ? 0 : undefined}
+            role={interactive ? "button" : undefined}
+            aria-label={interactive ? roomLabels?.[key] ?? key : undefined}
+            onPointerEnter={interactive ? () => onRoom(key) : undefined}
+            onFocus={interactive ? () => onRoom(key) : undefined}
+            onClick={interactive ? () => onRoom(key) : undefined}
             className="outline-none"
           >
             <path data-fill d={d} />

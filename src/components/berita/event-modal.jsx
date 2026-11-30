@@ -1,11 +1,10 @@
 "use client";
 import { useLayoutEffect as useEffect, useMemo, useRef } from "react";
 import { gsap } from "@/lib/scroll";
-import { MODES, dateParts, fmtTime } from "@/lib/berita-content";
+import { dateParts, fmtTime } from "@/lib/berita-content";
 import { prefersReducedMotion } from "@/lib/motion";
 import { ModalDescription, ModalTitle } from "@/components/ui/modal";
 import { ResponsiveDialog, useCompact } from "@/components/layanan/responsive-dialog";
-import { PlaceholderTag } from "@/components/home/shared";
 import { Cover } from "./cover";
 import { EventActions, countdown } from "./event-actions";
 import { useWarta } from "./warta-provider";
@@ -16,7 +15,8 @@ import { useWarta } from "./warta-provider";
  * ‹ › + panah keyboard berpindah ke agenda sebelum/sesudahnya.
  */
 export function EventModal() {
-  const { events, eventSlug, openEvent, now } = useWarta();
+  const { events, eventSlug, openEvent, restoreEventFocus, now, config } = useWarta();
+  const copy = config.agenda;
   const compact = useCompact();
   const ref = useRef(null);
   const list = useMemo(() => [...events].sort((a, b) => new Date(a.startAt) - new Date(b.startAt)), [events]);
@@ -53,14 +53,16 @@ export function EventModal() {
     if (n) openEvent(n.slug);
   };
 
-  if (!ev) return <ResponsiveDialog open={false} onOpenChange={() => {}} />;
+  if (!ev) return <ResponsiveDialog open={false} onOpenChange={() => {}} onCloseAutoFocus={restoreEventFocus} />;
 
   const p = dateParts(ev.startAt);
-  const cd = countdown(ev, now);
+  const cd = countdown(ev, now, copy);
 
   return (
     <ResponsiveDialog
       open={!!ev}
+      closeLabel={copy.close}
+      onCloseAutoFocus={restoreEventFocus}
       onOpenChange={(v) => !v && openEvent(null)}
       className="max-w-4xl overflow-visible bg-transparent shadow-none"
       sheetClassName="max-h-[92dvh] overflow-y-auto bg-cream"
@@ -72,7 +74,7 @@ export function EventModal() {
       <div ref={ref} className="grid [perspective:1800px] sm:grid-cols-3 sm:rounded-lg sm:bg-cream">
         {/* panel 1: sampul */}
         <section data-fold="1" className="relative flex flex-col overflow-hidden bg-navy p-6 text-white sm:rounded-l-lg">
-          {ev.cover && <Cover src={ev.cover} sizes="300px" className="absolute inset-0 opacity-25" />}
+          {ev.cover && <Cover src={ev.cover} alt={ev.coverAlt} sizes="300px" className="absolute inset-0 opacity-25" />}
           <div className="relative flex h-full flex-col">
             <p data-fold-in className="kicker text-gold-soft">
               {ev.category}
@@ -102,9 +104,9 @@ export function EventModal() {
           </ModalTitle>
           <dl className="mt-5 space-y-4 text-sm">
             {[
-              ["Waktu", `${fmtTime(ev.startAt)}${ev.endAt ? `–${fmtTime(ev.endAt)}` : ""} WIB`],
-              ["Tempat", ev.place],
-              ["Mode", MODES[ev.mode]],
+              [copy.time, `${fmtTime(ev.startAt)}${ev.endAt ? `–${fmtTime(ev.endAt)}` : ""} ${copy.zone}`],
+              [copy.place, ev.place],
+              [copy.mode, copy.modes[ev.mode]],
             ].map(([k, v]) => (
               <div key={k} data-fold-in>
                 <dt className="kicker text-text/45">{k}</dt>
@@ -113,10 +115,10 @@ export function EventModal() {
             ))}
             {ev.link && (
               <div data-fold-in>
-                <dt className="kicker text-text/45">Tautan acara</dt>
+                <dt className="kicker text-text/45">{copy.eventLink}</dt>
                 <dd className="mt-1">
                   <a href={ev.link} target="_blank" rel="noopener noreferrer" className="u-gold break-all font-semibold text-maroon">
-                    Buka ruang daring
+                    {copy.openLink}
                   </a>
                 </dd>
               </div>
@@ -128,25 +130,24 @@ export function EventModal() {
         <section data-fold="3" className="relative flex flex-col bg-white p-6 [backface-visibility:hidden] sm:rounded-r-lg sm:border-l sm:border-dashed sm:border-navy/20">
           <span data-crease aria-hidden className="pointer-events-none absolute inset-0 bg-navy opacity-0" />
           <ModalDescription data-fold-in className="!text-[15px] text-text/70">
-            {ev.summary || "Keterangan acara akan dilengkapi redaksi."}
+            {ev.summary || copy.summary}
           </ModalDescription>
           {ev.content && (
             <p data-fold-in className="mt-3 whitespace-pre-line text-sm leading-relaxed text-text/65">
               {ev.content}
             </p>
           )}
-          {ev.sample && <PlaceholderTag className="mt-4 self-start" />}
           <div data-fold-in className="mt-auto pt-6">
             {!cd?.past && <EventActions ev={ev} size="sm" />}
             <div className="mt-5 flex items-center justify-between text-sm">
               <button type="button" disabled={i <= 0} onClick={() => step(-1)} className="font-semibold text-navy disabled:opacity-30">
-                ‹ Sebelumnya
+                ‹ {copy.previous}
               </button>
               <span className="tabular text-text/40">
                 {i + 1}/{list.length}
               </span>
               <button type="button" disabled={i >= list.length - 1} onClick={() => step(1)} className="font-semibold text-navy disabled:opacity-30">
-                Berikutnya ›
+                {copy.next} ›
               </button>
             </div>
           </div>

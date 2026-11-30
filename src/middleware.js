@@ -26,7 +26,7 @@ export default auth((request) => {
   
   if (pathname.startsWith('/img/') || pathname.startsWith('/_next/static/')) {
     response.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
-  } else if (['/admin/jalur-kelulusan/pratinjau', '/admin/regulasi-akademik/pratinjau', '/admin/magang/pratinjau', '/admin/konversi-sks/pratinjau', '/admin/bootcamp/pratinjau'].includes(pathname)) {
+  } else if (['/admin/jalur-kelulusan/pratinjau', '/admin/regulasi-akademik/pratinjau', '/admin/magang/pratinjau', '/admin/konversi-sks/pratinjau', '/admin/bootcamp/pratinjau', '/admin/warta/pratinjau', '/admin/layanan-akademik/pratinjau'].includes(pathname)) {
     response.headers.set('Cache-Control', 'no-store');
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   } else if (pathname.startsWith('/api/auth') || pathname.startsWith('/api/layanan') || pathname.startsWith('/api/warta') || pathname.startsWith('/api/course-registrations') || pathname.startsWith('/api/registration-documents') || ['/api/jalur-cms', '/api/regulasi-cms', '/api/magang-cms', '/api/konversi-cms', '/api/bootcamp-cms'].includes(pathname)) {

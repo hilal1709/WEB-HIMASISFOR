@@ -1,17 +1,18 @@
 "use client";
 import { useLayoutEffect as useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { animate } from "animejs";
-import { prefersReducedMotion } from "@/lib/motion";
+import { prefersReducedMotion, useHydratedReducedMotion } from "@/lib/motion";
 import { Container, SectionHeader } from "@/components/home/shared";
 import { cn } from "@/lib/utils";
-import { useBootcamp } from "./bootcamp-provider";
+import { useBootcamp, useBootcampCopy } from "./bootcamp-provider";
 
 const spring = { type: "spring", stiffness: 380, damping: 30 };
 
 /** Satu bagian artefak proyek. Belum terbuka → kotak putus-putus "menyusul minggu N". */
 function Part({ on, w, label, className, children }) {
-  const reduce = useReducedMotion();
+  const copy = useBootcampCopy("syllabus");
+  const reduce = useHydratedReducedMotion();
   return (
     <div className={cn("relative min-h-0", className)}>
       <AnimatePresence initial={false} mode="popLayout">
@@ -28,7 +29,7 @@ function Part({ on, w, label, className, children }) {
           </motion.div>
         ) : (
           <motion.div key="off" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="grid h-full place-items-center rounded-md border border-dashed border-navy/20 p-2 text-center text-[11px] text-text/40">
-            {label} · minggu {w}
+            {label}{" "}{copy("minggu")}{" "}{w}
           </motion.div>
         )}
       </AnimatePresence>
@@ -49,6 +50,7 @@ function P({ cohort, week, part, className, children }) {
 
 /** Mock artefak proyek yang terbangun bertahap sesuai minggu yang ditunjuk playhead. */
 function ProjectArtifact({ cohort, week }) {
+  const copy = useBootcampCopy("syllabus");
   const get = (part) => cohort.build.find((b) => b.part === part);
   const stamp = get("stamp");
   return (
@@ -72,10 +74,10 @@ function ProjectArtifact({ cohort, week }) {
         {!get("nav") && <div className="row-span-3 rounded-md bg-cream-2/60" />}
         <P cohort={cohort} week={week} part="kpi">
           <div className="grid h-full grid-cols-3 gap-2">
-            {[62, 18, 94].map((v, i) => (
-              <div key={i} className="flex flex-col justify-between rounded-md border border-line p-2">
-                <span className="text-[9.5px] text-text/50">{["Indikator", "Temuan", "Selesai"][i]}</span>
-                <span className={cn("tabular font-serif text-[1.25rem] leading-none", i === 1 ? "text-maroon" : "text-navy")}>{v}{i !== 1 && "%"}</span>
+            {["indicator", "findings", "completed"].map((key, i) => (
+              <div key={key} className="flex flex-col justify-between rounded-md border border-line p-2">
+                <span className="text-[9.5px] text-text/50">{copy(key + "Label")}</span>
+                <span className={cn("tabular font-serif text-[1.25rem] leading-none", i === 1 ? "text-maroon" : "text-navy")}>{copy(key + "Value")}</span>
               </div>
             ))}
           </div>
@@ -92,9 +94,9 @@ function ProjectArtifact({ cohort, week }) {
           </P>
           <P cohort={cohort} week={week} part="flow" className="col-span-2">
             <div className="flex h-full items-center justify-between gap-2 rounded-md border border-line px-3">
-              {[0, 1, 2, 3].map((i) => (
-                <span key={i} className="flex flex-1 items-center gap-2">
-                  <span className={cn("grid h-9 flex-1 place-items-center rounded text-[9.5px]", i === 2 ? "bg-gold/25 text-navy" : "bg-cream text-text/60")}>{["Pesan", "Proses", "Kirim", "Tagih"][i]}</span>
+              {["orderStep", "processStep", "shipStep", "invoiceStep"].map((key, i) => (
+                <span key={key} className="flex flex-1 items-center gap-2">
+                  <span className={cn("grid h-9 flex-1 place-items-center rounded text-[9.5px]", i === 2 ? "bg-gold/25 text-navy" : "bg-cream text-text/60")}>{copy(key)}</span>
                   {i < 3 && <span aria-hidden className="h-px w-3 bg-navy/40" />}
                 </span>
               ))}
@@ -136,11 +138,12 @@ function ProjectArtifact({ cohort, week }) {
 
 /** Pita minggu + playhead emas yang diseret (pointer) atau digeser (←/→, Home/End). */
 function WeekRibbon({ weeks, week, onWeek }) {
+  const copy = useBootcampCopy("syllabus");
   const track = useRef(null);
   const handle = useRef(null);
   const dragging = useRef(false);
   const hinted = useRef(false);
-  const reduce = useReducedMotion();
+  const reduce = useHydratedReducedMotion();
 
   const fromX = (clientX) => {
     const r = track.current.getBoundingClientRect();
@@ -195,7 +198,7 @@ function WeekRibbon({ weeks, week, onWeek }) {
         ref={handle}
         role="slider"
         tabIndex={0}
-        aria-label="Minggu ke"
+        aria-label={copy("mingguKe")}
         aria-valuemin={1}
         aria-valuemax={weeks}
         aria-valuenow={week}
@@ -214,6 +217,7 @@ function WeekRibbon({ weeks, week, onWeek }) {
 
 /** Ponsel/reduced-motion: stepper vertikal (pola 21st Onboarding Timeline) — selesai · berjalan · akan datang. */
 function WeekStepper({ cohort, week, onWeek }) {
+  const copy = useBootcampCopy("syllabus");
   return (
     <ol className="relative mt-8 space-y-1 border-l-2 border-line pl-6 md:hidden">
       {cohort.plan.map((p, i) => {
@@ -229,9 +233,9 @@ function WeekStepper({ cohort, week, onWeek }) {
               )}
             />
             <button type="button" onClick={() => onWeek(n)} aria-current={state === "now" ? "step" : undefined} className="w-full rounded-md py-2 text-left">
-              <span className="kicker text-[10px] text-text/45">Minggu {n} · {state === "done" ? "selesai" : state === "now" ? "sedang dibahas" : "akan datang"}</span>
+              <span className="kicker text-[10px] text-text/45">{copy("minggu2")}{" "}{n} · {state === "done" ? copy("selesai") : state === "now" ? copy("sedangDibahas") : copy("akanDatang")}</span>
               <span className={cn("block font-serif text-[1.1rem] leading-snug", state === "next" ? "text-text/55" : "text-navy")}>{p.t}</span>
-              {state === "now" && <span className="mt-1 block text-[14px] leading-relaxed text-text/65">Kamu sudah bisa {p.can}.</span>}
+              {state === "now" && <span className="mt-1 block text-[14px] leading-relaxed text-text/65">{copy("kamuSudahBisa")}{" "}{p.can}.</span>}
             </button>
           </li>
         );
@@ -245,20 +249,21 @@ function WeekStepper({ cohort, week, onWeek }) {
  * dan kalimat "Di minggu N kamu sudah bisa …" berganti. Hanya tampil di mode Bootcamp.
  */
 export function SyllabusPlayhead() {
+  const copy = useBootcampCopy("syllabus");
   const { mode, active, bootcamps, setCohort } = useBootcamp();
   const [week, setWeek] = useState(1);
-  useEffect(() => setWeek(Math.min(3, active.weeks)), [active.slug, active.weeks]);
-  if (mode !== "bootcamp") return null;
+  useEffect(() => setWeek(Math.min(3, active?.plan.length || 1)), [active?.slug, active?.plan.length]);
+  if (mode !== "bootcamp" || !active || !active.plan.length) return null;
   const cur = active.plan[week - 1];
 
   return (
     <section id="silabus" className="relative scroll-mt-24 border-t border-line bg-cream py-16 md:py-24">
       <Container>
         <SectionHeader
-          title={["Seret minggunya,", "lihat proyekmu tumbuh"]}
-          body={`Pilih kohort, lalu geser penanda emas. Artefak di kanan adalah proyek akhir ${active.title} di minggu itu.`}
+          title={[copy("seretMinggunya"), copy("lihatProyekmuTumbuh")]}
+          body={copy("pilihKohortLaluGeserPenanda", { title: active.title })}
           action={
-            <div role="tablist" aria-label="Kohort" className="flex flex-wrap gap-x-5 gap-y-2">
+            <div role="tablist" aria-label={copy("kohort")} className="flex flex-wrap gap-x-5 gap-y-2">
               {bootcamps.map((b) => (
                 <button key={b.slug} type="button" role="tab" aria-selected={b.slug === active.slug} onClick={() => setCohort(b.slug)} className={cn("text-[14.5px] font-semibold transition-colors", b.slug === active.slug ? "text-maroon" : "text-text/50 hover:text-navy")}>
                   <span className={b.slug === active.slug ? "u-gold" : undefined}>{b.title}</span>
@@ -271,15 +276,14 @@ export function SyllabusPlayhead() {
         <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-start lg:gap-14">
           <div>
             <div className="hidden md:block">
-              <WeekRibbon weeks={active.weeks} week={week} onWeek={setWeek} />
+              <WeekRibbon weeks={active.plan.length} week={week} onWeek={setWeek} />
             </div>
             <div className="mt-8 hidden min-h-[11rem] md:block" aria-live="polite">
               <AnimatePresence mode="wait">
                 <motion.div key={`${active.slug}-${week}`} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.3 }}>
-                  <span className="kicker text-[11px] text-maroon">Minggu {week} dari {active.weeks}</span>
+                  <span className="kicker text-[11px] text-maroon">{copy("minggu2")}{" "}{week}{" "}{copy("dari")}{" "}{active.weeks}</span>
                   <h3 className="mt-2 font-serif text-[clamp(1.6rem,2.6vw,2.2rem)] leading-tight text-navy">{cur?.t}</h3>
-                  <p className="mt-3 max-w-lg text-pretty text-[16.5px] leading-relaxed text-text/70">
-                    Di akhir minggu ini kamu sudah bisa <em className="font-serif not-italic text-maroon">{cur?.can}</em>.
+                  <p className="mt-3 max-w-lg text-pretty text-[16.5px] leading-relaxed text-text/70">{copy("diAkhirMingguIniKamu")}{" "}<em className="font-serif not-italic text-maroon">{cur?.can}</em>.
                   </p>
                 </motion.div>
               </AnimatePresence>

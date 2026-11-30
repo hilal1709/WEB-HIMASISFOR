@@ -7,7 +7,6 @@ import { SERVICES as LAYANAN_SERVICES, HOURS as LAYANAN_HOURS, DAYS as LAYANAN_D
 import { DESKS as KONTAK_DESKS } from "@/lib/kontak-content";
 import { CARDS as FAQ_CARDS, DRAWERS as FAQ_DRAWERS, PERSONAS as FAQ_PERSONAS } from "@/lib/faq-content";
 import { SCHOLARSHIPS as BEASISWA_ITEMS } from "@/lib/beasiswa-content";
-import { BOOTCAMPS, TIERS as BOOTCAMP_TIERS, AUDIENCES as BOOTCAMP_AUDIENCES, TRACKS as BOOTCAMP_TRACKS } from "@/lib/bootcamp-content";
 
 export default function ContentManagement() {
   const router = useRouter();
@@ -180,7 +179,7 @@ export default function ContentManagement() {
             )}
 
             {activeTab === "bootcamp" && (
-              <BootcampEditor data={contents.bootcamp} onSave={(data) => handleSave("bootcamp", data)} saving={saving} />
+              <a href="/admin/bootcamp" className="inline-flex min-h-10 items-center rounded-md bg-maroon px-4 text-sm font-semibold text-white hover:bg-maroon-deep">Buka CMS Bootcamp &amp; Course</a>
             )}
             {activeTab === "layanan-akademik" && (
               <LayananEditor data={contents["layanan-akademik"]} onSave={(data) => handleSave("layanan-akademik", data)} saving={saving} />
@@ -556,141 +555,6 @@ function BeasiswaEditor({ data, onSave, saving }) {
     </form>
   );
 }
-
-/* ---------- Bootcamp & Course (/bootcamp) ---------- */
-const BC_FIELDS = [
-  ["title", "Judul", "text"],
-  ["start", "Mulai (YYYY-MM-DD)", "text"],
-  ["weeks", "Minggu", "number"],
-  ["hours", "Jam/minggu", "number"],
-  ["seats", "Kursi", "number"],
-  ["seatsLeft", "Sisa kursi", "number"],
-  ["href", "URL pendaftaran", "text"],
-];
-
-function readBootcamp(d) {
-  const raw = d?.data && typeof d.data === "object" ? d.data : {};
-  return {
-    intro: raw.intro || "",
-    notice: { title: raw.notice?.title || "", body: raw.notice?.body || "" },
-    bootcamps: BOOTCAMPS.map((b) => {
-      const o = (raw.bootcamps || []).find((x) => x?.slug === b.slug) || {};
-      return Object.fromEntries([["slug", b.slug], ...BC_FIELDS.map(([k]) => [k, o[k] ?? ""])]);
-    }),
-    tiers: BOOTCAMP_TIERS.map((t) => {
-      const o = (raw.tiers || []).find((x) => x?.key === t.key);
-      return { key: t.key, prices: Object.fromEntries(BOOTCAMP_AUDIENCES.map((a) => [a.key, o?.prices?.[a.key] === null ? "-" : o?.prices?.[a.key] ?? ""])) };
-    }),
-    courses: Array.isArray(raw.courses) && raw.courses.length ? JSON.stringify(raw.courses, null, 2) : "",
-  };
-}
-
-function BootcampEditor({ data, onSave, saving }) {
-  const [form, setForm] = useState(() => readBootcamp(data));
-  const [error, setError] = useState("");
-  useEffect(() => setForm(readBootcamp(data)), [data]);
-  const input = "w-full px-3 py-2 border border-gray-300 rounded-lg text-sm";
-  const setCamp = (i, k, v) => setForm((f) => ({ ...f, bootcamps: f.bootcamps.map((b, j) => (j === i ? { ...b, [k]: v } : b)) }));
-  const setPrice = (i, a, v) => setForm((f) => ({ ...f, tiers: f.tiers.map((t, j) => (j === i ? { ...t, prices: { ...t.prices, [a]: v } } : t)) }));
-  const isNum = (k) => BC_FIELDS.find((f) => f[0] === k)?.[2] === "number";
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    let courses = [];
-    if (form.courses.trim()) {
-      try {
-        courses = JSON.parse(form.courses);
-        if (!Array.isArray(courses)) throw new Error("bukan array");
-      } catch {
-        setError("Daftar kursus harus berupa array JSON yang valid.");
-        return;
-      }
-    }
-    setError("");
-    const bootcamps = form.bootcamps
-      .map((b) => Object.fromEntries(Object.entries(b).filter(([, v]) => v !== "" && v != null).map(([k, v]) => [k, isNum(k) ? Number(v) : String(v).trim()])))
-      .filter((b) => Object.keys(b).length > 1);
-    const tiers = form.tiers
-      .map((t) => ({ key: t.key, prices: Object.fromEntries(Object.entries(t.prices).filter(([, v]) => v !== "").map(([k, v]) => [k, v === "-" ? null : Number(v)])) }))
-      .filter((t) => Object.keys(t.prices).length);
-    onSave({ title: "Bootcamp & Course", data: { intro: form.intro.trim(), notice: form.notice, bootcamps, tiers, courses } });
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <p className="text-sm text-gray-600">
-        Mengatur halaman <code>/bootcamp</code>. Mentor dosen diambil otomatis dari Profil Dosen. Kolom kosong memakai data contoh; mengisi kohort atau harga menghapus tanda &quot;contoh&quot; di bagian itu.
-      </p>
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Intro mode Bootcamp (opsional)</label>
-        <textarea rows={2} value={form.intro} onChange={(e) => setForm({ ...form, intro: e.target.value })} className={input} />
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Judul banner pendaftaran</label>
-          <input value={form.notice.title} onChange={(e) => setForm({ ...form, notice: { ...form.notice, title: e.target.value } })} className={input} />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Isi banner</label>
-          <input value={form.notice.body} onChange={(e) => setForm({ ...form, notice: { ...form.notice, body: e.target.value } })} className={input} />
-        </div>
-      </div>
-
-      <div className="border-t pt-6">
-        <h3 className="text-lg font-semibold mb-4">Kohort bootcamp</h3>
-        {form.bootcamps.map((b, i) => {
-          const base = BOOTCAMPS[i];
-          return (
-            <div key={b.slug} className="mb-4 rounded-lg border border-gray-200 p-4">
-              <p className="mb-3 text-sm font-semibold text-gray-700">
-                {base.title} <span className="font-normal text-gray-400">({b.slug})</span>
-              </p>
-              <div className="grid gap-3 sm:grid-cols-4">
-                {BC_FIELDS.map(([k, label, type]) => (
-                  <div key={k} className={k === "title" || k === "href" ? "sm:col-span-2" : ""}>
-                    <label className="block text-xs text-gray-500 mb-1">{label}</label>
-                    <input type={type} value={b[k]} onChange={(e) => setCamp(i, k, e.target.value)} className={input} placeholder={String(base[k] ?? "")} />
-                  </div>
-                ))}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <div className="border-t pt-6">
-        <h3 className="text-lg font-semibold mb-1">Biaya (Rupiah)</h3>
-        <p className="mb-4 text-sm text-gray-500">0 = gratis, tanda minus (-) = &quot;Hubungi kami&quot;.</p>
-        {form.tiers.map((t, i) => (
-          <div key={t.key} className="mb-3 grid gap-3 rounded-lg border border-gray-200 p-4 sm:grid-cols-[1fr_repeat(3,140px)] sm:items-end">
-            <p className="text-sm font-semibold text-gray-700">{BOOTCAMP_TIERS[i].name}</p>
-            {BOOTCAMP_AUDIENCES.map((a) => (
-              <div key={a.key}>
-                <label className="block text-xs text-gray-500 mb-1">{a.label}</label>
-                <input value={t.prices[a.key]} onChange={(e) => setPrice(i, a.key, e.target.value)} className={input} placeholder={String(BOOTCAMP_TIERS[i].prices[a.key] ?? "-")} />
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-
-      <div className="border-t pt-6">
-        <h3 className="text-lg font-semibold mb-1">Kursus mandiri (JSON)</h3>
-        <p className="mb-3 text-sm text-gray-500">
-          Kosongkan untuk memakai kursus contoh; mengisi akan mengganti semuanya. Per item:{" "}
-          <code>{`{ "title", "topic": ${Object.keys(BOOTCAMP_TRACKS).join(" | ")}, "level": pemula | menengah | mahir, "hours", "perWeek", "lessons": [{ "t", "min" }], "registration": { "mode": "link" | "form", "href": "..." } }`}</code>
-        </p>
-        <textarea rows={8} value={form.courses} onChange={(e) => setForm({ ...form, courses: e.target.value })} className={`${input} font-mono`} placeholder="[]" />
-        {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-      </div>
-
-      <button type="submit" disabled={saving} className="w-full sm:w-auto px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">
-        {saving ? "Menyimpan..." : "Simpan Perubahan"}
-      </button>
-    </form>
-  );
-}
-
 
 /* ---------- FAQ (/faq) ---------- */
 const FAQ_PERSONA_KEYS = FAQ_PERSONAS.filter((p) => p.key !== "all");

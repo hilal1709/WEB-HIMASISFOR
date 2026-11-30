@@ -1,24 +1,25 @@
 "use client";
 import { useLayoutEffect as useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { A11y, Pagination } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 import { gsap } from "@/lib/scroll";
-import { prefersReducedMotion } from "@/lib/motion";
-import { TRACKS } from "@/lib/bootcamp-content";
-import { Container, PlaceholderTag, SectionHeader } from "@/components/home/shared";
+import { prefersReducedMotion, useHydratedReducedMotion } from "@/lib/motion";
+import { Container, SectionHeader } from "@/components/home/shared";
 import { BootcampBanner } from "./bootcamp-banner";
 import { LottieIllustration } from "@/components/media/lottie-illustration";
 import { cn } from "@/lib/utils";
 import { SentenceFilter, CourseGrid } from "./course-catalog";
-import { useBootcamp } from "./bootcamp-provider";
+import { useBootcamp, useBootcampCopy, BootcampSampleTag } from "./bootcamp-provider";
 
 const TONES = ["bg-navy", "bg-maroon", "bg-navy-deep"];
-const fmtDate = (d) => new Date(`${d}T00:00:00+07:00`).toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+const fmtDate = (d) => new Date(`${d}T00:00:00+07:00`).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" });
 
 function CohortCard({ b, i, onOpen, className, ...props }) {
+  const copy = useBootcampCopy("catalog");
+  const { tracksByKey } = useBootcamp();
   return (
     <button
       type="button"
@@ -30,29 +31,27 @@ function CohortCard({ b, i, onOpen, className, ...props }) {
       )}
       {...props}
     >
-      <LottieIllustration src={TRACKS[b.track]?.lottie} replayOnHover className="pointer-events-none absolute -right-4 -top-4 size-32 opacity-90" />
-      <span className="kicker text-[10.5px] text-gold-soft">{TRACKS[b.track]?.label}</span>
+      {b.cover ? <img src={b.cover} alt={b.coverAlt} loading="lazy" className="absolute right-4 top-4 size-16 rounded object-cover" /> : <LottieIllustration src={b.illustration || tracksByKey[b.track]?.lottie} replayOnHover className="pointer-events-none absolute -right-4 -top-4 size-32 opacity-90" />}
+      <span className="kicker text-[10.5px] text-gold-soft">{tracksByKey[b.track]?.label}</span>
       <span className="mt-3 block max-w-[14ch] font-serif text-[1.85rem] leading-[1.05]">{b.title}</span>
       <span className="mt-4 block text-pretty text-[14.5px] leading-relaxed text-white/70">{b.lead}</span>
       <span className="mt-auto grid grid-cols-3 gap-3 border-t border-white/12 pt-5">
         <span>
           <span className="tabular block font-serif text-[1.6rem] leading-none text-gold-soft">{b.weeks}</span>
-          <span className="mt-1 block text-[11.5px] text-white/55">minggu</span>
+          <span className="mt-1 block text-[11.5px] text-white/55">{copy("minggu")}</span>
         </span>
         <span>
           <span className="tabular block font-serif text-[1.6rem] leading-none text-gold-soft">{b.hours}</span>
-          <span className="mt-1 block text-[11.5px] text-white/55">jam/minggu</span>
+          <span className="mt-1 block text-[11.5px] text-white/55">{copy("jamMinggu")}</span>
         </span>
         <span>
           <span className="tabular block font-serif text-[1.6rem] leading-none text-gold-soft">{fmtDate(b.start)}</span>
-          <span className="mt-1 block text-[11.5px] text-white/55">mulai</span>
+          <span className="mt-1 block text-[11.5px] text-white/55">{copy("mulai")}</span>
         </span>
       </span>
       <span className="mt-5 flex items-center justify-between text-[13px]">
         <span className="text-white/60">{b.format}</span>
-        <span className="flex items-center gap-1.5 font-semibold text-gold-soft">
-          Lihat kohort
-          <svg aria-hidden viewBox="0 0 16 16" className="size-4 transition-transform duration-300 group-hover:translate-x-1">
+        <span className="flex items-center gap-1.5 font-semibold text-gold-soft">{copy("lihatKohort")}<svg aria-hidden viewBox="0 0 16 16" className="size-4 transition-transform duration-300 group-hover:translate-x-1">
             <path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </span>
@@ -122,7 +121,7 @@ function HoverStack() {
       t.s(d === 0 ? 1.04 : 0.96);
     });
     clearTimeout(dwell.current);
-    if (hot != null) dwell.current = setTimeout(() => setCohort(bootcamps[hot].slug), 160);
+    if (hot != null && bootcamps[hot]) dwell.current = setTimeout(() => setCohort(bootcamps[hot]?.slug), 160);
   };
 
   return (
@@ -168,24 +167,25 @@ function CohortSwiper() {
 
 /** Katalog `#katalog`: isi mengikuti mode hero — tumpukan kohort, atau filter kalimat + kartu sampul kursus. */
 export function Catalog() {
-  const { mode, bootcamps, filtered } = useBootcamp();
-  const reduce = useReducedMotion();
+  const { mode, bootcamps, filtered, sections } = useBootcamp();
+  const copy = useBootcampCopy("catalog");
+  const reduce = useHydratedReducedMotion();
   const sample = mode === "bootcamp" ? bootcamps.some((b) => b.sample) : filtered.some((c) => c.sample);
   return (
     <section id="katalog" className="relative scroll-mt-24 border-t border-line bg-white py-16 md:py-24">
       <Container>
         <SectionHeader
           key={mode}
-          title={mode === "bootcamp" ? ["Tiga kohort,", "satu proyek akhir masing-masing"] : ["Susun kalimatnya,", "kursusnya menyesuaikan"]}
+          title={mode === "bootcamp" ? [copy("cohortHeadline", { total: bootcamps.length === 3 ? copy("three") : bootcamps.length }), copy("satuProyekAkhirMasingMasing")] : [copy("susunKalimatnya"), copy("kursusnyaMenyesuaikan")]}
           body={
             mode === "bootcamp"
-              ? "Arahkan kursor ke salah satu kartu untuk mengangkatnya; silabus di bawah ikut berganti."
-              : "Ganti kata bergaris emas untuk menyaring kursus. Yang cocok bisa langsung dimasukkan ke rencana belajar."
+              ? copy("arahkanKursorKeSalahSatu")
+              : copy("gantiKataBergarisEmasUntuk")
           }
-          action={sample && <PlaceholderTag />}
+          action={sample && <BootcampSampleTag />}
         />
         <div className="mt-8">
-          <BootcampBanner />
+          {sections.banner && <BootcampBanner />}
         </div>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -196,12 +196,12 @@ export function Catalog() {
             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
             className="mt-12"
           >
-            {mode === "bootcamp" ? (
+            {mode === "bootcamp" ? bootcamps.length ? (
               <>
                 <HoverStack />
                 <CohortSwiper />
               </>
-            ) : (
+            ) : <p className="rounded-lg border border-dashed border-line p-8 text-center text-navy">{copy("noCohorts")}</p> : (
               <>
                 <SentenceFilter />
                 <CourseGrid />

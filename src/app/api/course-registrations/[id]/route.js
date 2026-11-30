@@ -21,7 +21,8 @@ export async function PATCH(request, { params }) {
       where: { id },
       data: { status: body.status, staffNote: String(body.note ?? "").trim().slice(0, 1500) || null },
     });
-    return noStore({ success: true, data });
+    const { submissionKey, ...entry } = data;
+    return noStore({ success: true, data: entry });
   } catch (error) {
     if (error?.code === "P2025") return noStore({ success: false, error: "Pendaftar tidak ditemukan." }, { status: 404 });
     console.error("[course-registration] update", error);

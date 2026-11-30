@@ -69,7 +69,7 @@ export default function AdminLayout({ children }) {
     }
   }
 
-  if (pathname === '/admin/login' || pathname === '/admin/jalur-kelulusan/pratinjau' || pathname === '/admin/regulasi-akademik/pratinjau' || pathname === '/admin/magang/pratinjau' || pathname === '/admin/konversi-sks/pratinjau') {
+  if (pathname === '/admin/login' || pathname === '/admin/jalur-kelulusan/pratinjau' || pathname === '/admin/regulasi-akademik/pratinjau' || pathname === '/admin/magang/pratinjau' || pathname === '/admin/konversi-sks/pratinjau' || pathname === '/admin/bootcamp/pratinjau') {
     return children
   }
 
@@ -97,9 +97,10 @@ export default function AdminLayout({ children }) {
     { href: '/admin/regulasi-akademik', label: 'CMS Regulasi Akademik' },
     { href: '/admin/magang', label: 'CMS Magang' },
     { href: '/admin/konversi-sks', label: 'CMS Konversi SKS' },
-    { href: '/admin/course-registrations', label: 'Pendaftar Course' },
+    { href: '/admin/bootcamp', label: 'CMS Bootcamp & Course' },
+    { href: '/admin/course-registrations', label: 'Pendaftar Bootcamp & Course' },
     { href: '/admin/scholarship-applications', label: 'Pendaftar Beasiswa' },
-    { href: '/admin/registration-forms', label: 'Builder Form Pendaftaran' },
+    { href: '/admin/registration-forms', label: 'Form Pendaftaran Beasiswa' },
     { href: '/admin/home', label: 'Studio Beranda' },
     { href: '/admin/bidang-keahlian', label: 'Konsol Bidang Keahlian' },
     { href: '/admin/sambutan', label: 'Meja Sambutan Kaprodi' },
@@ -120,6 +121,7 @@ export default function AdminLayout({ children }) {
   const closeMobileMenu = () => {
     setMobileMenuOpen(false)
   }
+  const hasOwnHeading = pathname === '/admin/bootcamp' || pathname === '/admin/course-registrations'
 
   return (
     <div className="min-h-screen bg-cream text-text">
@@ -248,6 +250,7 @@ export default function AdminLayout({ children }) {
             {/* Mobile Menu Button */}
             <button 
               onClick={() => setMobileMenuOpen(true)}
+              aria-label="Buka menu admin"
               className="lg:hidden text-navy hover:text-maroon mr-3"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -255,9 +258,9 @@ export default function AdminLayout({ children }) {
               </svg>
             </button>
 
-            <h1 className="font-serif text-xl lg:text-[1.75rem] leading-none text-navy truncate">
+            {hasOwnHeading ? <p className="font-serif text-xl leading-none text-navy">CMS Admin</p> : <h1 className="font-serif text-xl lg:text-[1.75rem] leading-none text-navy truncate">
               {menuItems.find(item => item.href === pathname)?.label || 'Dashboard'}
-            </h1>
+            </h1>}
             
             <div className="flex items-center gap-2 lg:gap-4">
               <div className="text-right hidden sm:block">

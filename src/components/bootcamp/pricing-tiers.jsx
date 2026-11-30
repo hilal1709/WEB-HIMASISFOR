@@ -1,16 +1,19 @@
 "use client";
 import { useLayoutEffect as useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { animate } from "animejs";
-import { AUDIENCES, fmtRp } from "@/lib/bootcamp-content";
-import { prefersReducedMotion } from "@/lib/motion";
-import { Container, PlaceholderTag, SectionHeader } from "@/components/home/shared";
-import { useToast } from "@/components/ui/toast";
+import { safeLink } from "@/lib/bootcamp-cms/form";
+import { prefersReducedMotion, useHydratedReducedMotion } from "@/lib/motion";
+import { Container, SectionHeader } from "@/components/home/shared";
 import { cn } from "@/lib/utils";
-import { smoothTo, useBootcamp } from "./bootcamp-provider";
+import { smoothTo, useBootcamp, useBootcampCopy, BootcampSampleTag } from "./bootcamp-provider";
 
 /** Harga yang berhitung ke nilai baru saat audiens berganti (anime.js). */
 function Price({ value }) {
+  const copy = useBootcampCopy("pricing");
+  const free = copy("free");
+  const contact = copy("contact");
+  const fmtRp = (amount) => amount === 0 ? free : amount == null ? contact : `Rp${amount.toLocaleString("id-ID")}`;
   const ref = useRef(null);
   const prev = useRef(value);
   useEffect(() => {
@@ -25,7 +28,7 @@ function Price({ value }) {
     const o = { v: from };
     const a = animate(o, { v: value, duration: 700, ease: "outExpo", onUpdate: () => (el.textContent = fmtRp(Math.round(o.v / 1000) * 1000)) });
     return () => a.pause();
-  }, [value]);
+  }, [value, free, contact]);
   return (
     <span ref={ref} className="tabular">
       {fmtRp(value)}
@@ -38,39 +41,41 @@ function Price({ value }) {
  * Kartu tengah navy dengan garis atas emas; angka berhitung saat audiens berganti.
  */
 export function PricingTiers() {
-  const { tiers, setMode, openCohort, nextCohort } = useBootcamp();
-  const toast = useToast();
-  const reduce = useReducedMotion();
-  const [aud, setAud] = useState("mahasiswa");
+  const copy = useBootcampCopy("pricing");
+  const { tiers, setMode, openCohort, nextCohort, audiences } = useBootcamp();
+  const reduce = useHydratedReducedMotion();
+  const [selected, setAud] = useState(audiences[0]?.key);
+  const aud = audiences.some((entry) => entry.key === selected) ? selected : audiences[0]?.key;
   const refs = useRef({});
 
   const choose = (t) => {
-    if (t.key === "course") {
+    if (t.action === "course") {
       setMode("course");
       smoothTo("katalog");
-    } else if (t.key === "bootcamp") openCohort(nextCohort.slug);
-    else toast.info("Kelas korporat lewat sekretariat", { description: "Ceritakan kebutuhan timmu; penawaran disusun per kelompok.", action: { label: "Ke kontak", onClick: () => smoothTo("kontak") } });
+    } else if (t.action === "bootcamp" && nextCohort) openCohort(nextCohort.slug);
+    else if (t.action === "link" && safeLink(t.href)) window.location.assign(t.href);
   };
 
   const onKey = (e) => {
     if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
     e.preventDefault();
-    const i = AUDIENCES.findIndex((a) => a.key === aud);
-    const next = AUDIENCES[(i + (e.key === "ArrowRight" ? 1 : -1) + AUDIENCES.length) % AUDIENCES.length].key;
+    const i = audiences.findIndex((a) => a.key === aud);
+    const next = audiences[(i + (e.key === "ArrowRight" ? 1 : -1) + audiences.length) % audiences.length].key;
     setAud(next);
     refs.current[next]?.focus();
   };
 
+  if (!tiers.length || !audiences.length) return null;
   return (
     <section id="biaya" className="relative scroll-mt-24 border-t border-line bg-white py-16 md:py-24">
       <Container>
         <SectionHeader
           align="center"
-          title={["Biayanya", "tergantung siapa kamu"]}
-          body="Mahasiswa aktif membayar paling sedikit; kursus mandiri gratis selama masih kuliah."
+          title={[copy("biayanya"), copy("tergantungSiapaKamu")]}
+          body={copy("mahasiswaAktifMembayarPalingSedikit")}
           action={
-            <div role="radiogroup" aria-label="Audiens" onKeyDown={onKey} className="inline-flex rounded-full border border-line bg-cream p-1">
-              {AUDIENCES.map((a) => {
+            <div role="radiogroup" aria-label={copy("audiens")} onKeyDown={onKey} className="inline-flex rounded-full border border-line bg-cream p-1">
+              {audiences.map((a) => {
                 const on = aud === a.key;
                 return (
                   <button
@@ -108,12 +113,12 @@ export function PricingTiers() {
                 {pop && <span aria-hidden className="absolute inset-x-7 top-0 h-[3px] bg-gold" />}
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                   <h3 className={cn("font-serif text-[1.35rem]", pop ? "text-white" : "text-navy")}>{t.name}</h3>
-                  {pop && <span className="rounded bg-gold px-2 py-0.5 text-[11px] font-semibold text-navy">Paling diminati</span>}
+                  {pop && <span className="rounded bg-gold px-2 py-0.5 text-[11px] font-semibold text-navy">{copy("palingDiminati")}</span>}
                 </div>
                 <p className={cn("mt-6 whitespace-nowrap font-serif leading-none", t.prices[aud] == null ? "text-[clamp(1.6rem,2.6vw,2rem)]" : "text-[clamp(1.8rem,3vw,2.4rem)]", pop ? "text-gold-soft" : "text-navy")}>
                   <Price value={t.prices[aud]} />
                 </p>
-                <p className={cn("mt-2 text-[13px]", pop ? "text-white/55" : "text-text/50")}>{t.prices[aud] == null ? "penawaran per kelompok" : t.note}</p>
+                <p className={cn("mt-2 text-[13px]", pop ? "text-white/55" : "text-text/50")}>{t.prices[aud] == null ? copy("penawaranPerKelompok") : t.note}</p>
                 <ul className={cn("mt-7 space-y-3 border-t pt-6 text-[14px]", pop ? "border-white/12" : "border-line")}>
                   {t.items.map(([k, v]) => (
                     <li key={k} className="flex items-baseline justify-between gap-4">
@@ -122,23 +127,24 @@ export function PricingTiers() {
                     </li>
                   ))}
                 </ul>
-                <button
+                {t.action !== "none" && <button
                   type="button"
                   onClick={() => choose(t)}
+                  disabled={t.action === "bootcamp" && !nextCohort || t.action === "link" && !safeLink(t.href)}
                   className={cn(
                     "mt-8 inline-flex h-11 items-center justify-center rounded-md text-[14.5px] font-semibold transition-[background-color,color,transform] duration-300 active:scale-[0.98]",
                     pop ? "bg-gold text-navy hover:bg-gold-soft" : "border border-navy/20 text-navy hover:border-navy hover:bg-navy hover:text-white"
                   )}
                 >
-                  {t.key === "course" ? "Pilih kursus" : t.key === "bootcamp" ? "Daftar kohort" : "Ajukan untuk tim"}
-                </button>
+                  {t.label || (t.action === "course" ? copy("pilihKursus") : t.action === "bootcamp" ? copy("daftarKohort") : copy("ajukanUntukTim"))}
+                </button>}
               </div>
             );
           })}
         </div>
         {tiers.some((t) => t.sample) && (
           <div className="mt-10 flex justify-center">
-            <PlaceholderTag />
+            <BootcampSampleTag />
           </div>
         )}
       </Container>

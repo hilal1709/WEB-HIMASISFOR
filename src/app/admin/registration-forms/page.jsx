@@ -1,16 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { BOOTCAMPS, COURSES } from "@/lib/bootcamp-content";
 import { SCHOLARSHIPS } from "@/lib/beasiswa-content";
 import { RegistrationFormBuilder, defaultRegistrationFields } from "@/components/admin/registration-form-builder";
 
 const parse = (value) => {
-  try { return value ? JSON.parse(value) : {}; } catch { return {}; }
+  try { return typeof value === "string" ? JSON.parse(value) : value ?? {}; } catch { return {}; }
 };
 
 export default function RegistrationFormsPage() {
-  const [section, setSection] = useState("bootcamp");
+  const section = "beasiswa";
   const [target, setTarget] = useState("");
   const [contents, setContents] = useState({});
   const [fields, setFields] = useState([]);
@@ -23,15 +22,15 @@ export default function RegistrationFormsPage() {
     fetch("/api/content", { cache: "no-store" }).then((response) => response.json()).then((rows) => setContents(Object.fromEntries(rows.map((row) => [row.section, row])))).catch(() => setMessage("Konten belum bisa dimuat."));
   }, []);
 
-  const targets = useMemo(() => section === "beasiswa" ? SCHOLARSHIPS.map((item) => ({ slug: item.slug, label: item.name, kind: "beasiswa" })) : [...BOOTCAMPS.map((item) => ({ slug: item.slug, label: `Kohort · ${item.title}`, kind: "bootcamp" })), ...COURSES.map((item) => ({ slug: item.slug, label: `Course · ${item.title}`, kind: "course" }))], [section]);
+  const targets = useMemo(() => SCHOLARSHIPS.map((item) => ({ slug: item.slug, label: item.name })), []);
   const selected = targets.find((item) => item.slug === target) || targets[0];
-  const kind = selected?.kind || "course";
+  const kind = "beasiswa";
 
   useEffect(() => {
     if (!selected) return;
     setTarget(selected.slug);
     const raw = parse(contents[section]?.data);
-    const listKey = section === "beasiswa" ? "items" : selected.kind === "course" ? "courses" : "bootcamps";
+    const listKey = "items";
     const item = (raw[listKey] || []).find((entry) => entry?.slug === selected.slug) || {};
     const registration = item.registration || {};
     setMode(registration.mode || "");
@@ -44,7 +43,7 @@ export default function RegistrationFormsPage() {
     setSaving(true); setMessage("");
     const current = contents[section];
     const raw = parse(current?.data);
-    const listKey = section === "beasiswa" ? "items" : selected.kind === "course" ? "courses" : "bootcamps";
+    const listKey = "items";
     const list = Array.isArray(raw[listKey]) ? raw[listKey] : [];
     const base = list.find((entry) => entry?.slug === selected.slug) || { slug: selected.slug };
     const nextItem = { ...base, registration: { mode, ...(href.trim() ? { href: href.trim() } : {}), fields } };
@@ -57,10 +56,9 @@ export default function RegistrationFormsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-maroon">CMS Pendaftaran</p><h1 className="mt-1 text-2xl font-bold text-gray-900">Builder Form Pendaftaran</h1><p className="mt-1 max-w-2xl text-sm text-gray-500">Atur form kohort, course, dan beasiswa tanpa mengubah kode. Pilih link eksternal atau susun pertanyaan form website.</p></div>
+      <div><h1 className="mt-1 text-2xl font-bold text-gray-900">Form Pendaftaran Beasiswa</h1><a className="mt-2 inline-block text-sm font-semibold text-maroon underline" href="/admin/bootcamp">Kelola formulir Bootcamp &amp; Course</a></div>
       <form onSubmit={save} className="space-y-5 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="text-sm font-medium text-gray-700">CMS halaman<select value={section} onChange={(e) => setSection(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2"><option value="bootcamp">Bootcamp & Course</option><option value="beasiswa">Beasiswa</option></select></label>
+        <div>
           <label className="text-sm font-medium text-gray-700">Yang dikonfigurasi<select value={target} onChange={(e) => setTarget(e.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2">{targets.map((item) => <option key={item.slug} value={item.slug}>{item.label}</option>)}</select></label>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">

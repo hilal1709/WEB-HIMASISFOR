@@ -67,7 +67,6 @@ export default function RootLayout({ children }) {
         }
         `}
         </script>
-        <title>Sistem Informasi - UISI</title>
       </head>
       <body className={`${inter.className} antialiased`}>
         <Providers>{children}</Providers>

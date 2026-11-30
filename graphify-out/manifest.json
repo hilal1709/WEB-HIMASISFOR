@@ -216,9 +216,9 @@
     "semantic_hash": "b1d5dd9ac21c8cf0b9736825e51289b4"
   },
   "src/app/admin/content/page.jsx": {
-    "mtime": 1795660596.8614318,
-    "seen": 1795661557.5330806,
-    "ast_hash": "59b686b69aa4f9977cbda854b2635154",
+    "mtime": 1796049937.8128889,
+    "seen": 1796051099.9440482,
+    "ast_hash": "5f768a83dbe6bf67649640c7ef0883ec",
     "semantic_hash": ""
   },
   "src/app/admin/curriculum/page.jsx": {
@@ -252,9 +252,9 @@
     "semantic_hash": "b4edb1e7c2123e83a8ce4d2d2c85d6a0"
   },
   "src/app/admin/layout.jsx": {
-    "mtime": 1795660568.6323576,
-    "seen": 1795661557.7382276,
-    "ast_hash": "64bd6796e240f491c7866f8263350bdd",
+    "mtime": 1796051249.3638916,
+    "seen": 1796051416.532193,
+    "ast_hash": "55a79570dc9af949a29016b55fa81bf8",
     "semantic_hash": ""
   },
   "src/app/admin/login/page.jsx": {
@@ -288,9 +288,9 @@
     "semantic_hash": "68498685c91ae81ef9b77d7829f7ed6a"
   },
   "src/app/api/content/route.js": {
-    "mtime": 1795660051.1056774,
-    "seen": 1795661558.0743885,
-    "ast_hash": "a79a4408fcf4583559d683a30415006c",
+    "mtime": 1796049177.538227,
+    "seen": 1796051099.9774292,
+    "ast_hash": "efdf82fdcb2d6992c70485ef81340b42",
     "semantic_hash": ""
   },
   "src/app/api/curriculum/route.js": {
@@ -336,9 +336,9 @@
     "semantic_hash": "a54f9400972df68f8b6d50f11f3d8f2d"
   },
   "src/app/layout.js": {
-    "mtime": 1795640114.72361,
-    "seen": 1795641657.5222626,
-    "ast_hash": "75f94416716aef2af1b6b6847af7134f",
+    "mtime": 1796051130.8438559,
+    "seen": 1796051416.6550622,
+    "ast_hash": "2f9cadff25cbbea518dc19028d17a463",
     "semantic_hash": ""
   },
   "src/app/page.jsx": {
@@ -534,9 +534,9 @@
     "semantic_hash": "0d72cb52dbd49f66ae39edb37aecb9eb"
   },
   "src/middleware.js": {
-    "mtime": 1795660052.744193,
-    "seen": 1795661561.3952608,
-    "ast_hash": "162f6efd23a9c68d3e5deda014a283b3",
+    "mtime": 1796049178.8851738,
+    "seen": 1796051100.562232,
+    "ast_hash": "83cb16293c6b3c5acba72e80e919771e",
     "semantic_hash": ""
   },
   "sync-to-production.js": {
@@ -1584,9 +1584,9 @@
     "semantic_hash": "d1c4afdedf414ae731f58a28173db977"
   },
   "DESIGN.md": {
-    "mtime": 1795657494.8243563,
-    "seen": 1795657630.6197662,
-    "ast_hash": "ae90078419c698c401ed474c9ea204ba",
+    "mtime": 1796050436.9963217,
+    "seen": 1796051100.6766176,
+    "ast_hash": "3a9fd9449ba4d7389a95faea2472c078",
     "semantic_hash": ""
   },
   ".claude/launch.json": {
@@ -3618,94 +3618,94 @@
     "semantic_hash": "ef888dc0c783be230b4abb766023da0f"
   },
   "src/app/bootcamp/page.jsx": {
-    "mtime": 1795660049.3926466,
-    "seen": 1795661558.592536,
-    "ast_hash": "66d36dc9fab67905f2aeef6e9bf8ad38",
+    "mtime": 1796049173.4724324,
+    "seen": 1796051100.0456603,
+    "ast_hash": "57093bbe6d49650f3df5be0119047fc3",
     "semantic_hash": ""
   },
   "src/components/bootcamp/bootcamp-banner.jsx": {
-    "mtime": 1794517474.774159,
-    "seen": 1794651734.9183023,
-    "ast_hash": "ee109931c8cb56168174daef2444c8d7",
-    "semantic_hash": "ee109931c8cb56168174daef2444c8d7"
+    "mtime": 1796050139.6594853,
+    "seen": 1796051100.1524277,
+    "ast_hash": "b2795c1076ac2da4333c6108a59d9ffb",
+    "semantic_hash": ""
   },
   "src/components/bootcamp/bootcamp-closing.jsx": {
-    "mtime": 1794484060.9246924,
-    "seen": 1794651734.9183054,
-    "ast_hash": "b8ded936a28a90427248e4377bbb3b24",
-    "semantic_hash": "b8ded936a28a90427248e4377bbb3b24"
+    "mtime": 1796049526.2097807,
+    "seen": 1796051100.152434,
+    "ast_hash": "edc1c980545179079d005ccdb11be91d",
+    "semantic_hash": ""
   },
   "src/components/bootcamp/bootcamp-hero.jsx": {
-    "mtime": 1794538664.6907337,
-    "seen": 1794651734.918308,
-    "ast_hash": "8fb9b626f4eb52c79b5dfb3817ef6f6c",
-    "semantic_hash": "8fb9b626f4eb52c79b5dfb3817ef6f6c"
+    "mtime": 1796051101.7093399,
+    "seen": 1796051416.7550676,
+    "ast_hash": "3278a2d3ef1eb347e719730172dd63cc",
+    "semantic_hash": ""
   },
   "src/components/bootcamp/bootcamp-provider.jsx": {
-    "mtime": 1794517474.7797165,
-    "seen": 1794651734.9183109,
-    "ast_hash": "c1f6ac4787fb866fef58098363e2df1d",
-    "semantic_hash": "c1f6ac4787fb866fef58098363e2df1d"
+    "mtime": 1796050138.684921,
+    "seen": 1796051100.1524465,
+    "ast_hash": "a78fa6154fe8e043f30ee1a35b431e5e",
+    "semantic_hash": ""
   },
   "src/components/bootcamp/catalog.jsx": {
-    "mtime": 1794536657.9853184,
-    "seen": 1794651734.918314,
-    "ast_hash": "52650c86abf394b053af6442695a41b0",
-    "semantic_hash": "52650c86abf394b053af6442695a41b0"
+    "mtime": 1796051101.7113395,
+    "seen": 1796051416.7566519,
+    "ast_hash": "f61a28eb03205ff5e7fd9ed21658e93b",
+    "semantic_hash": ""
   },
   "src/components/bootcamp/certificate-lens.jsx": {
-    "mtime": 1794484627.985746,
-    "seen": 1794651734.9183168,
-    "ast_hash": "d385487c255cbf9aa3f4f8530209a137",
-    "semantic_hash": "d385487c255cbf9aa3f4f8530209a137"
+    "mtime": 1796051101.7126288,
+    "seen": 1796051416.7566648,
+    "ast_hash": "c3236aaab81234aa38c102ee206748bf",
+    "semantic_hash": ""
   },
   "src/components/bootcamp/cohort-modal.jsx": {
-    "mtime": 1794802707.016983,
-    "seen": 1794803144.006557,
-    "ast_hash": "716bcad1ad4a8b0af03c52825b092050",
+    "mtime": 1796050301.068533,
+    "seen": 1796051100.1524682,
+    "ast_hash": "7078425f4cf15d3661ad69a07883be10",
     "semantic_hash": ""
   },
   "src/components/bootcamp/course-catalog.jsx": {
-    "mtime": 1794800104.972485,
-    "seen": 1794800174.3529978,
-    "ast_hash": "a514ce147e441f05ccc9cdea9055ab20",
+    "mtime": 1796051101.7146308,
+    "seen": 1796051416.7574763,
+    "ast_hash": "e9007d73e2014d74af02e2a1d2561825",
     "semantic_hash": ""
   },
   "src/components/bootcamp/course-modal.jsx": {
-    "mtime": 1794803220.6114688,
-    "seen": 1794803479.2334027,
-    "ast_hash": "65d29cf815b96a37e5d2f70034d9a027",
+    "mtime": 1796050300.6313903,
+    "seen": 1796051100.15248,
+    "ast_hash": "4a1c4857a948cbf46015c71f4ee102ff",
     "semantic_hash": ""
   },
   "src/components/bootcamp/cover-art.jsx": {
-    "mtime": 1794481562.4491954,
-    "seen": 1794651734.9183393,
-    "ast_hash": "1bdf219bd5acac6f30a63fb634a824f2",
-    "semantic_hash": "1bdf219bd5acac6f30a63fb634a824f2"
+    "mtime": 1796050434.4642718,
+    "seen": 1796051100.1524854,
+    "ast_hash": "9a5cd42d1f57665ae9bf12f1c2c2fdf0",
+    "semantic_hash": ""
   },
   "src/components/bootcamp/mentor-stack.jsx": {
-    "mtime": 1794484765.0627337,
-    "seen": 1794651734.9183419,
-    "ast_hash": "081555e0e02273c376b7631030147728",
-    "semantic_hash": "081555e0e02273c376b7631030147728"
+    "mtime": 1796053693.710235,
+    "seen": 1796053848.8086848,
+    "ast_hash": "a9423d697fd22ba53bc752d8e2c9e7d2",
+    "semantic_hash": ""
   },
   "src/components/bootcamp/plan-dock.jsx": {
-    "mtime": 1794481802.15586,
-    "seen": 1794651734.9183452,
-    "ast_hash": "971c1367a69afbad50f6cd5a71128e6a",
-    "semantic_hash": "971c1367a69afbad50f6cd5a71128e6a"
+    "mtime": 1796051101.7176292,
+    "seen": 1796051416.7591727,
+    "ast_hash": "e6d7294e342d3c99904e2f5bf3966e72",
+    "semantic_hash": ""
   },
   "src/components/bootcamp/pricing-tiers.jsx": {
-    "mtime": 1794517474.7827432,
-    "seen": 1794651734.9183478,
-    "ast_hash": "127bf3cc87a1956f7b185ab48da9ee39",
-    "semantic_hash": "127bf3cc87a1956f7b185ab48da9ee39"
+    "mtime": 1796051101.7196305,
+    "seen": 1796051416.759177,
+    "ast_hash": "d7374f04774be4f525f01245e383052c",
+    "semantic_hash": ""
   },
   "src/components/bootcamp/syllabus-playhead.jsx": {
-    "mtime": 1794517474.7827432,
-    "seen": 1794651734.9183507,
-    "ast_hash": "2b07c68131a7feb42c6e91efff838cfd",
-    "semantic_hash": "2b07c68131a7feb42c6e91efff838cfd"
+    "mtime": 1796051101.7221658,
+    "seen": 1796051416.7591867,
+    "ast_hash": "b86617435418c2a7472fb39280ecd77b",
+    "semantic_hash": ""
   },
   "src/components/ui/popover.jsx": {
     "mtime": 1794481271.9747858,
@@ -3714,9 +3714,9 @@
     "semantic_hash": "d0e8c40eb2867db28d596711c89dd7d8"
   },
   "src/lib/bootcamp-content.js": {
-    "mtime": 1795660047.217265,
-    "seen": 1795661560.9918516,
-    "ast_hash": "b476de68fc89e36b9a93cfa96339d4f6",
+    "mtime": 1796050298.8783667,
+    "seen": 1796051100.4824214,
+    "ast_hash": "73c3f2e483c015b40073051cf8eaec7e",
     "semantic_hash": ""
   },
   "prisma/migrations/20261112090000_add_service_request/migration.sql": {
@@ -5634,27 +5634,21 @@
     "semantic_hash": ""
   },
   "src/app/admin/course-registrations/page.jsx": {
-    "mtime": 1794803013.2558112,
-    "seen": 1794803143.9266775,
-    "ast_hash": "8295205fcdc392a6c1c8cd7c74a7c0ea",
+    "mtime": 1796051250.3305573,
+    "seen": 1796051416.4737656,
+    "ast_hash": "ae83fc8e7e35c14a1f62a3e82b9f58d2",
     "semantic_hash": ""
   },
   "src/app/api/course-registrations/[id]/route.js": {
-    "mtime": 1794800466.260386,
-    "seen": 1794800609.9202363,
-    "ast_hash": "622bee21ff053679bf070bb53e3007ef",
+    "mtime": 1796049111.047888,
+    "seen": 1796051099.9774432,
+    "ast_hash": "421166c11d5ef793eacb4f2349a7c8ce",
     "semantic_hash": ""
   },
   "src/app/api/course-registrations/route.js": {
-    "mtime": 1794802738.236868,
-    "seen": 1794803143.93893,
-    "ast_hash": "8f72e384c55516f18149e06731a608cf",
-    "semantic_hash": ""
-  },
-  "src/components/bootcamp/course-registration-form.jsx": {
-    "mtime": 1794801105.91304,
-    "seen": 1794801750.5623932,
-    "ast_hash": "d6ae32fde732123ecc574fb5973067b3",
+    "mtime": 1796050196.3405907,
+    "seen": 1796051099.9774506,
+    "ast_hash": "453e879af158c156d717f998c52f64ce",
     "semantic_hash": ""
   },
   "prisma/migrations/20261116113000_add_scholarship_application/migration.sql": {
@@ -5688,9 +5682,9 @@
     "semantic_hash": ""
   },
   "src/app/admin/registration-forms/page.jsx": {
-    "mtime": 1794802273.5993,
-    "seen": 1794802514.2196097,
-    "ast_hash": "3d9c8cb8040fa5967031bca3642d329f",
+    "mtime": 1796049938.4735825,
+    "seen": 1796051099.9639401,
+    "ast_hash": "82f2f7f362c11047420e33aa77fc0659",
     "semantic_hash": ""
   },
   "src/components/admin/registration-form-builder.jsx": {
@@ -5700,9 +5694,9 @@
     "semantic_hash": ""
   },
   "src/app/api/registration-documents/[id]/route.js": {
-    "mtime": 1794802991.6262405,
-    "seen": 1794803143.95243,
-    "ast_hash": "81f037e6b34bf1953a8377b68f88d2e3",
+    "mtime": 1796050009.6034956,
+    "seen": 1796051100.0120227,
+    "ast_hash": "fbe1d30153e95ace27e0b4be34f140ee",
     "semantic_hash": ""
   },
   "src/components/registration/flexible-registration-form.jsx": {
@@ -6393,6 +6387,126 @@
     "mtime": 1795661381.3512192,
     "seen": 1795661561.1114922,
     "ast_hash": "4154f49b18b06f7b429195b410359e64",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20261130120000_bootcamp_registration_workspace/migration.sql": {
+    "mtime": 1796048877.8545003,
+    "seen": 1796051099.8746142,
+    "ast_hash": "7eb06367a53295a6087258327f81308d",
+    "semantic_hash": ""
+  },
+  "src/app/admin/bootcamp/page.jsx": {
+    "mtime": 1796049911.5245178,
+    "seen": 1796051099.9440348,
+    "ast_hash": "97ffd3989839b2dc0af2842c12f77d65",
+    "semantic_hash": ""
+  },
+  "src/app/admin/bootcamp/pratinjau/page.jsx": {
+    "mtime": 1796050434.8669648,
+    "seen": 1796051099.9440408,
+    "ast_hash": "1dba83064b1af45dff775c6942aefbeb",
+    "semantic_hash": ""
+  },
+  "src/app/api/bootcamp-cms/route.js": {
+    "mtime": 1796049031.4605522,
+    "seen": 1796051099.9774196,
+    "ast_hash": "2a92eb6fc847d8595ff8011cc1736155",
+    "semantic_hash": ""
+  },
+  "src/app/api/course-registrations/[id]/files/[fileId]/route.js": {
+    "mtime": 1796050301.4781818,
+    "seen": 1796051099.9774354,
+    "ast_hash": "fe86e6b239c7f2b710252145f9eb75ca",
+    "semantic_hash": ""
+  },
+  "src/app/bootcamp/daftar/[jenis]/[slug]/loading.jsx": {
+    "mtime": 1796050968.1412268,
+    "seen": 1796051100.0447586,
+    "ast_hash": "4ccc67a9f52739fecac84768a4c206f3",
+    "semantic_hash": ""
+  },
+  "src/app/bootcamp/daftar/[jenis]/[slug]/page.jsx": {
+    "mtime": 1796050742.0699384,
+    "seen": 1796051100.044765,
+    "ast_hash": "f3a450bf0e666368133e37646d684638",
+    "semantic_hash": ""
+  },
+  "src/components/bootcamp-cms/content-editor.jsx": {
+    "mtime": 1796053416.3274179,
+    "seen": 1796053581.570053,
+    "ast_hash": "d4e76b72d351a73895e80bbb4a2eb2d2",
+    "semantic_hash": ""
+  },
+  "src/components/bootcamp-cms/fields.jsx": {
+    "mtime": 1796053415.7058754,
+    "seen": 1796053581.5700626,
+    "ast_hash": "5e81defd6977f31a894692d1394d1027",
+    "semantic_hash": ""
+  },
+  "src/components/bootcamp-cms/form-builder.jsx": {
+    "mtime": 1796050433.6935556,
+    "seen": 1796051100.152415,
+    "ast_hash": "5db21b5113327f1c98baedb14efc9ea4",
+    "semantic_hash": ""
+  },
+  "src/components/bootcamp-cms/workspace.jsx": {
+    "mtime": 1796051249.8941488,
+    "seen": 1796051416.7535589,
+    "ast_hash": "ce1b0dc24a015e3163cf54759b13f10e",
+    "semantic_hash": ""
+  },
+  "src/components/bootcamp/bootcamp-shell.jsx": {
+    "mtime": 1796051028.6057525,
+    "seen": 1796051100.152451,
+    "ast_hash": "872f0d8aeabcb7e6e0c27bf2fff73137",
+    "semantic_hash": ""
+  },
+  "src/components/bootcamp/registration-page.jsx": {
+    "mtime": 1796051500.712858,
+    "seen": 1796051648.1072922,
+    "ast_hash": "1bfe640cfccfbbccb478f64fb9844783",
+    "semantic_hash": ""
+  },
+  "src/lib/bootcamp-cms/bootcamp.test.mjs": {
+    "mtime": 1796053694.172465,
+    "seen": 1796053849.2866802,
+    "ast_hash": "015f9488a5c1d86c5b724ecaacf57f49",
+    "semantic_hash": ""
+  },
+  "src/lib/bootcamp-cms/copy.js": {
+    "mtime": 1796051027.2216716,
+    "seen": 1796051100.4823995,
+    "ast_hash": "7c6838d4180f89b6c7dab05e4ac628c9",
+    "semantic_hash": ""
+  },
+  "src/lib/bootcamp-cms/form.js": {
+    "mtime": 1796050967.274565,
+    "seen": 1796051100.4824035,
+    "ast_hash": "19c1e814712823728279a4495132ec46",
+    "semantic_hash": ""
+  },
+  "src/lib/bootcamp-cms/registrations.js": {
+    "mtime": 1796050299.6919467,
+    "seen": 1796051100.4824069,
+    "ast_hash": "8558961cf146124b992ee0ee5b4c7866",
+    "semantic_hash": ""
+  },
+  "src/lib/bootcamp-cms/schema.js": {
+    "mtime": 1796053693.1941397,
+    "seen": 1796053849.2896352,
+    "ast_hash": "e868cff2194897cbf43dd27c4d168688",
+    "semantic_hash": ""
+  },
+  "src/lib/bootcamp-cms/server.js": {
+    "mtime": 1796051103.8445566,
+    "seen": 1796051417.0603552,
+    "ast_hash": "d0bcc2a176ed3c985d59427e2abf8130",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20261130130000_restore_course_registration_columns/migration.sql": {
+    "mtime": 1796053145.0143297,
+    "seen": 1796053298.5941563,
+    "ast_hash": "3cd3dcd155222ea23358becc14a970d2",
     "semantic_hash": ""
   }
 }

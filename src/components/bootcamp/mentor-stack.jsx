@@ -1,11 +1,11 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
-import { TRACKS } from "@/lib/bootcamp-content";
-import { Container, PlaceholderTag, SectionHeader } from "@/components/home/shared";
+import { AnimatePresence, motion, useInView } from "motion/react";
+import { useHydratedReducedMotion } from "@/lib/motion";
+import { Container, SectionHeader } from "@/components/home/shared";
 import { cn } from "@/lib/utils";
-import { useBootcamp } from "./bootcamp-provider";
+import { useBootcamp, useBootcampCopy, BootcampSampleTag } from "./bootcamp-provider";
 
 const AUTOPLAY = 6000;
 /** Rotasi acak yang stabil per indeks (tanpa Math.random agar SSR = klien). */
@@ -13,7 +13,7 @@ const tilt = (i) => [-8, 6, -3, 9, -6, 4][i % 6];
 
 function Portrait({ m }) {
   if (m.photo)
-    return <Image src={m.photo} alt={m.name} fill sizes="(min-width: 1024px) 380px, 80vw" className="object-cover object-top" />;
+    return <Image src={m.photo} alt={m.name} fill unoptimized={m.photo.startsWith("http:")} sizes="(min-width: 1024px) 380px, 80vw" className="object-cover object-top" />;
   // praktisi tanpa foto: monogram di atas pola garis (ilustrasi, bukan ikon)
   return (
     <span className="relative grid size-full place-items-center bg-navy">
@@ -33,16 +33,17 @@ function Portrait({ m }) {
  * berhenti saat hover/fokus dan setelah dipilih manual; ‹ › + panah keyboard.
  */
 export function MentorStack() {
-  const { mentors, active, mode } = useBootcamp();
-  const reduce = useReducedMotion();
+  const copy = useBootcampCopy("mentors");
+  const { mentors, active, mode, tracksByKey } = useBootcamp();
+  const reduce = useHydratedReducedMotion();
   const ref = useRef(null);
   const inView = useInView(ref, { amount: 0.4 });
   const list = useMemo(() => {
     // mode bootcamp: mentor yang jalurnya sama dengan kohort aktif didahulukan
-    if (mode !== "bootcamp") return mentors;
+    if (mode !== "bootcamp" || !active) return mentors;
     // dosen nyata dulu, lalu yang jalurnya sama dengan kohort aktif
     return [...mentors].sort((a, b) => Number(a.sample) - Number(b.sample) || Number(b.track === active.track) - Number(a.track === active.track));
-  }, [mentors, mode, active.track]);
+  }, [mentors, mode, active]);
   const [i, setI] = useState(0);
   const [hold, setHold] = useState(false);
   const [manual, setManual] = useState(false);
@@ -63,12 +64,12 @@ export function MentorStack() {
   }, [i, hold, manual, inView, reduce, go, list.length]);
 
   if (!m) return null;
-  const words = m.quote.split(" ");
+  const words = m.quote?.split(" ") ?? [];
 
   return (
     <section id="mentor" className="relative scroll-mt-24 border-t border-line bg-white py-16 md:py-24">
       <Container>
-        <SectionHeader title={["Diajar oleh", "yang sudah mengerjakannya"]} body="Dosen pengampu rumpun yang sama dengan kohortnya, ditemani praktisi dari mitra industri." action={list.some((x) => x.sample) && <PlaceholderTag />} />
+        <SectionHeader title={[copy("diajarOleh"), copy("yangSudahMengerjakannya")]} body={copy("dosenPengampuRumpunYangSama")} action={list.some((x) => x.sample) && <BootcampSampleTag />} />
 
         <div
           ref={ref}
@@ -111,7 +112,7 @@ export function MentorStack() {
           <div className="flex min-h-[18rem] flex-col justify-between">
             <AnimatePresence mode="wait">
               <motion.div key={m.slug} initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -16, opacity: 0 }} transition={{ duration: 0.25 }}>
-                <span className="kicker text-[11px] text-maroon">{TRACKS[m.track]?.label ?? "Mentor"}</span>
+                <span className="kicker text-[11px] text-maroon">{tracksByKey[m.track]?.label ?? copy("mentor")}</span>
                 <h3 className="mt-2 font-serif text-[clamp(1.6rem,2.6vw,2.2rem)] leading-tight text-navy">
                   {m.href ? (
                     <a href={m.href} className="u-gold">{m.name}</a>
@@ -120,7 +121,7 @@ export function MentorStack() {
                   )}
                 </h3>
                 <p className="mt-1 text-[14px] text-text/55">{m.role}</p>
-                <blockquote className="mt-7 font-serif text-[clamp(1.25rem,2vw,1.6rem)] leading-[1.45] text-navy/90">
+                {words.length > 0 && <blockquote className="mt-7 font-serif text-[clamp(1.25rem,2vw,1.6rem)] leading-[1.45] text-navy/90">
                   <span aria-hidden className="mr-1 text-gold">“</span>
                   {words.map((w, k) => (
                     <motion.span
@@ -134,7 +135,7 @@ export function MentorStack() {
                     </motion.span>
                   ))}
                   <span aria-hidden className="text-gold">”</span>
-                </blockquote>
+                </blockquote>}
               </motion.div>
             </AnimatePresence>
 
@@ -144,7 +145,7 @@ export function MentorStack() {
                   key={d}
                   type="button"
                   onClick={() => pick(d)}
-                  aria-label={d < 0 ? "Mentor sebelumnya" : "Mentor berikutnya"}
+                  aria-label={d < 0 ? copy("mentorSebelumnya") : copy("mentorBerikutnya")}
                   className="group grid size-11 place-items-center rounded-full border border-line text-navy transition-[background-color,border-color,color] duration-300 hover:border-navy hover:bg-navy hover:text-white"
                 >
                   <svg aria-hidden viewBox="0 0 16 16" className={cn("size-4 transition-transform duration-300", d < 0 ? "rotate-180 group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5")}>

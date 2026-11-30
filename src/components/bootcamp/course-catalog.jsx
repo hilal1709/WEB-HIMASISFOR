@@ -1,22 +1,24 @@
 "use client";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { FILTERS, LEVELS, TRACKS } from "@/lib/bootcamp-content";
+import { AnimatePresence, motion } from "motion/react";
+import { useHydratedReducedMotion } from "@/lib/motion";
 import { Popover, PopoverContent, PopoverTrigger, PopoverClose } from "@/components/ui/popover";
 import { DotsLoader, Skeleton } from "@/components/ui/loader";
 import { LordIcon } from "@/components/media/lord-icon";
 import { LottieIllustration } from "@/components/media/lottie-illustration";
 import { cn } from "@/lib/utils";
 import { CoverArt } from "./cover-art";
-import { useBootcamp } from "./bootcamp-provider";
+import { useBootcamp, useBootcampCopy } from "./bootcamp-provider";
 
 /** Satu isian kalimat: kata bergaris bawah emas → Popover pilihan (shadcn), pilihan aktif bertanda titik maroon. */
 function Blank({ name, value, onChange, label }) {
-  const options = FILTERS[name];
+  const { tracks, levels, pace } = useBootcamp();
+  const copy = useBootcampCopy("courseCatalog");
+  const options = [{ key: "all", label: copy(name + "Any") }, ...({ topic: tracks, level: levels, pace })[name]];
   const current = options.find((o) => o.key === value) ?? options[0];
   return (
     <Popover>
       <PopoverTrigger
-        aria-label={`${label}: ${current.label}. Ubah`}
+        aria-label={copy("ubah", { label: label, label2: current.label })}
         className="group relative mx-1 inline-flex items-baseline gap-1 rounded-sm font-serif italic text-maroon outline-none focus-visible:ring-2 focus-visible:ring-maroon/40"
       >
         <motion.span key={current.key} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}>
@@ -57,26 +59,23 @@ function Blank({ name, value, onChange, label }) {
 
 /** Filter kalimat (mad-libs): "Aku mau belajar [topik] sekitar [jam] per minggu, mulai dari level [level]." */
 export function SentenceFilter() {
+  const copy = useBootcampCopy("courseCatalog");
   const { filter, setFilter, filtered, busy, resetFilter, courses } = useBootcamp();
   const dirty = filter.topic !== "all" || filter.pace !== "all" || filter.level !== "all";
   return (
     <div className="flex flex-col gap-6 border-b border-line pb-10 lg:flex-row lg:items-end lg:justify-between">
-      <p className="max-w-4xl text-balance font-serif text-[clamp(1.6rem,3.2vw,2.6rem)] leading-[1.25] text-navy">
-        Aku mau belajar <Blank name="topic" label="Topik" value={filter.topic} onChange={(v) => setFilter({ topic: v })} />
-        sekitar <Blank name="pace" label="Waktu per minggu" value={filter.pace} onChange={(v) => setFilter({ pace: v })} />
-        per minggu, mulai dari <Blank name="level" label="Level" value={filter.level} onChange={(v) => setFilter({ level: v })} />.
+      <p className="max-w-4xl text-balance font-serif text-[clamp(1.6rem,3.2vw,2.6rem)] leading-[1.25] text-navy">{copy("akuMauBelajar")}{" "}<Blank name="topic" label={copy("topik")} value={filter.topic} onChange={(v) => setFilter({ topic: v })} />{copy("sekitar")}{" "}<Blank name="pace" label={copy("waktuPerMinggu")} value={filter.pace} onChange={(v) => setFilter({ pace: v })} />{copy("perMingguMulaiDari")}{" "}<Blank name="level" label={copy("level")} value={filter.level} onChange={(v) => setFilter({ level: v })} />.
       </p>
       <div className="flex shrink-0 items-center gap-4 text-[14px] text-text/60" aria-live="polite">
         {busy ? (
           <DotsLoader className="text-maroon" />
         ) : (
           <span>
-            <b className="tabular font-semibold text-navy">{filtered.length}</b> dari {courses.length} kursus
-          </span>
+            <b className="tabular font-semibold text-navy">{filtered.length}</b>{" "}{copy("dari")}{" "}{courses.length}{" "}{copy("kursus")}</span>
         )}
         {dirty && (
           <button type="button" onClick={resetFilter} className="font-semibold text-maroon">
-            <span className="u-gold">Atur ulang</span>
+            <span className="u-gold">{copy("aturUlang")}</span>
           </button>
         )}
       </div>
@@ -85,19 +84,18 @@ export function SentenceFilter() {
 }
 
 function CourseCard({ c }) {
-  const { openCourse, inPlan, togglePlan } = useBootcamp();
+  const copy = useBootcampCopy("courseCatalog");
+  const { openCourse, inPlan, togglePlan, tracksByKey, levels } = useBootcamp();
   const on = inPlan(c.slug);
-  const level = LEVELS.find((l) => l.key === c.level)?.label;
+  const level = levels.find((l) => l.key === c.level)?.label;
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-white transition-[border-color,box-shadow,transform] duration-500 ease-cinematic hover:-translate-y-1 hover:border-navy/25 hover:shadow-[0_30px_60px_-38px_rgb(14_24_48/0.6)]">
-      <button type="button" onClick={() => openCourse(c.slug)} className="relative block bg-cream-2/70 px-6 pb-4 pt-6 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-maroon/40" aria-label={`Lihat pelajaran ${c.title}`}>
-        <span className="absolute left-4 top-4 rounded bg-white/90 px-2 py-0.5 text-[11px] font-medium text-navy">{TRACKS[c.topic]?.short}</span>
-        <span className="absolute right-4 top-4 flex items-center gap-1 rounded bg-navy px-2 py-0.5 text-[11px] font-medium text-gold-soft">
-          <span aria-hidden className="size-1.5 rounded-full bg-gold" />
-          Bersertifikat
-        </span>
+      <button type="button" onClick={() => openCourse(c.slug)} className="relative block bg-cream-2/70 px-6 pb-4 pt-6 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-maroon/40" aria-label={copy("lihatPelajaran", { title: c.title })}>
+        <span className="absolute left-4 top-4 rounded bg-white/90 px-2 py-0.5 text-[11px] font-medium text-navy">{tracksByKey[c.topic]?.short}</span>
+        {c.certified && <span className="absolute right-4 top-4 flex items-center gap-1 rounded bg-navy px-2 py-0.5 text-[11px] font-medium text-gold-soft">
+          <span aria-hidden className="size-1.5 rounded-full bg-gold" />{copy("bersertifikat")}</span>}
         <span className="block transition-transform duration-700 ease-cinematic group-hover:scale-[1.04]">
-          <CoverArt topic={c.topic} slug={c.slug} />
+          <CoverArt topic={tracksByKey[c.topic]?.art} slug={c.slug} cover={c.cover} alt={c.coverAlt} />
         </span>
       </button>
       <div className="flex flex-1 flex-col p-6">
@@ -107,14 +105,12 @@ function CourseCard({ c }) {
           </button>
         </h3>
         <p className="mt-2 text-[13.5px] text-text/60">
-          {c.lessons.length} pelajaran · {c.hours} jam · {level}
+          {c.lessons.length}{" "}{copy("pelajaran")}{" "}{c.hours}{" "}{copy("jam")}{" "}{level}
         </p>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-6">
-          <span className="text-[12.5px] text-text/50">±{c.perWeek} jam/minggu</span>
+          <span className="text-[12.5px] text-text/50">±{c.perWeek}{" "}{copy("jamMinggu")}</span>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => openCourse(c.slug)} className="inline-flex h-9 items-center rounded-md bg-maroon px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-maroon-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-maroon/40">
-              Lihat course
-            </button>
+            <button type="button" onClick={() => openCourse(c.slug)} className="inline-flex h-9 items-center rounded-md bg-maroon px-3.5 text-[13px] font-semibold text-white transition-colors hover:bg-maroon-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-maroon/40">{copy("lihatCourse")}</button>
             <button
               type="button"
               onClick={() => togglePlan(c.slug)}
@@ -125,7 +121,7 @@ function CourseCard({ c }) {
               )}
             >
               <LordIcon key={on ? "on" : "off"} name={on ? "check" : "plus-circle"} size={18} trigger={on ? "once" : "hover"} target=".group\/btn" colors={on ? "primary:#ffffff,secondary:#c9a227" : "primary:#14213d,secondary:#6e1423"} />
-              {on ? "Di rencana" : "Rencana"}
+              {on ? copy("diRencana") : copy("rencana")}
             </button>
           </div>
         </div>
@@ -136,8 +132,9 @@ function CourseCard({ c }) {
 
 /** Grid kursus: susun ulang dengan `motion` layout + AnimatePresence; Skeleton saat filter berubah; kosong → Lottie. */
 export function CourseGrid() {
-  const { filtered, busy, resetFilter } = useBootcamp();
-  const reduce = useReducedMotion();
+  const copy = useBootcampCopy("courseCatalog");
+  const { filtered, busy, resetFilter, media } = useBootcamp();
+  const reduce = useHydratedReducedMotion();
 
   if (busy)
     return (
@@ -157,12 +154,10 @@ export function CourseGrid() {
   if (!filtered.length)
     return (
       <div className="mt-10 flex flex-col items-center rounded-xl border border-dashed border-line px-6 py-14 text-center">
-        <LottieIllustration src="/lottie/empty-news.json" label="Belum ada kursus yang cocok" className="size-36" />
-        <p className="mt-4 font-serif text-[1.35rem] text-navy">Belum ada kursus yang pas dengan kalimat itu</p>
-        <p className="mt-2 max-w-sm text-[14.5px] text-text/60">Longgarkan salah satu isian — misalnya waktu per minggu — atau mulai dari awal.</p>
-        <button type="button" onClick={resetFilter} className="mt-6 inline-flex h-11 items-center rounded-md bg-maroon px-5 text-[14.5px] font-semibold text-white transition-colors hover:bg-maroon-deep">
-          Tampilkan semua kursus
-        </button>
+        <LottieIllustration src={media.empty} label={copy("belumAdaKursusYangCocok")} className="size-36" />
+        <p className="mt-4 font-serif text-[1.35rem] text-navy">{copy("belumAdaKursusYangPas")}</p>
+        <p className="mt-2 max-w-sm text-[14.5px] text-text/60">{copy("longgarkanSalahSatuIsianMisalnya")}</p>
+        <button type="button" onClick={resetFilter} className="mt-6 inline-flex h-11 items-center rounded-md bg-maroon px-5 text-[14.5px] font-semibold text-white transition-colors hover:bg-maroon-deep">{copy("tampilkanSemuaKursus")}</button>
       </div>
     );
 

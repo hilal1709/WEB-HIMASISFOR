@@ -137,21 +137,37 @@ model CourseRegistration {
   id        Int      @id @default(autoincrement())
   courseSlug String
   courseTitle String
-  name      String
-  email     String
-  phone     String
+  programType String?
+  submissionKey String? @unique
+  formRevision String?
+  name      String?
+  email     String?
+  phone     String?
   nim       String?
-  audience  String
+  audience  String?
   answers   String?  @db.Text
   documents String?  @db.Text
   status    String   @default("baru")
   staffNote String?  @db.Text
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  files     CourseRegistrationFile[]
 
   @@index([courseSlug])
   @@index([status])
   @@index([createdAt])
+}
+
+model CourseRegistrationFile {
+  id             Int                @id @default(autoincrement())
+  registrationId Int
+  registration   CourseRegistration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  questionKey    String
+  name           String
+  mime           String
+  data           Bytes
+
+  @@index([registrationId])
 }
 
 model ScholarshipApplication {

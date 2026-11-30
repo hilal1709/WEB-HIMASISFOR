@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+
 /**
  * Sampul kursus: line-art SVG per topik (bukan ikon), variasinya ditentukan dari slug sehingga tiap kursus
  * berbeda tapi tetap seragam gayanya. Navy di atas cream, satu aksen emas, satu maroon. Tanpa gradien.
@@ -69,7 +71,8 @@ function Dev({ r }) {
 
 const ART = { enterprise: Enterprise, data: Data, "tata-kelola": Governance, dev: Dev };
 
-export function CoverArt({ topic, slug, className }) {
+export function CoverArt({ topic, slug, cover, alt, className }) {
+  if (cover) return <img src={cover} alt={alt || ""} loading="lazy" decoding="async" className={cn("aspect-[208/136] w-full object-cover", className)} />;
   const Art = ART[topic] ?? Dev;
   return (
     <svg viewBox="0 0 208 136" aria-hidden className={className ?? "h-auto w-full text-navy"}>

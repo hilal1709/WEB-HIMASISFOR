@@ -6,7 +6,7 @@
  * Mentor dosen diturunkan dari `getDosenData` (per rumpun) — tidak ditulis ulang. Perkiraan SKS kohort dihitung dengan
  * `creditsFor` dari konversi SKS; aturan konversinya tidak dijelaskan ulang, hanya ditautkan ke `/konversi-sks`.
  *
- * CMS `PageContent` section `bootcamp` (Admin › Konten › Bootcamp & Course, `BootcampEditor`):
+ * Data awal dan pembaca `PageContent` lama (section `bootcamp`) untuk CMS Bootcamp & Course:
  *   data.intro          → paragraf hero
  *   data.notice         → { title, body } banner pendaftaran
  *   data.bootcamps[]    → ditimpa per `slug` { title, lead, start YYYY-MM-DD, weeks, hours, seats, seatsLeft, href }
@@ -14,7 +14,7 @@
  *   data.tiers[]        → ditimpa per `key` { prices { mahasiswa, alumni, umum } }
  * Semua kohort, kursus, harga, dan mentor praktisi adalah CONTOH (`sample`) → tampil dengan PlaceholderTag.
  */
-import { creditEstimate } from "@/lib/konversi-cms/schema";
+import { creditEstimate } from "./konversi-cms/schema.js";
 
 export const CURTAIN_KEY = "sisfor:curtain:bootcamp";
 export const BANNER_KEY = "sisfor:banner:bootcamp";

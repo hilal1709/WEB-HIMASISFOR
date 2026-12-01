@@ -2,7 +2,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { gsap, Flip } from "@/lib/scroll";
 import { prefersReducedMotion } from "@/lib/motion";
-import { KINDS, rupiahLess } from "@/lib/beasiswa-content";
+import { coverageText, headingParts, phrase, phraseParts } from "@/lib/beasiswa-cms/copy";
 import { Container, SectionHeader, PlaceholderTag } from "@/components/home/shared";
 import { cn } from "@/lib/utils";
 import { useBeasiswa } from "./beasiswa-provider";
@@ -18,7 +18,8 @@ const clamp = (v) => Math.max(0, Math.min(100, v));
  * Ponsel (< md): penggaris tegak di kiri, daftar di kanan.
  */
 export function CoverageRuler() {
-  const { items, threshold, setThreshold, open, focus, setFocus } = useBeasiswa();
+  const { copy, items, threshold, setThreshold, open, focus, setFocus } = useBeasiswa();
+  const c = copy.spektrum;
   const track = useRef(null);
   const listRef = useRef(null);
   const flipState = useRef(null);
@@ -104,8 +105,8 @@ export function CoverageRuler() {
     <section id="spektrum" className="relative scroll-mt-24 border-t border-line bg-white py-16 md:py-20">
       <Container>
         <SectionHeader
-          title={["Berapa yang", "ditanggung", "tiap beasiswa?"]}
-          body="Geser pegangan emas ke batas yang kamu butuhkan. Beasiswa yang menanggung kurang dari itu turun dari penggaris."
+          title={headingParts(c.title)}
+          body={c.body}
         />
 
         <div className="mt-10 grid grid-cols-[104px_1fr] gap-5 md:mt-10 md:block">
@@ -152,7 +153,7 @@ export function CoverageRuler() {
                     onPointerLeave={() => setHover(null)}
                     onFocus={() => (setHover(p.slug), setFocus(p.slug))}
                     onBlur={() => setHover(null)}
-                    aria-label={`${p.name}, ${rupiahLess(p)}${out ? ", di bawah ambang" : ""}. Buka rincian`}
+                    aria-label={`${p.name}, ${coverageText(p, copy.halaman)}${out ? `, ${c.below}` : ""}. ${copy.halaman.showDetails}`}
                     className={cn("bs-pin", out && "bs-pin-out", focus === p.slug && "bs-pin-on", p.living && "bs-pin-living")}
                     style={{ "--v": p.coverage, "--stack": p.stack }}
                   >
@@ -166,11 +167,11 @@ export function CoverageRuler() {
               <div
                 role="slider"
                 tabIndex={0}
-                aria-label="Cakupan minimal yang kubutuhkan"
+                aria-label={c.minimum}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={threshold}
-                aria-valuetext={`Minimal ${threshold}% UKT`}
+                aria-valuetext={phrase(c.minimumValue, { persen: threshold })}
                 onKeyDown={onKey}
                 className={cn("bs-handle", drag && "bs-handle-drag")}
                 style={{ "--v": threshold }}
@@ -182,7 +183,7 @@ export function CoverageRuler() {
               {/* tooltip pin (layar lebar) */}
               {tip && (
                 <div aria-hidden className="bs-tip" style={{ "--v": tip.coverage, "--stack": tip.stack, "--tx": tip.coverage > 85 ? "-88%" : tip.coverage < 12 ? "-12%" : "-50%" }}>
-                  <span className="kicker block text-[10px] text-gold-soft">{KINDS[tip.kind]}</span>
+                  <span className="kicker block text-[10px] text-gold-soft">{tip.kindLabel}</span>
                   <span className="mt-1 block font-serif text-[15px] leading-snug">{tip.name}</span>
                   <span className="mt-1 block text-[12px] text-white/70">{tip.covers[0]}</span>
                 </div>
@@ -190,15 +191,18 @@ export function CoverageRuler() {
             </div>
             <p className="mt-4 hidden text-right text-[12.5px] text-text/50 md:block">
               <span aria-hidden className="mr-2 inline-block size-2 rounded-full bg-gold align-middle" />
-              Pin bercincin emas = ada biaya hidup
+              {c.legend}
             </p>
           </div>
 
           {/* daftar yang lolos */}
           <div className="min-w-0 md:mt-12">
             <p aria-live="polite" className="text-[14px] text-text/60">
-              <strong className="font-serif text-[1.4rem] font-normal text-navy">{passing.length}</strong> dari {items.length} beasiswa menanggung minimal{" "}
-              <strong className="font-semibold text-maroon">{threshold}%</strong> UKT
+              {phraseParts(c.total, {
+                lolos: <strong key="lolos" className="font-serif text-[1.4rem] font-normal text-navy">{passing.length}</strong>,
+                total: items.length,
+                persen: <strong key="persen" className="font-semibold text-maroon">{threshold}%</strong>,
+              })}
             </p>
             <ul ref={listRef} className="mt-5 grid grid-cols-1 gap-x-8 md:grid-cols-2 lg:grid-cols-3">
               {passing.map((s) => (
@@ -213,21 +217,21 @@ export function CoverageRuler() {
                     </span>
                     <span className="tabular shrink-0 text-right text-[13px] font-semibold text-maroon">
                       {s.coverage}%
-                      {s.living && <span className="block text-[11px] font-medium text-text/50">+ hidup</span>}
+                      {s.living && <span className="block text-[11px] font-medium text-text/50">{copy.halaman.shortLiving}</span>}
                     </span>
                   </button>
                 </li>
               ))}
               {!passing.length && (
                 <li className="col-span-full border-t border-line py-8 text-[15px] text-text/60">
-                  Belum ada yang menanggung sebanyak itu.{" "}
-                  <button type="button" onClick={() => commit(50)} className="font-semibold text-maroon">
-                    <span className="u-gold">Turunkan ke 50%</span>
-                  </button>
+                  {c.empty}{" "}
+                  {items.length > 0 && threshold > 0 && <button type="button" onClick={() => commit(threshold > 50 ? 50 : 0)} className="font-semibold text-maroon">
+                    <span className="u-gold">{phrase(c.reset, { persen: threshold > 50 ? 50 : 0 })}</span>
+                  </button>}
                 </li>
               )}
             </ul>
-            {items.some((s) => s.sample) && <PlaceholderTag className="mt-6" />}
+            {copy.halaman.sample && items.some((s) => s.sample) && <PlaceholderTag className="mt-6">{copy.halaman.sample}</PlaceholderTag>}
           </div>
         </div>
       </Container>

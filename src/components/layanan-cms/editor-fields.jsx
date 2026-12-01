@@ -28,7 +28,7 @@ export function EditorField({ label, value, onChange, hint, choices, multiline, 
   };
   return (
     <div className="min-w-0 space-y-1.5" data-field={path}>
-      <Label htmlFor={id} className="text-sm font-semibold text-navy">{label}</Label>
+      <Label htmlFor={id} className="text-sm font-semibold text-navy dark:text-navy">{label}</Label>
       {choices ? <select {...attrs} className={cn(attrs.className, "w-full border px-3 py-2 text-sm")}>
         {choices.map(([key, title]) => <option key={key} value={key}>{title}</option>)}
       </select> : multiline ? <Textarea {...attrs} rows={3} /> : <Input {...attrs} type={type} />}

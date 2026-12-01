@@ -69,7 +69,7 @@ export default function AdminLayout({ children }) {
     }
   }
 
-  if (pathname === '/admin/login' || pathname === '/admin/jalur-kelulusan/pratinjau' || pathname === '/admin/regulasi-akademik/pratinjau' || pathname === '/admin/magang/pratinjau' || pathname === '/admin/konversi-sks/pratinjau' || pathname === '/admin/bootcamp/pratinjau' || pathname === '/admin/warta/pratinjau' || pathname === '/admin/layanan-akademik' || pathname === '/admin/layanan-akademik/pratinjau') {
+  if (pathname === '/admin/login' || pathname === '/admin/jalur-kelulusan/pratinjau' || pathname === '/admin/regulasi-akademik/pratinjau' || pathname === '/admin/magang/pratinjau' || pathname === '/admin/konversi-sks/pratinjau' || pathname === '/admin/bootcamp/pratinjau' || pathname === '/admin/warta/pratinjau' || pathname === '/admin/layanan-akademik' || pathname === '/admin/layanan-akademik/pratinjau' || pathname === '/admin/beasiswa/pratinjau') {
     return children
   }
 
@@ -100,8 +100,8 @@ export default function AdminLayout({ children }) {
     { href: '/admin/konversi-sks', label: 'CMS Konversi SKS' },
     { href: '/admin/bootcamp', label: 'CMS Bootcamp & Course' },
     { href: '/admin/course-registrations', label: 'Pendaftar Bootcamp & Course' },
+    { href: '/admin/beasiswa', label: 'CMS Beasiswa' },
     { href: '/admin/scholarship-applications', label: 'Pendaftar Beasiswa' },
-    { href: '/admin/registration-forms', label: 'Form Pendaftaran Beasiswa' },
     { href: '/admin/home', label: 'Studio Beranda' },
     { href: '/admin/bidang-keahlian', label: 'Konsol Bidang Keahlian' },
     { href: '/admin/sambutan', label: 'Meja Sambutan Kaprodi' },
@@ -122,7 +122,7 @@ export default function AdminLayout({ children }) {
   const closeMobileMenu = () => {
     setMobileMenuOpen(false)
   }
-  const hasOwnHeading = pathname === '/admin/warta' || pathname === '/admin/bootcamp' || pathname === '/admin/course-registrations'
+  const hasOwnHeading = ['/admin/warta', '/admin/bootcamp', '/admin/course-registrations', '/admin/beasiswa', '/admin/scholarship-applications'].includes(pathname)
 
   return (
     <div className="min-h-screen bg-cream text-text">

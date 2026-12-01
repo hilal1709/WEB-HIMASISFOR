@@ -1,4 +1,4 @@
-import { displayAnswer, MAX_FILES, MAX_UPLOAD_BYTES, validateAnswer, visibleForm } from "./form.js";
+import { ANSWER_MESSAGES, displayAnswer, MAX_FILES, MAX_UPLOAD_BYTES, validateAnswer, visibleForm } from "./form.js";
 
 export const REGISTRATION_STATUSES = ["baru", "dihubungi", "selesai", "dibatalkan"];
 const contacts = ["name", "email", "phone", "nim", "audience"];
@@ -88,7 +88,7 @@ export async function collectRegistration(formData, form) {
   for (const field of fields) {
     const raw = Object.hasOwn(supplied, field.id) ? supplied[field.id] : undefined;
     const fieldFiles = field.type === "file" ? files.get(field.id) ?? [] : [];
-    const error = validateAnswer(field, raw, fieldFiles);
+    const error = validateAnswer(field, raw, fieldFiles, form.validation);
     if (error) {
       errors[field.id] = error;
       continue;
@@ -104,7 +104,7 @@ export async function collectRegistration(formData, form) {
         "image/png": [137, 80, 78, 71, 13, 10, 26, 10],
       };
       if (!signatures[file.type].every((byte, index) => data[index] === byte)) {
-        errors[field.id] = "Isi berkas tidak sesuai dengan jenisnya.";
+        errors[field.id] = form.validation?.fileContents || ANSWER_MESSAGES.fileContents;
       } else {
         uploads.push({ questionKey: field.id, name: clip(file.name, 180) || "Berkas", mime: file.type, data });
       }

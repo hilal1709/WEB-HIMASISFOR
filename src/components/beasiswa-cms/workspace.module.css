@@ -1,0 +1,246 @@
+.workspace {
+  color: var(--navy);
+  accent-color: var(--maroon);
+}
+
+.workspace ::selection {
+  color: var(--maroon-deep);
+  background: var(--gold-soft);
+}
+
+.workspace :is(input, textarea) {
+  caret-color: var(--maroon);
+}
+
+.publication {
+  border-top: 2px solid var(--maroon);
+  border-bottom: 1px solid var(--line);
+  background: var(--cream);
+  padding: clamp(1rem, 2.5vw, 2rem);
+}
+
+.tabs {
+  gap: 0.5rem;
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 0;
+}
+
+.tab {
+  min-height: 2.75rem;
+  border-radius: 0;
+  color: var(--navy);
+  border-bottom: 2px solid transparent;
+  padding-inline: 0.85rem;
+}
+
+.tab[data-state="active"] {
+  color: var(--maroon);
+  border-color: var(--maroon);
+  background: transparent;
+}
+
+.filmstrip {
+  padding: 0.85rem;
+  background: var(--cream);
+  border: 1px solid var(--line);
+}
+
+.spotlight {
+  position: absolute;
+  z-index: -1;
+  left: var(--mx, 50%);
+  top: var(--my, 50%);
+  width: 14rem;
+  height: 8rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--gold-soft);
+  opacity: 0;
+  filter: blur(54px);
+  transition: opacity 180ms ease-out;
+  pointer-events: none;
+}
+
+.filmstrip:hover .spotlight {
+  opacity: 0.36;
+}
+
+.thumbnail {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  gap: 0.2rem;
+  padding: 0.4rem 0.4rem 0.65rem;
+  text-align: left;
+  border: 1px solid transparent;
+  border-bottom-width: 2px;
+  transition: border-color 180ms ease-out, background-color 180ms ease-out;
+}
+
+.thumbnail:is(:hover, :focus-visible) {
+  background: white;
+}
+
+.thumbnailActive {
+  background: white;
+  border-color: var(--line);
+  border-bottom-color: var(--maroon);
+}
+
+.thumbnailArt {
+  position: relative;
+  display: grid;
+  place-content: center;
+  gap: 0.25rem;
+  width: 100%;
+  height: 2.9rem;
+  margin-bottom: 0.3rem;
+  background: var(--cream-2);
+  color: var(--maroon);
+}
+
+.thumbnailArt > span {
+  display: block;
+  width: 3rem;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.4;
+}
+
+.thumbnailArt > span:first-child {
+  width: 1.35rem;
+  background: var(--gold);
+  opacity: 1;
+}
+
+.thumbnailArt > span:last-child {
+  width: 2.25rem;
+}
+
+.thumbnailArt[data-miniature="jadwal"] {
+  background: var(--navy);
+  color: var(--cream);
+}
+
+.thumbnailArt[data-miniature="hero"] {
+  padding-left: 1.8rem;
+}
+
+.thumbnailArt[data-miniature="hero"]::before {
+  content: "";
+  position: absolute;
+  top: 0.8rem;
+  right: calc(50% + 1.1rem);
+  width: 0.8rem;
+  height: 1.2rem;
+  border: 2px solid var(--maroon);
+  border-radius: 50%;
+}
+
+.thumbnailArt[data-miniature="spektrum"] > span {
+  height: 0.22rem;
+  opacity: 0.65;
+}
+
+.thumbnailArt[data-miniature="cek"] {
+  grid-auto-flow: column;
+  grid-template-columns: repeat(2, 1.6rem);
+}
+
+.thumbnailArt[data-miniature="cek"] > span {
+  width: auto;
+  height: 1.25rem;
+  border-radius: 2px;
+}
+
+.thumbnailArt[data-miniature="cek"] > span:last-child {
+  display: none;
+}
+
+.thumbnailArt[data-miniature="jadwal"] > span {
+  grid-area: 1 / 1;
+  align-self: center;
+  justify-self: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border: 1px solid currentColor;
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.thumbnailArt[data-miniature="jadwal"] > span:nth-child(2) {
+  width: 1.4rem;
+  height: 1.4rem;
+}
+
+.thumbnailArt[data-miniature="jadwal"] > span:last-child {
+  width: 0.9rem;
+  height: 0.9rem;
+}
+
+.thumbnailArt[data-miniature="dompet"] > span {
+  grid-area: 1 / 1;
+  border-radius: 2px;
+  width: 2.4rem;
+  height: 1.25rem;
+  opacity: 1;
+}
+
+.thumbnailArt[data-miniature="dompet"] > span:first-child {
+  width: 1.4rem;
+  transform: translate(0.85rem, -0.33rem) rotate(10deg);
+}
+
+.thumbnailArt[data-miniature="dompet"] > span:last-child {
+  align-self: center;
+  justify-self: center;
+  width: 1.65rem;
+  height: 0.12rem;
+  background: var(--gold);
+}
+
+.editorSheet {
+  display: grid;
+  min-width: 0;
+  gap: 1.25rem;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  border: 1px solid var(--line);
+  background: white;
+}
+
+.formDesk {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+
+.formPaper {
+  background: white;
+  min-width: 0;
+  padding: clamp(1rem, 2.2vw, 1.65rem);
+}
+
+@media (min-width: 1150px) {
+  .formDesk {
+    grid-template-columns: minmax(0, 1.65fr) minmax(18rem, 1fr);
+  }
+
+  .formPaperInner {
+    position: sticky;
+    top: 5.5rem;
+    max-height: calc(100dvh - 7rem);
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight { display: none; }
+  .thumbnail { transition: none; }
+}

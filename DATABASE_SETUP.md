@@ -22,17 +22,19 @@ npx prisma generate
 ```
 
 ### 3. Migrasi Database
-Untuk membuat tabel di database PostgreSQL:
+Untuk membuat tabel atau menerapkan migrasi yang tersedia, pastikan `DATABASE_URL` menunjuk ke database yang benar, lalu jalankan:
 
 ```bash
-npx prisma migrate dev --name init
+npx prisma migrate deploy
 ```
 
-Atau jika database sudah ada dan ingin sync schema:
+Migrasi `20260205070940_add_page_model` diperbaiki karena tabel `Page` sudah dibuat oleh migrasi sebelumnya. Migrasi itu mempertahankan data yang ada dan mewajibkan `Page.sections` tidak kosong (`NULL`). Jika migrasi tersebut belum pernah diterapkan dan masih ada nilai `NULL`, periksa dan perbaiki data terlebih dahulu sebelum menjalankan ulang migrasi.
 
-```bash
-npx prisma db push
-```
+Jika migrasi tersebut sudah tercatat gagal karena nilai `NULL`, setelah data diperbaiki tandai migrasi yang gagal sebagai dibatalkan dengan `npx prisma migrate resolve --rolled-back 20260205070940_add_page_model`, lalu jalankan `npx prisma migrate deploy` lagi.
+
+Database yang sudah mencatat migrasi tersebut tidak menjalankannya ulang saat `migrate deploy`. Karena isi migrasi lama berubah, `migrate dev` dapat mendeteksi checksum berbeda dan meminta reset. Jangan reset database yang berisi data; gunakan database pengembangan terpisah yang kosong jika perlu membangun ulang riwayat migrasi.
+
+Migrasi `20261201110000_add_gallery_table` membuat tabel `Gallery` jika belum ada dan membiarkan tabel yang sudah ada tetap utuh.
 
 ### 4. Prisma Studio (GUI Database)
 Untuk melihat dan mengelola data dengan GUI:
@@ -66,7 +68,7 @@ Schema yang sudah dibuat di `prisma/schema.prisma`:
 1. Pastikan PostgreSQL sudah running
 2. Update kredensial database di `.env`
 3. Generate Prisma client: `npx prisma generate`
-4. Migrate database: `npx prisma migrate dev`
+4. Migrate database: `npx prisma migrate deploy`
 5. Run development server: `npm run dev`
 6. Test koneksi: buka `http://localhost:3000/api/test-db`
 
@@ -74,4 +76,4 @@ Schema yang sudah dibuat di `prisma/schema.prisma`:
 
 - Jika error "prisma client not generated", jalankan: `npx prisma generate`
 - Jika error koneksi database, cek kredensial di `.env`
-- Jika tabel belum ada, jalankan: `npx prisma migrate dev` atau `npx prisma db push`
+- Jika tabel belum ada, periksa `DATABASE_URL` dan status dengan `npx prisma migrate status`, lalu jalankan `npx prisma migrate deploy`.

@@ -3,15 +3,17 @@ import { useLayoutEffect as useEffect, useRef, useState } from "react";
 import { animate } from "animejs";
 import { DialogTitle, DialogDescription } from "@radix-ui/react-dialog";
 import { prefersReducedMotion } from "@/lib/motion";
-import { KINDS, fmtDate, rupiahLess } from "@/lib/beasiswa-content";
+import { coverageText } from "@/lib/beasiswa-cms/copy";
+import { dateLabel as fmtDate } from "@/lib/beasiswa-cms/schedule";
 import { ResponsiveDialog } from "@/components/layanan/responsive-dialog";
 import { LordIcon } from "@/components/media/lord-icon";
 import { PlaceholderTag } from "@/components/home/shared";
-import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { useBeasiswa } from "./beasiswa-provider";
 import { ScholarshipApplicationForm } from "./scholarship-application-form";
-import { FlexibleRegistrationForm } from "@/components/registration/flexible-registration-form";
+
+const applyClass = "inline-flex h-11 items-center gap-2 rounded-md bg-maroon px-5 text-sm font-semibold text-white transition-[background-color,transform] duration-300 hover:bg-maroon-deep active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60";
+const ApplyArrow = () => <svg aria-hidden viewBox="0 0 16 16" className="size-4"><path d="M5 11l6-6M6 5h5v5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 /** Segel lilin maroon: saat modal dibuka, dua belahannya "retak" menjauh lalu memudar (anime.js). */
 function WaxSeal({ initials, play }) {
@@ -52,8 +54,8 @@ function WaxSeal({ initials, play }) {
  * Simpan ke dompet (Lordicon plus-circle → check) → toast. ‹ › + panah keyboard. Ponsel: lembar bawah.
  */
 export function ScholarshipModal({ slug, onSlug, onClose }) {
-  const { items, results, passport, wallet, toggleSave } = useBeasiswa();
-  const toast = useToast();
+  const { copy, items, results, passport, preview, wallet, toggleSave, visible } = useBeasiswa();
+  const c = copy.modal;
   const [registering, setRegistering] = useState(false);
   const idx = items.findIndex((s) => s.slug === slug);
   const s = idx >= 0 ? items[idx] : null;
@@ -61,35 +63,30 @@ export function ScholarshipModal({ slug, onSlug, onClose }) {
   const res = s ? results[s.slug] : null;
 
   useEffect(() => {
-    if (!s) return;
+    if (!s || registering || items.length < 2) return;
     const onKey = (e) => {
-      if (e.target.closest?.("input, textarea")) return;
+      if (e.target.closest?.("input, textarea, select") || e.defaultPrevented) return;
       if (e.key === "ArrowRight") onSlug(items[(idx + 1) % items.length].slug);
       if (e.key === "ArrowLeft") onSlug(items[(idx - 1 + items.length) % items.length].slug);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [s, idx, items, onSlug]);
+  }, [s, idx, items, onSlug, registering]);
 
   const go = (d) => onSlug(items[(idx + d + items.length) % items.length].slug);
-  const register = () => {
-    if (s.registration?.mode === "link" && s.registration.href) window.open(s.registration.href, "_blank", "noopener,noreferrer");
-    else if (s.registration?.mode === "form") setRegistering(true);
-    else toast.info("Tautan resmi menyusul", { description: "Prodi akan mengumumkannya di laman ini dan di Warta." });
-  };
   useEffect(() => setRegistering(false), [s?.slug]);
 
   return (
-    <ResponsiveDialog open={Boolean(s)} onOpenChange={(o) => !o && onClose()} className="max-w-[760px]" sheetClassName="max-h-[92dvh] overflow-y-auto">
+    <ResponsiveDialog open={Boolean(s)} onOpenChange={(o) => !o && onClose()} closeLabel={copy.halaman.close} className="max-w-[760px]" sheetClassName="max-h-[92dvh] overflow-y-auto">
       {s && (
         <div className="bs-certificate">
           <div className="bs-certificate-frame">
-            {registering ? (s.registration?.fields?.length ? <FlexibleRegistrationForm title={s.name} targetSlug={s.slug} targetType="scholarship" fields={s.registration.fields} endpoint="/api/scholarship-applications" onBack={() => setRegistering(false)} /> : <ScholarshipApplicationForm scholarship={s} onBack={() => setRegistering(false)} />) : <>
+            {registering ? <ScholarshipApplicationForm key={s.slug} scholarship={s} preview={preview} dialog onBack={() => setRegistering(false)} /> : <>
             <div className="flex items-start gap-5">
               <WaxSeal key={s.slug} initials={s.monogram} play />
               <div className="min-w-0 flex-1 pr-6">
                 <span className="kicker block text-[10.5px] text-maroon">
-                  {KINDS[s.kind]} · {s.org}
+                  {[s.kindLabel, s.org].filter(Boolean).join(" · ")}
                 </span>
                 <DialogTitle className="mt-1.5 font-serif text-[clamp(1.6rem,3vw,2.2rem)] leading-tight text-navy">{s.name}</DialogTitle>
                 <DialogDescription className="mt-2 text-[15px] leading-relaxed text-text/70">{s.lead}</DialogDescription>
@@ -99,8 +96,8 @@ export function ScholarshipModal({ slug, onSlug, onClose }) {
             {/* cakupan */}
             <div className="mt-7">
               <div className="flex items-baseline justify-between gap-4">
-                <span className="text-[13px] font-semibold text-navy">Ditanggung</span>
-                <span className="font-serif text-[1.15rem] italic text-maroon">{rupiahLess(s)}</span>
+                <span className="text-[13px] font-semibold text-navy">{c.coverage}</span>
+                <span className="font-serif text-[1.15rem] italic text-maroon">{coverageText(s, copy.halaman)}</span>
               </div>
               <span aria-hidden className="bs-cert-bar mt-2">
                 <span style={{ "--v": s.coverage }} />
@@ -118,7 +115,7 @@ export function ScholarshipModal({ slug, onSlug, onClose }) {
             <div className="mt-7 grid gap-7 sm:grid-cols-2">
               <div>
                 <p className="text-[13px] font-semibold text-navy">
-                  Syarat {passport ? <span className="font-normal text-text/50">· dicek dari paspormu</span> : null}
+                  {c.requirements} {passport && c.checked ? <span className="font-normal text-text/50">{c.checked}</span> : null}
                 </p>
                 <ul className="mt-3 grid gap-2">
                   {res?.checks.map((c) => (
@@ -142,8 +139,8 @@ export function ScholarshipModal({ slug, onSlug, onClose }) {
                   ))}
                 </ul>
               </div>
-              <div>
-                <p className="text-[13px] font-semibold text-navy">Berkas</p>
+              {s.docs.length > 0 && <div>
+                <p className="text-[13px] font-semibold text-navy">{c.documents}</p>
                 <ul className="mt-3 grid gap-2">
                   {s.docs.map((d) => (
                     <li key={d} className="flex gap-2.5 text-[13.5px] leading-snug text-text/70">
@@ -152,37 +149,35 @@ export function ScholarshipModal({ slug, onSlug, onClose }) {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </div>}
             </div>
 
             {s.window && (
               <div className="bs-cert-window mt-7">
                 <span>
-                  <span className="kicker block text-[10px] text-text/50">{s.window.state === "buka" ? "Sedang dibuka" : "Dibuka berikutnya"}</span>
+                  <span className="kicker block text-[10px] text-text/50">{s.window.state === "buka" ? c.open : c.upcoming}</span>
                   <span className="mt-0.5 block font-serif text-[1.1rem] text-navy">
                     {fmtDate(s.window.open)} – {fmtDate(s.window.close, { day: "numeric", month: "short", year: "numeric" })}
                   </span>
                 </span>
                 <span className="text-right">
                   <span className="tabular block font-serif text-[1.6rem] leading-none text-maroon">{s.window.days}</span>
-                  <span className="text-[11px] text-text/50">hari lagi {s.window.state === "buka" ? "tutup" : "buka"}</span>
+                  <span className="text-[11px] text-text/50">{s.window.state === "buka" ? c.closeSoon : c.openSoon}</span>
                 </span>
               </div>
             )}
 
-            {s.sample && <PlaceholderTag className="mt-5" />}
+            {s.sample && copy.halaman.sample && <PlaceholderTag className="mt-5">{copy.halaman.sample}</PlaceholderTag>}
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={register}
-                disabled={!s.registration?.mode || (s.registration.mode === "link" && !s.registration.href)}
-                className="inline-flex h-11 items-center gap-2 rounded-md bg-maroon px-5 text-sm font-semibold text-white transition-[background-color,transform] duration-300 hover:bg-maroon-deep active:scale-[0.98]"
-              >
-                {s.registration?.mode === "link" ? "Ke laman pendaftaran" : s.registration?.mode === "form" ? "Daftar melalui form" : "Segera dibuka"}
-                <svg aria-hidden viewBox="0 0 16 16" className="size-4"><path d="M5 11l6-6M6 5h5v5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </button>
-              <button
+              {s.registrationOpen && s.registration.mode === "link" ? (
+                <a className={applyClass} href={s.registration.href} target="_blank" rel="noopener noreferrer">{c.external}<ApplyArrow /></a>
+              ) : (
+                <button type="button" onClick={() => setRegistering(true)} disabled={!s.registrationOpen} className={applyClass}>
+                  {s.registrationOpen ? c.internal : c.closed}<ApplyArrow />
+                </button>
+              )}
+              {visible.has("dompet") && <button
                 type="button"
                 onClick={() => toggleSave(s.slug)}
                 aria-pressed={saved}
@@ -192,19 +187,19 @@ export function ScholarshipModal({ slug, onSlug, onClose }) {
                 )}
               >
                 <LordIcon key={saved ? "y" : "n"} name={saved ? "check" : "plus-circle"} size={20} trigger={saved ? "once" : "hover"} target=".group" colors="primary:#14213d,secondary:#c9a227" />
-                {saved ? "Ada di dompet" : "Simpan ke dompet"}
-              </button>
-              <span className="ml-auto flex items-center gap-1">
-                <button type="button" aria-label="Beasiswa sebelumnya" onClick={() => go(-1)} className="bs-nav-btn">
+                {saved ? copy.halaman.saved : copy.halaman.save}
+              </button>}
+              {items.length > 1 && <span className="ml-auto flex items-center gap-1">
+                <button type="button" aria-label={c.previous} onClick={() => go(-1)} className="bs-nav-btn">
                   <svg aria-hidden viewBox="0 0 16 16" className="size-4"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </button>
                 <span className="tabular w-12 text-center text-[12px] text-text/50">
                   {idx + 1}/{items.length}
                 </span>
-                <button type="button" aria-label="Beasiswa berikutnya" onClick={() => go(1)} className="bs-nav-btn">
+                <button type="button" aria-label={c.next} onClick={() => go(1)} className="bs-nav-btn">
                   <svg aria-hidden viewBox="0 0 16 16" className="size-4"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
                 </button>
-              </span>
+              </span>}
             </div>
             </>}
           </div>

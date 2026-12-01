@@ -1,86 +1,159 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { DialogDescription, DialogTitle } from "@radix-ui/react-dialog";
+import { Banner } from "@/components/ui/banner";
 import { Button } from "@/components/ui/button";
+import { RegistrationQuestion } from "@/components/bootcamp/registration-page";
+import { LordIcon } from "@/components/media/lord-icon";
+import { MAX_FILES, MAX_UPLOAD_BYTES, validateAnswer, visibleForm } from "@/lib/bootcamp-cms/form";
+import { FORM_FEEDBACK, phrase } from "@/lib/beasiswa-cms/copy";
 
-const INITIAL = { applicantType: "", name: "", email: "", phone: "", nim: "", semester: "", ipk: "", income: "", school: "", graduationYear: "", reportScore: "", admissionStatus: "", notes: "", website: "" };
-
-export function ScholarshipApplicationForm({ scholarship, onBack }) {
-  const [values, setValues] = useState(INITIAL);
-  const [files, setFiles] = useState([]);
+export function ScholarshipApplicationForm({ scholarship, preview = false, dialog = false, onBack }) {
+  const { registration, slug, name } = scholarship;
+  const form = { ...FORM_FEEDBACK, ...registration.form };
+  const [values, setValues] = useState({});
+  const [files, setFiles] = useState({});
   const [errors, setErrors] = useState({});
-  const [state, setState] = useState("idle");
-  const update = (key, value) => setValues((current) => ({ ...current, [key]: value }));
-  const candidate = values.applicantType === "Calon mahasiswa";
-  const submit = async (event) => {
-    event.preventDefault();
-    setState("loading");
+  const [sectionId, setSectionId] = useState("");
+  const [status, setStatus] = useState("ready");
+  const heading = useRef(null);
+  const opened = useRef(false);
+  const submissionKey = useRef("");
+  const inFlight = useRef(false);
+  const sections = visibleForm(form.sections, values);
+  const index = Math.max(0, sections.findIndex((section) => section.id === sectionId));
+  const section = sections[index];
+  const title = form.title || name;
+  const titleId = useId();
+  const Title = dialog ? DialogTitle : "h3";
+  const Description = dialog ? DialogDescription : "p";
+  const focusHeading = () => requestAnimationFrame(() => heading.current?.focus());
+
+  useEffect(() => {
+    if (dialog && !opened.current) {
+      opened.current = true;
+      heading.current?.focus();
+    }
+  }, [dialog]);
+
+  function step(position) {
+    setSectionId(sections[position]?.id ?? "");
     setErrors({});
+    focusHeading();
+  }
+
+  function update(id, value) {
+    const next = { ...values, [id]: value };
+    const shown = new Set(visibleForm(form.sections, next).flatMap((entry) => entry.questions.map((question) => question.id)));
+    setValues(Object.fromEntries(Object.entries(next).filter(([key]) => shown.has(key))));
+    setFiles((current) => Object.fromEntries(Object.entries(current).filter(([key]) => shown.has(key))));
+    setErrors((current) => ({ ...current, [id]: undefined }));
+  }
+
+  function markErrors(invalid) {
+    setErrors(invalid);
+    const bad = sections.find((entry) => entry.questions.some((question) => invalid[question.id]));
+    if (bad) setSectionId(bad.id);
+    focusHeading();
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    if (!section || inFlight.current || status === "changed") return;
+    const final = index === sections.length - 1;
+    const questions = final ? sections.flatMap((entry) => entry.questions) : section.questions;
+    const invalid = Object.fromEntries(questions.map((question) => [question.id, validateAnswer(question, values[question.id], files[question.id], form.validation)]).filter(([, message]) => message));
+    if (Object.keys(invalid).length) return markErrors(invalid);
+    if (!final) return step(index + 1);
+
+    const uploads = Object.values(files).flat();
+    if (uploads.length > MAX_FILES || uploads.reduce((count, file) => count + file.size, 0) > MAX_UPLOAD_BYTES) {
+      return markErrors({ form: [phrase(form.limit, { jumlah: MAX_FILES }), form.fileHelp].filter(Boolean).join(" ") });
+    }
+    if (preview) {
+      setStatus("done");
+      focusHeading();
+      return;
+    }
+
+    submissionKey.current ||= crypto.randomUUID();
     const body = new FormData();
-    Object.entries(values).forEach(([key, value]) => body.append(key, value));
-    body.append("scholarshipSlug", scholarship.slug);
-    body.append("scholarshipName", scholarship.name);
-    files.forEach((file) => body.append("documents", file));
+    body.set("website", String(new FormData(event.currentTarget).get("website") || ""));
+    body.set("scholarshipSlug", slug);
+    body.set("formRevision", registration.revision);
+    body.set("submissionKey", submissionKey.current);
+    body.set("answers", JSON.stringify(values));
+    Object.entries(files).forEach(([id, entries]) => entries.forEach((file) => body.append(`documents_${id}`, file)));
+    inFlight.current = true;
+    setStatus("sending");
+    setErrors({});
     try {
       const response = await fetch("/api/scholarship-applications", { method: "POST", body });
-      const json = await response.json();
-      if (!response.ok || !json.success) {
-        setErrors(json.errors ?? { form: json.error ?? "Pendaftaran belum bisa disimpan." });
-        setState("idle");
-        return;
+      const result = await response.json().catch(() => null);
+      if (response.ok && result?.success) {
+        setStatus("done");
+        setValues({});
+        setFiles({});
+        focusHeading();
+      } else {
+        setStatus(response.status === 409 ? "changed" : "ready");
+        const message = { 409: form.changed, 413: form.fileHelp, 429: form.rateLimit }[response.status] ?? form.retry;
+        markErrors(result?.errors && !result.errors.form ? result.errors : { form: message });
       }
-      setState("success");
     } catch {
-      setErrors({ form: "Koneksi bermasalah. Coba lagi." });
-      setState("idle");
+      setStatus("ready");
+      markErrors({ form: form.connection });
+    } finally {
+      inFlight.current = false;
     }
-  };
-
-  if (state === "success") {
-    return (
-      <div className="space-y-4 py-4">
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-900">
-          <p className="font-semibold">Pendaftaran beasiswa tersimpan.</p>
-          <p className="mt-1 text-sm text-emerald-800/80">Admin akan memeriksa data dan menghubungi kamu melalui kontak yang dicantumkan.</p>
-        </div>
-        <Button type="button" variant="outline" onClick={onBack}>Kembali ke detail</Button>
-      </div>
-    );
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4 py-2">
-      <div>
-        <p className="kicker text-[10px] text-maroon">Form pendaftaran beasiswa</p>
-        <h3 className="mt-1 font-serif text-2xl text-navy">{scholarship.name}</h3>
-        <p className="mt-1 text-sm text-text/60">Data dan berkas dikirim ke admin untuk diverifikasi.</p>
-      </div>
-      {errors.form && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{errors.form}</p>}
-      <label className="block space-y-1.5 text-sm font-medium text-navy">Status pendaftar
-        <select value={values.applicantType} onChange={(e) => update("applicantType", e.target.value)} className="w-full rounded-md border border-line bg-white px-3 py-2.5 font-normal">
-          <option value="">Pilih status</option><option>Mahasiswa aktif</option><option>Calon mahasiswa</option>
-        </select>
-        {errors.applicantType && <span className="block text-xs font-normal text-red-600">{errors.applicantType}</span>}
-      </label>
-      <div className="grid gap-4 sm:grid-cols-2">
-        {[
-          ["name", "Nama lengkap", "text"], ["email", "Email", "email"], ["phone", "WhatsApp / nomor HP", "tel"],
-        ].map(([key, label, type]) => <label key={key} className="space-y-1.5 text-sm font-medium text-navy">{label}<input type={type} value={values[key]} onChange={(e) => update(key, e.target.value)} className="w-full rounded-md border border-line px-3 py-2.5 font-normal" />{errors[key] && <span className="block text-xs font-normal text-red-600">{errors[key]}</span>}</label>)}
-        {!candidate && <label className="space-y-1.5 text-sm font-medium text-navy">NIM<input value={values.nim} onChange={(e) => update("nim", e.target.value)} className="w-full rounded-md border border-line px-3 py-2.5 font-normal" />{errors.nim && <span className="block text-xs font-normal text-red-600">{errors.nim}</span>}</label>}
-        {candidate ? <>
-          {[
-            ["school", "Asal sekolah"], ["graduationYear", "Tahun lulus / kelas terakhir"], ["reportScore", "Nilai rata-rata rapor"], ["income", "Penghasilan orang tua"], ["admissionStatus", "Status diterima di UISI"],
-          ].map(([key, label]) => <label key={key} className="space-y-1.5 text-sm font-medium text-navy">{label}<input value={values[key]} onChange={(e) => update(key, e.target.value)} className="w-full rounded-md border border-line px-3 py-2.5 font-normal" /></label>)}
-        </> : <>
-          {[
-            ["semester", "Semester"], ["ipk", "IPK"], ["income", "Penghasilan orang tua"],
-          ].map(([key, label]) => <label key={key} className="space-y-1.5 text-sm font-medium text-navy">{label}<input value={values[key]} onChange={(e) => update(key, e.target.value)} className="w-full rounded-md border border-line px-3 py-2.5 font-normal" /></label>)}
-        </>}
-        <label className="space-y-1.5 text-sm font-medium text-navy sm:col-span-2">Alasan mendaftar / catatan<textarea rows={3} value={values.notes} onChange={(e) => update("notes", e.target.value)} className="w-full rounded-md border border-line px-3 py-2.5 font-normal" /></label>
-        <label className="space-y-1.5 text-sm font-medium text-navy sm:col-span-2">Berkas persyaratan <span className="font-normal text-text/55">(PDF, JPG, PNG; maksimal 10 MB per berkas)</span><input type="file" multiple accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setFiles(Array.from(e.target.files || []))} className="block w-full rounded-md border border-line bg-white px-3 py-2 text-sm font-normal" /></label>
-        <input aria-hidden tabIndex={-1} autoComplete="off" value={values.website} onChange={(e) => update("website", e.target.value)} className="absolute -left-[9999px]" />
-      </div>
-      <div className="flex flex-wrap justify-between gap-3 pt-2"><Button type="button" variant="outline" onClick={onBack}>Kembali</Button><Button type="submit" variant="brand" loading={state === "loading"}>Kirim pendaftaran</Button></div>
-    </form>
+    <div className="space-y-5 py-1 text-navy">
+      <header className="pr-6">
+        <Title id={dialog ? undefined : titleId} ref={heading} tabIndex={-1} className="text-balance font-serif text-2xl outline-none sm:text-3xl">{title}</Title>
+        {dialog || form.description ? <Description className={form.description ? "mt-2 text-sm leading-relaxed text-navy/75" : "sr-only"}>{form.description || title}</Description> : null}
+      </header>
+      {status === "done" ? (
+        <div className="border-y border-gold/65 bg-cream py-5 px-4" role="status">
+          <p className="flex items-center gap-3 text-base font-semibold"><LordIcon name="check" size={24} trigger="once" />{form.success}</p>
+          {onBack && <Button variant="outline-navy" className="mt-4" type="button" onClick={onBack}>{form.returnLabel}</Button>}
+        </div>
+      ) : section ? (
+        <form onSubmit={submit} aria-labelledby={dialog ? undefined : titleId} aria-busy={status === "sending"} noValidate className="space-y-5">
+          {sections.length > 1 && <div className="space-y-2 text-xs font-semibold text-navy/75">
+            <p>{phrase(form.step, { current: index + 1, total: sections.length })}</p>
+            <div role="progressbar" aria-label={phrase(form.step, { current: index + 1, total: sections.length })} aria-valuemin={0} aria-valuemax={sections.length} aria-valuenow={index + 1} className="h-1 bg-gold/20">
+              <div className="h-full bg-maroon transition-[width] duration-200 motion-reduce:transition-none" style={{ width: `${(index + 1) / sections.length * 100}%` }} />
+            </div>
+          </div>}
+          {errors.form && <Banner variant="danger">{errors.form}</Banner>}
+          {!errors.form && Object.values(errors).some(Boolean) && <p role="alert" className="text-sm text-maroon">{form.invalid}</p>}
+          {(section.title || section.description) && <div>
+            {section.title && <h4 className="font-serif text-lg">{section.title}</h4>}
+            {section.description && <p className="mt-1 text-sm text-navy/75">{section.description}</p>}
+          </div>}
+          <fieldset disabled={status === "sending" || status === "changed"} className="min-w-0 space-y-5">
+            {section.questions.map((field) => <RegistrationQuestion key={field.id} field={field} value={values[field.id]} files={files[field.id] ?? []} form={form}
+              error={errors[field.id]} onValue={update} onFiles={(id, uploads) => {
+                setFiles((current) => ({ ...current, [id]: uploads }));
+                setErrors((current) => ({ ...current, [id]: undefined }));
+              }} />)}
+          </fieldset>
+          <input name="website" tabIndex={-1} aria-hidden="true" autoComplete="off" className="absolute left-[-9999px] top-0" />
+          <div className="flex flex-wrap justify-between gap-3 border-t border-line pt-4">
+            {(index > 0 || onBack) && <Button type="button" variant="outline-navy" disabled={status === "sending"} onClick={index > 0 ? () => step(index - 1) : onBack}>
+              {index > 0 ? form.previous : form.returnLabel}
+            </Button>}
+            <Button type="submit" className="ml-auto" variant="maroon" disabled={status === "changed"} loading={status === "sending"}>
+              {status === "sending" ? form.sending : index === sections.length - 1 ? form.submit : form.next}
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <div className="space-y-4"><Banner variant="warning">{form.closed}</Banner>{onBack && <Button variant="outline-navy" type="button" onClick={onBack}>{form.returnLabel}</Button>}</div>
+      )}
+    </div>
   );
 }

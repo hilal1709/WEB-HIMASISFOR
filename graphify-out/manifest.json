@@ -138,10 +138,10 @@
     "semantic_hash": "b6ab2ba6a4963fc904b9aa8f085394fc"
   },
   "prisma/migrations/20260205070940_add_page_model/migration.sql": {
-    "mtime": 1770275380.0066187,
-    "seen": 1794651734.9174106,
-    "ast_hash": "5312b9976fe118888dc8b697ecd73754",
-    "semantic_hash": "5312b9976fe118888dc8b697ecd73754"
+    "mtime": 1796106773.8477626,
+    "seen": 1796107158.7431476,
+    "ast_hash": "0896b8fb25cd9e3c883906ad77180434",
+    "semantic_hash": ""
   },
   "prisma/seed-curriculum.js": {
     "mtime": 1770351415.3930793,
@@ -216,9 +216,9 @@
     "semantic_hash": "b1d5dd9ac21c8cf0b9736825e51289b4"
   },
   "src/app/admin/content/page.jsx": {
-    "mtime": 1796065896.0026042,
-    "seen": 1796066162.1260817,
-    "ast_hash": "b2b14da9e6a3875982571b20075fcf94",
+    "mtime": 1796104852.5534487,
+    "seen": 1796106063.6791062,
+    "ast_hash": "e59d57a0dfd98a5065748db3afbfc97f",
     "semantic_hash": ""
   },
   "src/app/admin/curriculum/page.jsx": {
@@ -252,9 +252,9 @@
     "semantic_hash": "b4edb1e7c2123e83a8ce4d2d2c85d6a0"
   },
   "src/app/admin/layout.jsx": {
-    "mtime": 1796065214.1719692,
-    "seen": 1796066162.1416755,
-    "ast_hash": "5b6b2ac0bfa2fce25c0e1a6be8fb0e9a",
+    "mtime": 1796104853.1181045,
+    "seen": 1796106063.6908033,
+    "ast_hash": "7eb94564618accf01bc5a99a9315d1d6",
     "semantic_hash": ""
   },
   "src/app/admin/login/page.jsx": {
@@ -288,9 +288,9 @@
     "semantic_hash": "68498685c91ae81ef9b77d7829f7ed6a"
   },
   "src/app/api/content/route.js": {
-    "mtime": 1796063672.8568578,
-    "seen": 1796066162.172876,
-    "ast_hash": "cfed723a31452c713b25e26a746234a8",
+    "mtime": 1796103738.5560782,
+    "seen": 1796106063.7073805,
+    "ast_hash": "cd2cff1c857d5203c3cd167624e7caf1",
     "semantic_hash": ""
   },
   "src/app/api/curriculum/route.js": {
@@ -534,9 +534,9 @@
     "semantic_hash": "0d72cb52dbd49f66ae39edb37aecb9eb"
   },
   "src/middleware.js": {
-    "mtime": 1796063971.7297935,
-    "seen": 1796066162.9060829,
-    "ast_hash": "a8bb4677299e253bf3c71d26ea4845bf",
+    "mtime": 1796105084.1982973,
+    "seen": 1796106064.181039,
+    "ast_hash": "d40cc58e6412f6c6edcf608ba72e953f",
     "semantic_hash": ""
   },
   "sync-to-production.js": {
@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "DATABASE_SETUP.md": {
-    "mtime": 1770256875.1376913,
-    "seen": 1793008817.646138,
-    "ast_hash": "90a890a5261438a876f9b3a396d5f4e2",
+    "mtime": 1796107118.653755,
+    "seen": 1796107159.3336263,
+    "ast_hash": "a2e4f291366a24c995fc9d569af93100",
     "semantic_hash": ""
   },
   "GALLERY_GUIDE.md": {
@@ -1566,9 +1566,9 @@
     "semantic_hash": ""
   },
   "src/components/ui/toast.jsx": {
-    "mtime": 1796065214.7662492,
-    "seen": 1796066162.7705019,
-    "ast_hash": "13af1307d323018c4150ba8d52612cab",
+    "mtime": 1796103907.6993153,
+    "seen": 1796106064.071907,
+    "ast_hash": "f145907e0571e93ae786696b99836a2c",
     "semantic_hash": ""
   },
   "src/lib/motion.js": {
@@ -1584,9 +1584,9 @@
     "semantic_hash": "d1c4afdedf414ae731f58a28173db977"
   },
   "DESIGN.md": {
-    "mtime": 1796065890.2507887,
-    "seen": 1796066163.0269365,
-    "ast_hash": "c0aed27c49f4ba19fea95a8f273de308",
+    "mtime": 1796105321.8053524,
+    "seen": 1796106064.2766898,
+    "ast_hash": "43ee5be6134650963c5c0bb126133ae5",
     "semantic_hash": ""
   },
   ".claude/launch.json": {
@@ -3576,10 +3576,10 @@
     "semantic_hash": ""
   },
   "src/lib/ics.js": {
-    "mtime": 1794514034.6654096,
-    "seen": 1794651734.919801,
-    "ast_hash": "da5e1c62e50fbd26cb78c6c7adf7a5a5",
-    "semantic_hash": "da5e1c62e50fbd26cb78c6c7adf7a5a5"
+    "mtime": 1796104160.7485347,
+    "seen": 1796106064.1166513,
+    "ast_hash": "1d5c619b952c871757ba7f973c3c12fd",
+    "semantic_hash": ""
   },
   "src/lib/konversi-content.js": {
     "mtime": 1795659931.0605462,
@@ -4128,81 +4128,81 @@
     "semantic_hash": "6f5928eb2676ea00da00316465f5a42d"
   },
   "src/app/beasiswa/loading.js": {
-    "mtime": 1794514157.2460327,
-    "seen": 1794651734.9179354,
-    "ast_hash": "54e9d3e6b992216f0b1a69c7d79dcaf7",
-    "semantic_hash": "54e9d3e6b992216f0b1a69c7d79dcaf7"
+    "mtime": 1796103859.3391922,
+    "seen": 1796106063.7468,
+    "ast_hash": "678819b588e67cad8629da372f20d166",
+    "semantic_hash": ""
   },
   "src/app/beasiswa/page.jsx": {
-    "mtime": 1794536728.2187264,
-    "seen": 1794651734.9179382,
-    "ast_hash": "b93212e8debf523b8d97ad8597280bdd",
-    "semantic_hash": "b93212e8debf523b8d97ad8597280bdd"
+    "mtime": 1796103858.3868086,
+    "seen": 1796106063.7468054,
+    "ast_hash": "43d7ccd4f0ab4c9748ce32004fbc924f",
+    "semantic_hash": ""
   },
   "src/components/beasiswa/beasiswa-banner.jsx": {
-    "mtime": 1794514143.7965915,
-    "seen": 1794651734.9181535,
-    "ast_hash": "33962268beac551c8781ad4423ca112d",
-    "semantic_hash": "33962268beac551c8781ad4423ca112d"
+    "mtime": 1796105999.1949213,
+    "seen": 1796106063.796048,
+    "ast_hash": "95bbd343fc553565a72f0ad77fac32fe",
+    "semantic_hash": ""
   },
   "src/components/beasiswa/beasiswa-hero.jsx": {
-    "mtime": 1794538683.2167265,
-    "seen": 1794651734.9181564,
-    "ast_hash": "f6c51e620ab4dbe89f95a8394bf14be0",
-    "semantic_hash": "f6c51e620ab4dbe89f95a8394bf14be0"
+    "mtime": 1796106076.2156072,
+    "seen": 1796106306.1904924,
+    "ast_hash": "008d44441479385a6dd276d3f59a8f8a",
+    "semantic_hash": ""
   },
   "src/components/beasiswa/beasiswa-provider.jsx": {
-    "mtime": 1794517474.7502937,
-    "seen": 1794651734.9181597,
-    "ast_hash": "5efe6e701deb8d37116dc28c366fcb0d",
-    "semantic_hash": "5efe6e701deb8d37116dc28c366fcb0d"
+    "mtime": 1796103907.2479732,
+    "seen": 1796106063.796059,
+    "ast_hash": "820e82d9b59215c1e366044ae9271076",
+    "semantic_hash": ""
   },
   "src/components/beasiswa/coin-loader.jsx": {
-    "mtime": 1794517474.754666,
-    "seen": 1794651734.918162,
-    "ast_hash": "402d1ea7d54e4df07d3378658158ecc2",
-    "semantic_hash": "402d1ea7d54e4df07d3378658158ecc2"
+    "mtime": 1796103906.7553267,
+    "seen": 1796106063.7960618,
+    "ast_hash": "39733df0cf7ef38efd0b48684a320a0f",
+    "semantic_hash": ""
   },
   "src/components/beasiswa/coverage-ruler.jsx": {
-    "mtime": 1794538926.258861,
-    "seen": 1794651734.9181647,
-    "ast_hash": "689f56e659f728449d4a45e7c90a8a83",
-    "semantic_hash": "689f56e659f728449d4a45e7c90a8a83"
+    "mtime": 1796104092.810585,
+    "seen": 1796106063.7960646,
+    "ast_hash": "fef33dd313c50516712cfa1a6bd2ad79",
+    "semantic_hash": ""
   },
   "src/components/beasiswa/obligations.jsx": {
-    "mtime": 1794517474.754666,
-    "seen": 1794651734.9181676,
-    "ast_hash": "071c27c2fc4818cd36762792a89a8bd2",
-    "semantic_hash": "071c27c2fc4818cd36762792a89a8bd2"
+    "mtime": 1796104160.2914388,
+    "seen": 1796106063.7960672,
+    "ast_hash": "1a0795c07f575848b728893659959d00",
+    "semantic_hash": ""
   },
   "src/components/beasiswa/passport-check.jsx": {
-    "mtime": 1794517474.754666,
-    "seen": 1794651734.9181707,
-    "ast_hash": "8e4882129fb9984eaa018b6b04ab5310",
-    "semantic_hash": "8e4882129fb9984eaa018b6b04ab5310"
+    "mtime": 1796104093.1612165,
+    "seen": 1796106063.7960703,
+    "ast_hash": "0fb4633f1a72247dda84a819516c04ca",
+    "semantic_hash": ""
   },
   "src/components/beasiswa/scholarship-modal.jsx": {
-    "mtime": 1794802699.8904872,
-    "seen": 1794803143.9893923,
-    "ast_hash": "65c43526390134d945601ef6559b6c98",
+    "mtime": 1796104388.766467,
+    "seen": 1796106063.7960758,
+    "ast_hash": "f88007d8a4572cae623a29f3334e288d",
     "semantic_hash": ""
   },
   "src/components/beasiswa/wallet-closing.jsx": {
-    "mtime": 1794515237.9318526,
-    "seen": 1794651734.918176,
-    "ast_hash": "e6420889fe4348e4ccf378cb31d52491",
-    "semantic_hash": "e6420889fe4348e4ccf378cb31d52491"
+    "mtime": 1796105085.4769957,
+    "seen": 1796106063.7960792,
+    "ast_hash": "745ed6a527bbb826c20c071faee3fcaf",
+    "semantic_hash": ""
   },
   "src/components/beasiswa/year-dial.jsx": {
-    "mtime": 1794536728.2187264,
-    "seen": 1794651734.9181788,
-    "ast_hash": "123f7b4dadac8fdd3d96952bb0b2ad57",
-    "semantic_hash": "123f7b4dadac8fdd3d96952bb0b2ad57"
+    "mtime": 1796104247.5789099,
+    "seen": 1796106063.7960823,
+    "ast_hash": "a7ab9bad5640c7c8a6bbfb4b92f52c38",
+    "semantic_hash": ""
   },
   "src/lib/beasiswa-content.js": {
-    "mtime": 1794801531.6465907,
-    "seen": 1794801750.6932616,
-    "ast_hash": "433a05ae8cfdd4cc7fc265b2238b5420",
+    "mtime": 1796105166.593768,
+    "seen": 1796106064.0958076,
+    "ast_hash": "bc1163f901a23d4782e022352a01a1fd",
     "semantic_hash": ""
   },
   "src/app/faq/loading.js": {
@@ -5640,51 +5640,39 @@
     "semantic_hash": ""
   },
   "src/app/admin/scholarship-applications/page.jsx": {
-    "mtime": 1794803013.313799,
-    "seen": 1794803143.934263,
-    "ast_hash": "32ec91462510b864787bd42d6277b383",
+    "mtime": 1796104964.7637587,
+    "seen": 1796106063.6987658,
+    "ast_hash": "5ec4c4891a68e83a9db610c4b6fbdce0",
     "semantic_hash": ""
   },
   "src/app/api/scholarship-applications/[id]/route.js": {
-    "mtime": 1794801557.3491998,
-    "seen": 1794801750.5038922,
-    "ast_hash": "96e58dcab54b640860e157276b6360b8",
+    "mtime": 1796103813.022369,
+    "seen": 1796106063.7369792,
+    "ast_hash": "776a85575ece5106124607089c200bfa",
     "semantic_hash": ""
   },
   "src/app/api/scholarship-applications/route.js": {
-    "mtime": 1794802692.0588758,
-    "seen": 1794803143.9549596,
-    "ast_hash": "dea2a6fbc5b2810f8fab091e59a3dc83",
+    "mtime": 1796103812.479997,
+    "seen": 1796106063.7369857,
+    "ast_hash": "139a8e54a374745f025885620c221181",
     "semantic_hash": ""
   },
   "src/components/beasiswa/scholarship-application-form.jsx": {
-    "mtime": 1794801575.114163,
-    "seen": 1794801750.5469975,
-    "ast_hash": "93963bd713d3000bf21dc9e7f01956be",
+    "mtime": 1796105234.1766393,
+    "seen": 1796106063.7960732,
+    "ast_hash": "7048f79d141afa7f4e1d5d7f15db3ed0",
     "semantic_hash": ""
   },
   "src/app/admin/registration-forms/page.jsx": {
-    "mtime": 1796049938.4735825,
-    "seen": 1796051099.9639401,
-    "ast_hash": "82f2f7f362c11047420e33aa77fc0659",
-    "semantic_hash": ""
-  },
-  "src/components/admin/registration-form-builder.jsx": {
-    "mtime": 1794802991.7298305,
-    "seen": 1794803143.9861486,
-    "ast_hash": "00d782634de4af20c0d39515c72e061e",
+    "mtime": 1796104854.1208892,
+    "seen": 1796106063.6964037,
+    "ast_hash": "269ccb7f8e61baa70ec8ebfede3a43a7",
     "semantic_hash": ""
   },
   "src/app/api/registration-documents/[id]/route.js": {
     "mtime": 1796050009.6034956,
     "seen": 1796051100.0120227,
     "ast_hash": "fbe1d30153e95ace27e0b4be34f140ee",
-    "semantic_hash": ""
-  },
-  "src/components/registration/flexible-registration-form.jsx": {
-    "mtime": 1794803019.2688673,
-    "seen": 1794803144.0940497,
-    "ast_hash": "3e0958c508cc146bf9a877b6e96436c5",
     "semantic_hash": ""
   },
   "src/lib/private-storage.js": {
@@ -6444,9 +6432,9 @@
     "semantic_hash": ""
   },
   "src/components/bootcamp/registration-page.jsx": {
-    "mtime": 1796051500.712858,
-    "seen": 1796051648.1072922,
-    "ast_hash": "1bfe640cfccfbbccb478f64fb9844783",
+    "mtime": 1796104338.3916378,
+    "seen": 1796106063.835608,
+    "ast_hash": "961dc2f764b9bd3236dcc25bbf924ea3",
     "semantic_hash": ""
   },
   "src/lib/bootcamp-cms/bootcamp.test.mjs": {
@@ -6462,15 +6450,15 @@
     "semantic_hash": ""
   },
   "src/lib/bootcamp-cms/form.js": {
-    "mtime": 1796050967.274565,
-    "seen": 1796051100.4824035,
-    "ast_hash": "19c1e814712823728279a4495132ec46",
+    "mtime": 1796105232.240845,
+    "seen": 1796106064.103106,
+    "ast_hash": "d17368d0422d82a81d28958f9b233d1e",
     "semantic_hash": ""
   },
   "src/lib/bootcamp-cms/registrations.js": {
-    "mtime": 1796050299.6919467,
-    "seen": 1796051100.4824069,
-    "ast_hash": "8558961cf146124b992ee0ee5b4c7866",
+    "mtime": 1796105232.6964037,
+    "seen": 1796106064.1031153,
+    "ast_hash": "9387c1c50f6d28d7f950afc4030bb2e1",
     "semantic_hash": ""
   },
   "src/lib/bootcamp-cms/schema.js": {
@@ -6624,9 +6612,9 @@
     "semantic_hash": ""
   },
   "src/components/layanan-cms/editor-fields.jsx": {
-    "mtime": 1796065482.9556677,
-    "seen": 1796066162.6060693,
-    "ast_hash": "f6db0ff7c48a8d2f1e293ffc776d5ba4",
+    "mtime": 1796102177.1900983,
+    "seen": 1796102363.2846675,
+    "ast_hash": "6e30e75450315ec1677da0085478a0e0",
     "semantic_hash": ""
   },
   "src/components/layanan-cms/workspace.jsx": {
@@ -6675,6 +6663,114 @@
     "mtime": 1796063737.5434594,
     "seen": 1796066162.8449357,
     "ast_hash": "5597b9fa3214705cbe7bfcc6e1b7d66f",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20261201100000_beasiswa_cms/migration.sql": {
+    "mtime": 1796103736.4814107,
+    "seen": 1796106063.6237788,
+    "ast_hash": "aee0a9d86402992d31ca7107818eaf5f",
+    "semantic_hash": ""
+  },
+  "src/app/admin/beasiswa/page.jsx": {
+    "mtime": 1796104812.2743182,
+    "seen": 1796106063.6768472,
+    "ast_hash": "1b20f349278369a0b120aafba438a25a",
+    "semantic_hash": ""
+  },
+  "src/app/admin/beasiswa/pratinjau/page.jsx": {
+    "mtime": 1796104813.880705,
+    "seen": 1796106063.6768534,
+    "ast_hash": "f5c840aa6e7d0b56ca6672d61edde4b8",
+    "semantic_hash": ""
+  },
+  "src/app/api/beasiswa-cms/route.js": {
+    "mtime": 1796103738.118642,
+    "seen": 1796106063.7038174,
+    "ast_hash": "8bb3f99d28ac19ff8c373cfae0b5a8c1",
+    "semantic_hash": ""
+  },
+  "src/app/api/scholarship-applications/[id]/files/[fileId]/route.js": {
+    "mtime": 1796103814.5411878,
+    "seen": 1796106063.73697,
+    "ast_hash": "2a5ce56fa51c0a8a32ebdbcc251decb4",
+    "semantic_hash": ""
+  },
+  "src/app/beasiswa/layout.jsx": {
+    "mtime": 1796103858.8465006,
+    "seen": 1796106063.7467914,
+    "ast_hash": "db49c8e5b7c219c12182405ea9e498cc",
+    "semantic_hash": ""
+  },
+  "src/components/beasiswa-cms/fields.jsx": {
+    "mtime": 1796105998.68053,
+    "seen": 1796106063.796029,
+    "ast_hash": "bf6fb38b9f885f28572fb361825f6780",
+    "semantic_hash": ""
+  },
+  "src/components/beasiswa-cms/form-editor.jsx": {
+    "mtime": 1796105996.8120725,
+    "seen": 1796106063.7960339,
+    "ast_hash": "ae0af398b6af2badafa9c768c6135f72",
+    "semantic_hash": ""
+  },
+  "src/components/beasiswa-cms/page-editor.jsx": {
+    "mtime": 1796105657.890955,
+    "seen": 1796106063.7960377,
+    "ast_hash": "b613b775788c65d3a29cb0da63ec9672",
+    "semantic_hash": ""
+  },
+  "src/components/beasiswa-cms/program-editor.jsx": {
+    "mtime": 1796104710.7489786,
+    "seen": 1796106063.7960405,
+    "ast_hash": "a12907aa4d7450351c53c02d3ab6d375",
+    "semantic_hash": ""
+  },
+  "src/components/beasiswa-cms/workspace.jsx": {
+    "mtime": 1796106164.810754,
+    "seen": 1796106306.189706,
+    "ast_hash": "3271fb67f910acbf22ce604e4f12cbd5",
+    "semantic_hash": ""
+  },
+  "src/components/beasiswa/beasiswa-page-view.jsx": {
+    "mtime": 1796103857.406262,
+    "seen": 1796106063.7960553,
+    "ast_hash": "20599eebe497dc296e9c1249d8e62602",
+    "semantic_hash": ""
+  },
+  "src/lib/beasiswa-cms/beasiswa.test.mjs": {
+    "mtime": 1796105086.9538212,
+    "seen": 1796106064.0957835,
+    "ast_hash": "f40f947eac3a0f9fa1e1cddc0f69964b",
+    "semantic_hash": ""
+  },
+  "src/lib/beasiswa-cms/copy.js": {
+    "mtime": 1796105998.215691,
+    "seen": 1796106064.0957887,
+    "ast_hash": "4c16be0342ce41daf0a1816ac6779564",
+    "semantic_hash": ""
+  },
+  "src/lib/beasiswa-cms/schedule.js": {
+    "mtime": 1796105160.8682048,
+    "seen": 1796106064.0957923,
+    "ast_hash": "ab032faa845c080f2489dc91722fdc64",
+    "semantic_hash": ""
+  },
+  "src/lib/beasiswa-cms/schema.js": {
+    "mtime": 1796105997.678245,
+    "seen": 1796106064.0957985,
+    "ast_hash": "94826af073cbded0d32d21649375ee63",
+    "semantic_hash": ""
+  },
+  "src/lib/beasiswa-cms/server.js": {
+    "mtime": 1796103736.875243,
+    "seen": 1796106064.095802,
+    "ast_hash": "9ce4d54f67ff583afe54f91db78fa3cf",
+    "semantic_hash": ""
+  },
+  "prisma/migrations/20261201110000_add_gallery_table/migration.sql": {
+    "mtime": 1796106901.1816542,
+    "seen": 1796107158.750386,
+    "ast_hash": "daef9070bd7ba38c007c636db742c7cc",
     "semantic_hash": ""
   }
 }

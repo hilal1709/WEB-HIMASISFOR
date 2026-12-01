@@ -5,7 +5,6 @@ import Link from "next/link";
 
 import { DESKS as KONTAK_DESKS } from "@/lib/kontak-content";
 import { CARDS as FAQ_CARDS, DRAWERS as FAQ_DRAWERS, PERSONAS as FAQ_PERSONAS } from "@/lib/faq-content";
-import { SCHOLARSHIPS as BEASISWA_ITEMS } from "@/lib/beasiswa-content";
 
 export default function ContentManagement() {
   const router = useRouter();
@@ -162,11 +161,7 @@ export default function ContentManagement() {
               />
             )}
             {activeTab === "beasiswa" && (
-              <BeasiswaEditor
-                data={contents.beasiswa}
-                onSave={(data) => handleSave("beasiswa", data)}
-                saving={saving}
-              />
+              <Link href="/admin/beasiswa" className="font-semibold text-maroon underline underline-offset-4">Buka CMS Beasiswa</Link>
             )}
             {activeTab === "magang" && (
               <Link href="/admin/magang" className="font-semibold text-maroon underline underline-offset-4">Buka CMS Magang</Link>
@@ -432,125 +427,6 @@ function JumbotronPromoEditor({ data, onSave, saving }) {
         disabled={saving}
         className="w-full bg-red-600 text-white py-3 px-6 rounded-lg hover:bg-red-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors font-medium"
       >
-        {saving ? "Menyimpan..." : "Simpan Perubahan"}
-      </button>
-    </form>
-  );
-}
-
-/* ---------- Beasiswa (/beasiswa) — lihat src/lib/beasiswa-content.js ---------- */
-const winToText = (ws) => (Array.isArray(ws) ? ws.map((w) => `${w.open} ${w.close} ${w.label || ""}`.trim()).join("\n") : "");
-const textToWin = (t) =>
-  t
-    .split("\n")
-    .map((l) => l.trim().match(/^(\d{2}-\d{2})\s+(\d{2}-\d{2})\s*(.*)$/))
-    .filter(Boolean)
-    .map(([, open, close, label]) => ({ open, close, label: label || "Pendaftaran" }));
-
-function readBeasiswa(d) {
-  const raw = d?.data && typeof d.data === "object" ? d.data : {};
-  const cms = Array.isArray(raw.items) ? raw.items : [];
-  return {
-    intro: raw.intro || "",
-    notice: { title: raw.notice?.title || "", body: raw.notice?.body || "" },
-    items: BEASISWA_ITEMS.map((b) => {
-      const o = cms.find((x) => x?.slug === b.slug) || {};
-      return {
-        slug: b.slug,
-        name: o.name ?? b.name,
-        coverage: o.coverage ?? b.coverage,
-        living: o.living ?? b.living,
-        href: o.href || "",
-        registrationMode: o.registration?.mode || (o.href ? "link" : ""),
-        windows: winToText(o.windows ?? b.windows),
-        ipk: o.rules?.ipk ?? b.rules.ipk,
-        semMin: o.rules?.semester?.[0] ?? b.rules.semester[0],
-        semMax: o.rules?.semester?.[1] ?? b.rules.semester[1],
-        official: Boolean(o.rules || o.href),
-        hidden: Boolean(o.hidden),
-      };
-    }),
-  };
-}
-
-function BeasiswaEditor({ data, onSave, saving }) {
-  const [form, setForm] = useState(() => readBeasiswa(data));
-  useEffect(() => setForm(readBeasiswa(data)), [data]);
-  const input = "w-full px-3 py-2 border border-gray-300 rounded-lg text-sm";
-  const setItem = (i, field, value) => setForm((f) => ({ ...f, items: f.items.map((it, k) => (k === i ? { ...it, [field]: value } : it)) }));
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const items = form.items.map((it) => {
-      const base = BEASISWA_ITEMS.find((b) => b.slug === it.slug);
-      const out = { slug: it.slug, name: it.name, coverage: Number(it.coverage), living: it.living, windows: textToWin(it.windows), hidden: it.hidden };
-      if (it.registrationMode) out.registration = { mode: it.registrationMode, ...(it.href.trim() ? { href: it.href.trim() } : {}) };
-      if (it.href.trim()) out.href = it.href.trim();
-      if (it.official) out.rules = { ...base.rules, ipk: Number(it.ipk) || 0, semester: [Number(it.semMin) || 1, Number(it.semMax) || 8] };
-      return out;
-    });
-    onSave({ title: "Beasiswa", data: { intro: form.intro, notice: form.notice, items } });
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <p className="text-sm text-gray-600">
-        Semua beasiswa di <code>/beasiswa</code> masih contoh. Pilih kanal pendaftaran <b>link eksternal</b> atau <b>form website</b>. Centang &quot;Data resmi&quot; atau isi tautan resmi untuk menghapus label contoh pada beasiswa itu.
-        Jendela pendaftaran ditulis satu per baris: <code>MM-DD MM-DD Label</code>, mis. <code>03-01 07-31 Bersamaan dengan PMB</code>.
-      </p>
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Intro hero (opsional, minimal 40 karakter)</label>
-        <textarea rows={3} value={form.intro} onChange={(e) => setForm({ ...form, intro: e.target.value })} className={input} />
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Judul banner (kosong = periode terdekat otomatis)</label>
-          <input value={form.notice.title} onChange={(e) => setForm({ ...form, notice: { ...form.notice, title: e.target.value } })} className={input} />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Isi banner</label>
-          <input value={form.notice.body} onChange={(e) => setForm({ ...form, notice: { ...form.notice, body: e.target.value } })} className={input} />
-        </div>
-      </div>
-
-      {form.items.map((it, i) => (
-        <div key={it.slug} className="p-4 border border-gray-200 rounded-lg space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h4 className="font-medium">{it.name}</h4>
-            <div className="flex gap-4 text-sm">
-              <label className="flex items-center gap-2"><input type="checkbox" checked={it.official} onChange={(e) => setItem(i, "official", e.target.checked)} /> Data resmi</label>
-              <label className="flex items-center gap-2"><input type="checkbox" checked={it.hidden} onChange={(e) => setItem(i, "hidden", e.target.checked)} /> Sembunyikan</label>
-            </div>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <input value={it.name} onChange={(e) => setItem(i, "name", e.target.value)} className={input} placeholder="Nama beasiswa" />
-            <label className="text-sm text-gray-600">Cakupan UKT (%)
-              <input type="number" min="0" max="100" value={it.coverage} onChange={(e) => setItem(i, "coverage", e.target.value)} className={input} />
-            </label>
-            <label className="flex items-center gap-2 text-sm text-gray-600"><input type="checkbox" checked={it.living} onChange={(e) => setItem(i, "living", e.target.checked)} /> Ada biaya hidup</label>
-            <label className="text-sm text-gray-600">IPK minimum (0 = tanpa syarat)
-              <input type="number" step="0.01" min="0" max="4" value={it.ipk} onChange={(e) => setItem(i, "ipk", e.target.value)} className={input} />
-            </label>
-            <label className="text-sm text-gray-600">Semester dari
-              <input type="number" min="1" max="8" value={it.semMin} onChange={(e) => setItem(i, "semMin", e.target.value)} className={input} />
-            </label>
-            <label className="text-sm text-gray-600">sampai
-              <input type="number" min="1" max="8" value={it.semMax} onChange={(e) => setItem(i, "semMax", e.target.value)} className={input} />
-            </label>
-            <input value={it.href} onChange={(e) => setItem(i, "href", e.target.value)} className={`${input} sm:col-span-3`} placeholder="Tautan pendaftaran resmi (https://…)" />
-            <label className="text-sm text-gray-600 sm:col-span-3">Kanal pendaftaran
-              <select value={it.registrationMode} onChange={(e) => setItem(i, "registrationMode", e.target.value)} className={input}>
-                <option value="">Belum dibuka</option>
-                <option value="link">Link eksternal</option>
-                <option value="form">Form website</option>
-              </select>
-            </label>
-            <textarea rows={2} value={it.windows} onChange={(e) => setItem(i, "windows", e.target.value)} className={`${input} sm:col-span-3`} placeholder="03-01 07-31 Bersamaan dengan PMB" />
-          </div>
-        </div>
-      ))}
-
-      <button type="submit" disabled={saving} className="w-full sm:w-auto px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">
         {saving ? "Menyimpan..." : "Simpan Perubahan"}
       </button>
     </form>

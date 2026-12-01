@@ -2,7 +2,8 @@
 import { useLayoutEffect as useEffect, useRef, useState } from "react";
 import { animate } from "animejs";
 import { prefersReducedMotion } from "@/lib/motion";
-import { ACHIEVEMENT, DEFAULT_PASSPORT, INCOME, KELAS, rupiahLess } from "@/lib/beasiswa-content";
+import { coverageText, headingParts, phrase, phraseParts } from "@/lib/beasiswa-cms/copy";
+import { ipkLabel } from "@/lib/beasiswa-cms/schema";
 import { Container, SectionHeader } from "@/components/home/shared";
 import { SpotlightCard } from "@/components/aceternity/spotlight-card";
 import { Banner } from "@/components/ui/banner";
@@ -12,13 +13,6 @@ import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { useBeasiswa } from "./beasiswa-provider";
 
-const STATUS = {
-  layak: { label: "Layak" },
-  hampir: { label: "Hampir" },
-  belum: { label: "Belum" },
-};
-/** IPK minimum yang paling umum diminta untuk mempertahankan beasiswa. */
-const KEEP_IPK = 2.75;
 const SHAPES = ["circle", "rect", "oval"];
 
 function Field({ label, children, hint }) {
@@ -51,7 +45,7 @@ function Choice({ name, value, options, onChange }) {
 }
 
 /** Satu cap visa. Saat status berubah, cap "dicap ulang" (anime.js: jatuh dari besar, miring, getar kecil). */
-function Stamp({ s, result, inked, index, onOpen }) {
+function Stamp({ s, result, inked, index, onOpen, copy }) {
   const ref = useRef(null);
   const prev = useRef(null);
   const key = inked ? result.status : "kosong";
@@ -76,13 +70,13 @@ function Stamp({ s, result, inked, index, onOpen }) {
     };
   }, [key, inked, index]);
 
-  const st = STATUS[result.status];
+  const status = copy.cek[result.status];
   return (
     <li ref={ref}>
       <button
         type="button"
         onClick={() => onOpen(s.slug)}
-        aria-label={`${s.name}: ${inked ? st.label : "belum dicek"}${inked && result.gap ? `, ${result.gap}` : ""}. Buka rincian`}
+        aria-label={`${s.name}: ${inked ? status : copy.cek.unchecked}${inked && result.gap ? `, ${result.gap}` : ""}. ${copy.halaman.showDetails}`}
         className="group block w-full text-left"
       >
         <span
@@ -91,10 +85,10 @@ function Stamp({ s, result, inked, index, onOpen }) {
           style={{ "--tilt": `${(index % 2 ? 1 : -1) * 6}deg` }}
         >
           <span className="bs-stamp-name">{s.name}</span>
-          <span className="bs-stamp-status">{inked ? st.label : "—"}</span>
+          <span className="bs-stamp-status">{inked ? status : "—"}</span>
         </span>
         <span className="mt-2 block min-h-[2.4em] text-center text-[11.5px] leading-snug text-white/60 transition-colors group-hover:text-white">
-          {inked ? (result.status === "layak" ? `Bisa daftar · ${rupiahLess(s)}` : result.gap) : null}
+          {inked ? (result.status === "layak" ? phrase(copy.cek.result, { cakupan: coverageText(s, copy.halaman) }) : result.gap) : null}
         </span>
       </button>
     </li>
@@ -108,13 +102,14 @@ function Stamp({ s, result, inked, index, onOpen }) {
  * Disimpan di perangkat (localStorage), tidak dikirim ke server. Ponsel: halaman ditumpuk.
  */
 export function PassportCheck() {
-  const { items, passport, setPassport, clearPassport, results, open } = useBeasiswa();
+  const { copy, choices, eligibility, items, passport, defaultProfile, setPassport, clearPassport, results, open } = useBeasiswa();
+  const c = copy.cek;
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [shown, setShown] = useState(results);
   const [confirm, setConfirm] = useState(false);
   const [ipkText, setIpkText] = useState(null);
-  const p = passport ?? DEFAULT_PASSPORT;
+  const p = passport ?? defaultProfile;
   const inked = Boolean(passport);
 
   useEffect(() => {
@@ -137,7 +132,7 @@ export function PassportCheck() {
     const v = Number(String(text).replace(",", "."));
     setIpkText(null);
     if (!Number.isFinite(v) || v < 0 || v > 4) {
-      toast.warning("IPK di luar rentang", { description: "Tulis angka 0,00 sampai 4,00." });
+      toast.warning(copy.toast.ipkInvalid, { appearance: "beasiswa", description: copy.toast.ipkInvalidBody });
       return;
     }
     setPassport({ ipk: v });
@@ -147,8 +142,8 @@ export function PassportCheck() {
     <section id="cek" className="relative scroll-mt-24 py-20 md:py-28">
       <Container>
         <SectionHeader
-          title={["Paspor", "kelayakanmu"]}
-          body="Isi lima kolom di halaman kiri. Halaman kanan langsung dicap: mana yang bisa kamu daftar sekarang, mana yang tinggal sedikit lagi."
+          title={headingParts(c.title)}
+          body={c.body}
         />
 
         <div className="bs-passport mt-12 md:mt-16">
@@ -156,8 +151,8 @@ export function PassportCheck() {
           <div className="bs-page-left">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="kicker block text-[10.5px] text-maroon">Paspor beasiswa · SISFOR</span>
-                <p className="mt-1 font-serif text-[1.4rem] leading-tight text-navy">Data pemegang</p>
+                <span className="kicker block text-[10.5px] text-maroon">{c.passport}</span>
+                <p className="mt-1 font-serif text-[1.4rem] leading-tight text-navy">{c.profile}</p>
               </div>
               <span aria-hidden className="bs-photo">
                 <svg viewBox="0 0 48 56" className="h-full w-full text-navy/35">
@@ -169,10 +164,10 @@ export function PassportCheck() {
 
             <div className="mt-6 grid gap-5">
               <div className="grid gap-5 sm:grid-cols-[1fr_1.4fr]">
-                <Field label="IPK terakhir" hint="Skala 4,00">
+                <Field label={c.ipk} hint={c.scale}>
                   <input
                     inputMode="decimal"
-                    aria-label="IPK terakhir"
+                    aria-label={c.ipk}
                     value={ipkValue}
                     onChange={(e) => setIpkText(e.target.value.replace(/[^\d.,]/g, "").slice(0, 4))}
                     onBlur={(e) => commitIpk(e.target.value)}
@@ -187,8 +182,8 @@ export function PassportCheck() {
                     className="bs-input tabular"
                   />
                 </Field>
-                <Field label="Semester berjalan">
-                  <div role="radiogroup" aria-label="Semester berjalan" className="mt-1.5 grid grid-cols-8 gap-1">
+                <Field label={c.semester}>
+                  <div role="radiogroup" aria-label={c.semester} className="mt-1.5 grid grid-cols-8 gap-1">
                     {Array.from({ length: 8 }, (_, i) => i + 1).map((n) => (
                       <button
                         key={n}
@@ -204,31 +199,27 @@ export function PassportCheck() {
                   </div>
                 </Field>
               </div>
-              <Field label="Penghasilan orang tua / bulan">
-                <Choice name="Penghasilan orang tua per bulan" value={p.income} options={INCOME} onChange={(v) => setPassport({ income: v })} />
-              </Field>
-              <Field label="Prestasi tertinggi">
-                <Choice name="Prestasi tertinggi" value={p.achievement} options={ACHIEVEMENT} onChange={(v) => setPassport({ achievement: v })} />
-              </Field>
-              <Field label="Kelas">
-                <Choice name="Kelas" value={p.kelas} options={KELAS} onChange={(v) => setPassport({ kelas: v })} />
-              </Field>
+              {["income", "achievement", "kelas"].map((key) => (
+                <Field key={key} label={c[key]}>
+                  <Choice name={c[key]} value={p[key]} options={choices[key]} onChange={(value) => setPassport({ [key]: value })} />
+                </Field>
+              ))}
             </div>
 
-            {inked && p.ipk < KEEP_IPK && (
-              <Banner variant="warning" title="IPK di bawah batas bertahan" className="mt-6">
-                Sebagian besar beasiswa meminta IPK minimal 2,75 selama menerima. Bicarakan rencana studimu dengan dosen wali.
+            {inked && eligibility.showWarning && p.ipk < eligibility.warningIpk && (
+              <Banner variant="warning" title={c.lowIpk} className="mt-6">
+                {phrase(c.lowIpkBody, { ipk: ipkLabel(eligibility.warningIpk) })}
               </Banner>
             )}
 
             <div className="bs-mrz mt-7" aria-hidden>
-              {`P<SISFOR<<${p.kelas.toUpperCase()}<<IPK${p.ipk.toFixed(2).replace(".", "")}<<S${p.semester}<<<<<<<`.slice(0, 44)}
+              {phrase(c.mrz, { kelas: p.kelas.toUpperCase(), ipk: p.ipk.toFixed(2).replace(".", ""), semester: p.semester }).slice(0, 44)}
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-[12.5px] text-text/55">
-              <span>Tersimpan di perangkat ini saja, tidak dikirim ke server.</span>
+              <span>{c.privacy}</span>
               {inked && (
                 <button type="button" onClick={() => setConfirm(true)} className="font-semibold text-maroon">
-                  <span className="u-gold">Hapus data paspor</span>
+                  <span className="u-gold">{c.clear}</span>
                 </button>
               )}
             </div>
@@ -239,15 +230,9 @@ export function PassportCheck() {
             <span aria-hidden className="pointer-events-none absolute -z-10 size-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gold/15 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100" style={{ left: "var(--mx, 50%)", top: "var(--my, 50%)" }} />
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="kicker block text-[10.5px] text-gold-soft">Halaman visa</span>
+                <span className="kicker block text-[10.5px] text-gold-soft">{c.visa}</span>
                 <p aria-live="polite" className="mt-1 font-serif text-[1.4rem] leading-tight text-white">
-                  {inked ? (
-                    <>
-                      <em className="italic text-gold-soft">{counts.layak ?? 0} layak</em>, {counts.hampir ?? 0} hampir
-                    </>
-                  ) : (
-                    "Menunggu data pemegang"
-                  )}
+                  {inked ? phraseParts(c.total, { layak: <em key="layak" className="italic text-gold-soft">{counts.layak ?? 0}</em>, hampir: counts.hampir ?? 0 }) : c.waiting}
                 </p>
               </div>
               <span className={cn("transition-opacity duration-200", busy ? "opacity-100" : "opacity-0")}>
@@ -256,7 +241,7 @@ export function PassportCheck() {
             </div>
             <ul className={cn("mt-7 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3", busy && "bs-stamps-busy")}>
               {items.map((s, i) => (
-                <Stamp key={s.slug} s={s} index={i} result={shown[s.slug] ?? results[s.slug]} inked={inked} onOpen={open} />
+                <Stamp key={s.slug} s={s} index={i} result={shown[s.slug] ?? results[s.slug]} inked={inked} onOpen={open} copy={copy} />
               ))}
             </ul>
             {!inked && (
@@ -265,7 +250,7 @@ export function PassportCheck() {
                 onClick={() => setPassport({})}
                 className="mt-8 inline-flex h-11 items-center rounded-md bg-gold px-5 text-sm font-semibold text-navy transition-[background-color,transform] duration-300 hover:bg-gold-soft active:scale-[0.97]"
               >
-                Cap dengan isian contoh
+                {c.sample}
               </button>
             )}
           </SpotlightCard>
@@ -275,14 +260,15 @@ export function PassportCheck() {
       <ConfirmModal
         open={confirm}
         onOpenChange={setConfirm}
-        title="Hapus data paspor?"
-        description="Isian IPK, semester, penghasilan, prestasi, dan kelas dihapus dari perangkat ini. Dompet beasiswamu tidak ikut terhapus."
-        confirmLabel="Ya, hapus"
+        title={c.clearTitle}
+        description={c.clearBody}
+        confirmLabel={c.clearConfirm}
+        cancelLabel={copy.halaman.undo}
         destructive
         onConfirm={() => {
           clearPassport();
           setConfirm(false);
-          toast.info("Data paspor dihapus", { description: "Cap di halaman visa dikosongkan." });
+          toast.info(copy.toast.passportCleared, { appearance: "beasiswa", description: copy.toast.passportClearedBody });
         }}
       />
     </section>

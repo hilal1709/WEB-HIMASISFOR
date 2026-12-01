@@ -1,8 +1,8 @@
 /**
- * Konten halaman Beasiswa (`/beasiswa`).
+ * Konten awal dan pembacaan data Beasiswa sebelum CMS draf dan terbit.
  * Benang merah halaman: berapa persen UKT yang ditanggung (`coverage`, 0–100) dan apakah ada biaya hidup (`living`).
  *
- * CMS `PageContent` section `beasiswa` (Admin › Konten › Beasiswa):
+ * Data lama `PageContent` dari section `beasiswa`:
  *   data.intro            → paragraf intro hero
  *   data.notice           → { title, body } banner (kosong → diturunkan dari jendela pendaftaran terdekat)
  *   data.items[]          → ditimpa per `slug` (field apa pun dari SCHOLARSHIPS; `href` = tautan resmi).
@@ -10,7 +10,7 @@
  *                           Item dengan slug baru ikut tampil (wajib `name`, `coverage`).
  * Semua beasiswa di bawah adalah CONTOH (`sample`) → tampil dengan PlaceholderTag. Kuota & nominal tidak dikarang.
  *
- * Tanggal jendela `open`/`close` ditulis "MM-DD" (berulang tiap tahun); `windowsFor(s, now)` menghitung tanggal nyata.
+ * Tanggal sebelumnya memakai "MM-DD" untuk jadwal tahunan.
  */
 
 export const CURTAIN_KEY = "sisfor:curtain:beasiswa";
@@ -255,116 +255,10 @@ function normalize(s) {
   };
 }
 
-/* ------------------------------------------------------------------ jendela pendaftaran */
-
-/** Tanggal nyata (WIB-agnostik, tengah malam lokal) untuk satu jendela pada tahun `y`. */
-function at(y, mmdd, end = false) {
-  const [m, d] = mmdd.split("-").map(Number);
-  return new Date(y, m - 1, d, end ? 23 : 0, end ? 59 : 0, end ? 59 : 0);
-}
-
-/**
- * Jendela terdekat yang belum berakhir (sedang buka atau akan buka). `now` disuntik agar mudah diuji.
- * → { open: Date, close: Date, label, state: "buka" | "segera", days } — days = sisa hari sampai tutup (buka) / sampai buka (segera)
- */
-export function nextWindow(s, now) {
-  if (!now || !s.windows.length) return null;
-  const y = now.getFullYear();
-  const cands = [];
-  for (const w of s.windows) {
-    for (const yy of [y - 1, y, y + 1]) {
-      const open = at(yy, w.open);
-      let close = at(yy, w.close, true);
-      if (close < open) close = at(yy + 1, w.close, true);
-      if (close >= now) cands.push({ open, close, label: w.label });
-    }
-  }
-  cands.sort((a, b) => a.close - b.close);
-  const c = cands.find((x) => x.open <= now) ?? cands.sort((a, b) => a.open - b.open)[0];
-  if (!c) return null;
-  const isOpen = c.open <= now;
-  const days = Math.max(0, Math.ceil(((isOpen ? c.close : c.open) - now) / 86400000));
-  return { ...c, state: isOpen ? "buka" : "segera", days };
-}
-
-/** Bulan (0–11) fraksional untuk dial tahun: 1 Mar → 2.0, 16 Mar → ±2.5. */
-export const monthPos = (mmdd) => {
-  const [m, d] = mmdd.split("-").map(Number);
-  const dim = new Date(2025, m, 0).getDate();
-  return m - 1 + (d - 1) / dim;
-};
-
-/* ------------------------------------------------------------------ kelayakan */
-
-const fmtIpk = (v) => v.toFixed(2).replace(".", ",");
-
-/**
- * Cek kelayakan satu beasiswa terhadap isian paspor.
- * → { status: "layak" | "hampir" | "belum", checks: [{ key, label, ok, gap }], gap: string|null }
- * "hampir" = hanya satu syarat yang belum, dan itu syarat yang bisa dikejar (IPK selisih ≤ 0,25 atau semester belum sampai).
- */
-export function evaluate(s, p) {
-  const r = s.rules;
-  const incomeIdx = INCOME.findIndex((x) => x.key === p.income);
-  const achIdx = ACHIEVEMENT.findIndex((x) => x.key === p.achievement);
-  const checks = [];
-  if (r.ipk > 0) {
-    const d = r.ipk - p.ipk;
-    checks.push({ key: "ipk", label: `IPK ≥ ${fmtIpk(r.ipk)}`, ok: d <= 0.0001, gap: d > 0 ? `IPK kurang ${fmtIpk(d)}` : null, soft: d > 0 && d <= 0.25 });
-  }
-  const [smin, smax] = r.semester;
-  const semOk = p.semester >= smin && p.semester <= smax;
-  checks.push({
-    key: "semester",
-    label: smin === smax ? `Semester ${smin}` : `Semester ${smin}–${smax}`,
-    ok: semOk,
-    gap: semOk ? null : p.semester < smin ? `Bisa daftar di semester ${smin}` : `Hanya sampai semester ${smax}`,
-    soft: p.semester < smin,
-  });
-  if (r.income < 3)
-    checks.push({
-      key: "income",
-      label: `Penghasilan orang tua ≤ ${INCOME[r.income].label.replace("< ", "")}`,
-      ok: incomeIdx <= r.income,
-      gap: incomeIdx <= r.income ? null : "Penghasilan di atas batas",
-      soft: false,
-    });
-  if (r.achievement > 0)
-    checks.push({
-      key: "achievement",
-      label: `Prestasi ${ACHIEVEMENT[r.achievement].label.toLowerCase()} ke atas`,
-      ok: achIdx >= r.achievement,
-      gap: achIdx >= r.achievement ? null : "Perlu sertifikat prestasi",
-      soft: true,
-    });
-  if (r.kelas.length < KELAS.length)
-    checks.push({
-      key: "kelas",
-      label: `Kelas ${r.kelas.map((k) => KELAS.find((x) => x.key === k)?.label).join(" / ")}`,
-      ok: r.kelas.includes(p.kelas),
-      gap: r.kelas.includes(p.kelas) ? null : "Tidak untuk kelasmu",
-      soft: false,
-    });
-  const fails = checks.filter((c) => !c.ok);
-  const status = !fails.length ? "layak" : fails.length === 1 && fails[0].soft ? "hampir" : "belum";
-  return { status, checks, gap: fails[0]?.gap ?? null };
-}
-
-export function cleanPassport(raw) {
-  const p = { ...DEFAULT_PASSPORT, ...(raw ?? {}) };
-  return {
-    ipk: Math.max(0, Math.min(4, Math.round(num(p.ipk, 3.2) * 100) / 100)),
-    semester: Math.max(1, Math.min(8, Math.round(num(p.semester, 3)))),
-    income: INCOME.some((x) => x.key === p.income) ? p.income : DEFAULT_PASSPORT.income,
-    achievement: ACHIEVEMENT.some((x) => x.key === p.achievement) ? p.achievement : "none",
-    kelas: KELAS.some((x) => x.key === p.kelas) ? p.kelas : "reguler",
-  };
-}
-
 /* ------------------------------------------------------------------ merge */
 
 /** Gabungkan CMS `beasiswa` ke fallback. */
-export function mergeBeasiswa(row) {
+export function mergeBeasiswa(row, { includeHidden = false } = {}) {
   const raw = parse(row?.data);
   const cms = Array.isArray(raw?.items) ? raw.items.filter((x) => str(x?.slug)) : [];
   const base = SCHOLARSHIPS.map((s) => {
@@ -374,7 +268,7 @@ export function mergeBeasiswa(row) {
     return { ...s, ...o, rules: { ...s.rules, ...(o.rules ?? {}) }, sample: official ? false : s.sample };
   });
   const extra = cms.filter((x) => !SCHOLARSHIPS.some((s) => s.slug === x.slug) && str(x.name)).map((x) => ({ ...x, sample: false }));
-  const items = [...base, ...extra].map(normalize).filter(Boolean).filter((s) => !s.hidden);
+  const items = [...base, ...extra].map(normalize).filter(Boolean).filter((s) => includeHidden || !s.hidden);
 
   const body = str(raw?.intro);
   const n = raw?.notice;
@@ -384,7 +278,3 @@ export function mergeBeasiswa(row) {
     items,
   };
 }
-
-export const rupiahLess = (s) => (s.living ? `${s.coverage}% UKT + biaya hidup` : `${s.coverage}% UKT`);
-
-export const fmtDate = (d, opts = { day: "numeric", month: "short" }) => d.toLocaleDateString("id-ID", opts);

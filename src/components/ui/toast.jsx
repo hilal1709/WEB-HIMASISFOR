@@ -28,6 +28,7 @@ function ToastItem({ toast, onClose }) {
   const branded = toast.appearance === "brand";
   const warta = toast.appearance === "warta";
   const layanan = toast.appearance === "layanan";
+  const beasiswa = toast.appearance === "beasiswa";
 
   const close = useCallback(() => {
     setLeaving(true);
@@ -49,13 +50,15 @@ function ToastItem({ toast, onClose }) {
         leaving ? "animate-toast-out" : "animate-toast-in",
         branded && "border-gold/50 pl-4 motion-reduce:animate-none",
         warta && "rounded-md border-gold/35 bg-maroon-deep pl-5 motion-reduce:animate-none",
-        layanan && "rounded-md border-gold/55 bg-cream pl-4 text-navy motion-reduce:animate-none"
+        layanan && "rounded-md border-gold/55 bg-cream pl-4 text-navy motion-reduce:animate-none",
+        beasiswa && "rounded-md border-gold/50 bg-maroon-deep motion-reduce:animate-none"
       )}
     >
-      {!branded && !warta && !layanan && <span aria-hidden className={cn("absolute inset-y-0 left-0 w-1", bar)} />}
+      {!branded && !warta && !layanan && !beasiswa && <span aria-hidden className={cn("absolute inset-y-0 left-0 w-1", bar)} />}
       {warta && <span aria-hidden className={cn("absolute inset-x-0 top-0 h-px", bar)} />}
       {layanan && <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gold" />}
-      {!warta && <Icon aria-hidden className={cn("mt-0.5 size-5 shrink-0", layanan ? "text-maroon" : branded ? "text-gold-soft" : text)} />}
+      {beasiswa && <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gold" />}
+      {!warta && !beasiswa && <Icon aria-hidden className={cn("mt-0.5 size-5 shrink-0", layanan ? "text-maroon" : branded ? "text-gold-soft" : text)} />}
       <div className="min-w-0">
         <p className="text-sm font-semibold">{toast.title}</p>
         {toast.description && <p className={cn("mt-0.5 text-[13px] leading-relaxed", layanan ? "text-navy/75" : "text-white/70")}>{toast.description}</p>}

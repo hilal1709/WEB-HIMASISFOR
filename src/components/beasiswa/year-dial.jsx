@@ -2,7 +2,8 @@
 import { useLayoutEffect as useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "@/lib/scroll";
 import { prefersReducedMotion } from "@/lib/motion";
-import { fmtDate, monthPos } from "@/lib/beasiswa-content";
+import { headingParts, phrase } from "@/lib/beasiswa-cms/copy";
+import { dateLabel as fmtDate, wibDay, yearWindows } from "@/lib/beasiswa-cms/schedule";
 import { Container, SectionHeader } from "@/components/home/shared";
 import { BeasiswaBanner } from "./beasiswa-banner";
 import { cn } from "@/lib/utils";
@@ -20,33 +21,17 @@ const polar = (r, pos) => {
   return [Math.round((C + r * Math.cos(a)) * 100) / 100, Math.round((C + r * Math.sin(a)) * 100) / 100];
 };
 function arc(r, from, to) {
-  let b = to;
-  if (b <= from) b += 12;
+  const b = Math.min(to, from + 11.999);
   const [x1, y1] = polar(r, from);
   const [x2, y2] = polar(r, b);
   return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 ${b - from > 6 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
 }
 
-/** Jendela berulang tiap tahun: "buka" bila hari ini di dalamnya, selain itu "nanti". */
-function stateOf(w, now) {
-  if (!now) return "nanti";
-  const y = now.getFullYear();
-  const [om, od] = w.open.split("-").map(Number);
-  const [cm, cd] = w.close.split("-").map(Number);
-  for (const yy of [y - 1, y]) {
-    const open = new Date(yy, om - 1, od);
-    let close = new Date(yy, cm - 1, cd, 23, 59);
-    if (close < open) close = new Date(yy + 1, cm - 1, cd, 23, 59);
-    if (now >= open && now <= close) return "buka";
-  }
-  return "nanti";
-}
-
-const inMonth = (w, m) => {
-  const a = monthPos(w.open);
-  let b = monthPos(w.close);
-  if (b < a) b += 12;
-  return [m, m + 12].some((x) => x + 0.999 >= a && x <= b);
+const inMonth = (window, month) => window.from < month + 1 && window.to > month;
+const monthRange = ({ from, to }) => {
+  const start = Math.floor(from);
+  const end = Math.ceil(to) - 1;
+  return start === end ? MONTHS[start] : `${MONTHS[start]}–${MONTHS[end]}`;
 };
 
 /** Angka hari yang "bergulir" saat berganti. */
@@ -66,7 +51,8 @@ function RollDays({ value }) {
  * Ponsel (< md): daftar urut tenggat dengan pita 12 bulan.
  */
 export function YearDial() {
-  const { items, now, open } = useBeasiswa();
+  const { copy, items, now, open } = useBeasiswa();
+  const c = copy.jadwal;
   const dial = useRef(null);
   const rot = useRef(0);
   const spin = useRef(null);
@@ -76,8 +62,9 @@ export function YearDial() {
   // bulan awal = bulan sekarang (klien)
   useEffect(() => {
     if (now && month === null) {
-      setMonth(now.getMonth());
-      rot.current = -(now.getMonth() * 30 + 15);
+      const current = Number(wibDay(now).slice(5, 7)) - 1;
+      setMonth(current);
+      rot.current = -(current * 30 + 15);
       gsap.set(dial.current, { rotation: rot.current, svgOrigin: `${C} ${C}` });
     }
   }, [now, month]);
@@ -129,16 +116,19 @@ export function YearDial() {
     goMonth(m);
   };
 
-  const rings = useMemo(() => items.map((s, i) => ({ ...s, r: R0 - i * GAP })), [items]);
-  const nowPos = now ? now.getMonth() + (now.getDate() - 1) / new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate() : null;
-  const hovered = rings.find((s) => s.slug === hover);
-  const openIn = month == null ? [] : rings.filter((s) => s.windows.some((w) => inMonth(w, month)));
-  const sorted = [...items].filter((s) => s.window).sort((a, b) => (a.window.state === "buka" ? a.window.close : a.window.open) - (b.window.state === "buka" ? b.window.close : b.window.open));
+  const rows = useMemo(() => items.map((s, i) => ({ ...s, r: R0 - i * GAP, periods: now ? yearWindows(s, now) : [] })), [items, now]);
+  const rings = rows.slice(0, 7);
+  const inner = R0 - Math.max(0, rings.length - 1) * GAP;
+  const [year, monthNumber, day] = now ? wibDay(now).split("-").map(Number) : [];
+  const nowPos = now ? monthNumber - 1 + (day - 1) / new Date(Date.UTC(year, monthNumber, 0)).getUTCDate() : null;
+  const hovered = rows.find((s) => s.slug === hover);
+  const openIn = month == null ? [] : rows.filter((s) => s.periods.some((w) => inMonth(w, month)));
+  const sorted = rows.filter((s) => s.window).sort((a, b) => (a.window.state === "buka" ? a.window.close : a.window.open) - (b.window.state === "buka" ? b.window.close : b.window.open));
 
   return (
     <section id="jadwal" className="relative scroll-mt-24 overflow-hidden bg-navy py-20 text-white md:py-28">
       <Container>
-        <SectionHeader tone="dark" title={["Setahun penuh", "jendela", "pendaftaran"]} body="Tiap cincin satu beasiswa. Putar dial ke bulan yang kamu incar, atau sentuh busurnya untuk melihat tanggal dan sisa harinya." />
+        <SectionHeader tone="dark" title={headingParts(c.title)} body={c.body} />
         <BeasiswaBanner className="mt-8" />
 
         {/* dial — layar lebar */}
@@ -152,7 +142,7 @@ export function YearDial() {
               onPointerUp={onUp}
               onPointerCancel={onUp}
               role="group"
-              aria-label="Dial jendela pendaftaran beasiswa"
+              aria-label={c.dial}
             >
               {/* penanda bulan pilihan */}
               <path d={`M${C - 9} 4h18l-9 12z`} fill="var(--gold)" />
@@ -160,7 +150,7 @@ export function YearDial() {
                 {MONTHS.map((m, i) => {
                   const [x, y] = polar(206, i + 0.5);
                   const [x1, y1] = polar(R0 + 8, i);
-                  const [x2, y2] = polar(R0 - (items.length - 1) * GAP - 8, i);
+                  const [x2, y2] = polar(inner - 8, i);
                   return (
                     <g key={m}>
                       <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="white" strokeOpacity="0.08" />
@@ -180,16 +170,16 @@ export function YearDial() {
                 {rings.map((s) => (
                   <g key={s.slug}>
                     <circle cx={C} cy={C} r={s.r} fill="none" stroke="white" strokeOpacity="0.07" strokeWidth="8" />
-                    {s.windows.map((w, k) => {
-                      const st = stateOf(w, now);
+                    {s.periods.map((w, k) => {
+                      const st = w.active ? "buka" : "nanti";
                       return (
                         <path
                           key={k}
                           data-arc
                           tabIndex={0}
                           role="button"
-                          aria-label={`${s.name}: ${w.open} sampai ${w.close}, ${st === "buka" ? "sedang buka" : "belum buka"}`}
-                          d={arc(s.r, monthPos(w.open), monthPos(w.close) + 1 / 31)}
+                          aria-label={phrase(c.period, { nama: s.name, buka: fmtDate(w.open), tutup: fmtDate(w.close), status: w.active ? c.open : c.upcoming })}
+                          d={arc(s.r, w.from, w.to)}
                           className={cn("bs-arc", `bs-arc-${st}`, hover && hover !== s.slug && "bs-arc-dim", hover === s.slug && "bs-arc-on")}
                           onPointerEnter={() => setHover(s.slug)}
                           onPointerLeave={() => setHover(null)}
@@ -204,7 +194,7 @@ export function YearDial() {
                 ))}
                 {nowPos != null && (
                   <g className="bs-needle">
-                    <line x1={polar(R0 + 10, nowPos)[0]} y1={polar(R0 + 10, nowPos)[1]} x2={polar(R0 - (items.length - 1) * GAP - 10, nowPos)[0]} y2={polar(R0 - (items.length - 1) * GAP - 10, nowPos)[1]} stroke="var(--gold)" strokeWidth="2" strokeLinecap="round" />
+                    <line x1={polar(R0 + 10, nowPos)[0]} y1={polar(R0 + 10, nowPos)[1]} x2={polar(inner - 10, nowPos)[0]} y2={polar(inner - 10, nowPos)[1]} stroke="var(--gold)" strokeWidth="2" strokeLinecap="round" />
                     <circle cx={polar(R0 + 12, nowPos)[0]} cy={polar(R0 + 12, nowPos)[1]} r="4" fill="var(--gold)" />
                   </g>
                 )}
@@ -222,7 +212,7 @@ export function YearDial() {
                       <p className="mt-2 font-serif text-[2.4rem] leading-none text-gold-soft">
                         <RollDays value={hovered.window.days} />
                       </p>
-                      <p className="mt-1 text-[11.5px] text-white/60">hari lagi {hovered.window.state === "buka" ? "ditutup" : "dibuka"}</p>
+                      <p className="mt-1 text-[11.5px] text-white/60">{hovered.window.state === "buka" ? c.closeSoon : c.openSoon}</p>
                       <p className="mt-2 text-[11.5px] text-white/50">
                         {fmtDate(hovered.window.open)} – {fmtDate(hovered.window.close)}
                       </p>
@@ -231,9 +221,9 @@ export function YearDial() {
                 </div>
               ) : (
                 <div>
-                  <span className="kicker block text-[10px] text-gold-soft">{month != null ? MONTHS_LONG[month] : "Memuat"}</span>
+                  <span className="kicker block text-[10px] text-gold-soft">{month != null ? MONTHS_LONG[month] : c.loading}</span>
                   <p className="mt-1 font-serif text-[2.2rem] leading-none">{openIn.length}</p>
-                  <p className="mt-1 text-[12px] text-white/60">jendela terbuka</p>
+                  <p className="mt-1 text-[12px] text-white/60">{c.total}</p>
                 </div>
               )}
             </div>
@@ -241,16 +231,16 @@ export function YearDial() {
 
           <div>
             <div className="flex items-center gap-3">
-              <button type="button" aria-label="Bulan sebelumnya" onClick={() => goMonth((month ?? 0) - 1)} className="bs-dial-btn">
+              <button type="button" aria-label={c.previous} onClick={() => goMonth((month ?? 0) - 1)} className="bs-dial-btn">
                 <svg aria-hidden viewBox="0 0 16 16" className="size-4"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
               <p className="min-w-[9ch] text-center font-serif text-[1.6rem]">{month != null ? MONTHS_LONG[month] : "—"}</p>
-              <button type="button" aria-label="Bulan berikutnya" onClick={() => goMonth((month ?? 0) + 1)} className="bs-dial-btn">
+              <button type="button" aria-label={c.next} onClick={() => goMonth((month ?? 0) + 1)} className="bs-dial-btn">
                 <svg aria-hidden viewBox="0 0 16 16" className="size-4"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
               </button>
             </div>
             <ul className="mt-6 border-b border-white/15">
-              {rings.map((s, i) => {
+              {rows.map((s, i) => {
                 const active = openIn.some((x) => x.slug === s.slug);
                 return (
                   <li key={s.slug} className="border-t border-white/15">
@@ -265,31 +255,32 @@ export function YearDial() {
                     >
                       <span aria-hidden className="tabular w-5 text-[11px] text-white/40">{String(i + 1).padStart(2, "0")}</span>
                       <span className="min-w-0 flex-1 truncate text-[15px]">{s.name}</span>
-                      <span className="shrink-0 text-[12px] text-white/55">{s.windows.map((w) => (w.open.slice(0, 2) === w.close.slice(0, 2) ? MONTHS[w.open.slice(0, 2) - 1] : `${MONTHS[w.open.slice(0, 2) - 1]}–${MONTHS[w.close.slice(0, 2) - 1]}`)).join(" · ")}</span>
-                      {s.window?.state === "buka" && <span className="bs-live" aria-label="sedang buka" />}
+                      <span className="max-w-[40%] truncate text-right text-[12px] text-white/55">{s.periods.length ? s.periods.map(monthRange).join(" · ") : s.window && fmtDate(s.window.open, { day: "numeric", month: "short", year: "numeric" })}</span>
+                      {s.window?.state === "buka" && <span className="bs-live" aria-label={c.open} />}
                     </button>
                   </li>
                 );
               })}
             </ul>
-            <p className="mt-4 text-[12px] text-white/45">Seret dial untuk memutarnya. Garis emas menunjuk hari ini.</p>
+            <p className="mt-4 text-[12px] text-white/55">{sorted.length || rows.some((s) => s.periods.length) ? c.instruction : c.empty}</p>
           </div>
         </div>
 
         {/* ponsel — daftar urut tenggat */}
         <ul className="mt-10 grid gap-3 md:hidden">
+          {now && !sorted.length && <li className="text-sm text-white/70">{c.empty}</li>}
           {sorted.map((s) => (
             <li key={s.slug}>
               <button type="button" onClick={() => open(s.slug)} className="block w-full rounded-lg border border-white/12 bg-white/[0.04] p-4 text-left">
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="font-serif text-[1.1rem] leading-tight">{s.name}</span>
                   <span className="tabular shrink-0 text-[12px] text-gold-soft">
-                    {s.window.state === "buka" ? `tutup ${s.window.days} hr` : `buka ${s.window.days} hr`}
+                    {phrase(s.window.state === "buka" ? c.shortClose : c.shortOpen, { hari: s.window.days })}
                   </span>
                 </span>
                 <span aria-hidden className="mt-3 grid grid-cols-12 gap-0.5">
                   {MONTHS.map((m, i) => (
-                    <span key={m} className={cn("h-1.5 rounded-sm", s.windows.some((w) => inMonth(w, i)) ? "bg-gold" : "bg-white/10")} />
+                    <span key={m} className={cn("h-1.5 rounded-sm", s.periods.some((w) => inMonth(w, i)) ? "bg-gold" : "bg-white/10")} />
                   ))}
                 </span>
                 <span className="mt-2 block text-[11.5px] text-white/55">

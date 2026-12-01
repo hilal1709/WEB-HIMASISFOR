@@ -8,8 +8,9 @@ import { SECTIONS as BOOTCAMP_SECTIONS } from "@/lib/bootcamp-cms/schema";
 
 import { WARTA_SECTIONS } from "@/lib/warta-config";
 import { LAYANAN_SECTIONS } from "@/lib/layanan-cms/schema";
+import { BEASISWA_SECTIONS } from "@/lib/beasiswa-cms/schema";
 
-const STUDIO_SECTIONS = [...JALUR_SECTIONS, ...REGULASI_SECTIONS, ...MAGANG_SECTIONS, ...KONVERSI_SECTIONS, ...BOOTCAMP_SECTIONS, ...WARTA_SECTIONS, ...LAYANAN_SECTIONS];
+const STUDIO_SECTIONS = [...JALUR_SECTIONS, ...REGULASI_SECTIONS, ...MAGANG_SECTIONS, ...KONVERSI_SECTIONS, ...BOOTCAMP_SECTIONS, ...WARTA_SECTIONS, ...LAYANAN_SECTIONS, ...BEASISWA_SECTIONS];
 
 // GET /api/content - Fetch all page content or specific section
 export async function GET(request) {
@@ -92,6 +93,7 @@ export async function PUT(request) {
     if (WARTA_SECTIONS.includes(section)) return NextResponse.json({ error: "Gunakan CMS Warta" }, { status: 403 });
     if (LAYANAN_SECTIONS.includes(section)) return NextResponse.json({ error: "Gunakan CMS Layanan Akademik" }, { status: 403 });
     if (BOOTCAMP_SECTIONS.includes(section)) return NextResponse.json({ error: "Gunakan CMS Bootcamp & Course" }, { status: 403 });
+    if (BEASISWA_SECTIONS.includes(section)) return NextResponse.json({ error: "Gunakan CMS Beasiswa" }, { status: 403 });
 
     if (!section) {
       return NextResponse.json(
@@ -149,6 +151,7 @@ export async function DELETE(request) {
     if (WARTA_SECTIONS.includes(section)) return NextResponse.json({ error: "Gunakan CMS Warta" }, { status: 403 });
     if (LAYANAN_SECTIONS.includes(section)) return NextResponse.json({ error: "Gunakan CMS Layanan Akademik" }, { status: 403 });
     if (BOOTCAMP_SECTIONS.includes(section)) return NextResponse.json({ error: "Gunakan CMS Bootcamp & Course" }, { status: 403 });
+    if (BEASISWA_SECTIONS.includes(section)) return NextResponse.json({ error: "Gunakan CMS Beasiswa" }, { status: 403 });
 
     if (!section) {
       return NextResponse.json(

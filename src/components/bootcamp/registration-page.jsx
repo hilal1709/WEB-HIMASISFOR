@@ -13,7 +13,7 @@ import { MAX_FILES, MAX_UPLOAD_BYTES, validateAnswer, visibleForm } from "@/lib/
 
 const fieldClass = "min-h-11 w-full rounded-md border border-navy/20 bg-white px-3 text-sm text-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon";
 
-function Question({ field, value, files, error, onValue, onFiles, form }) {
+export function RegistrationQuestion({ field, value, files, error, onValue, onFiles, form }) {
   const id = `question-${field.id}`;
   const errorId = `${id}-error`;
   const hintId = `${id}-hint`;
@@ -46,7 +46,7 @@ function Question({ field, value, files, error, onValue, onFiles, form }) {
         }} />
         {files.length > 0 && <ul className="divide-y divide-line text-sm">{files.map((file, index) => <li key={index} className="flex min-h-10 items-center justify-between gap-3 py-1.5">
           <span className="min-w-0 break-all">{file.name}</span>
-          <Button type="button" variant="ghost" size="sm" onClick={() => onFiles(field.id, files.filter((_, i) => i !== index))} aria-label={`Lepas ${file.name}`}>Lepas</Button>
+          <Button type="button" variant="ghost" size="sm" onClick={() => onFiles(field.id, files.filter((_, i) => i !== index))} aria-label={`${form.removeFile ?? "Lepas"} ${file.name}`}>{form.removeFile ?? "Lepas"}</Button>
         </li>)}</ul>}
       </>;
       default: return <Input {...binding} type={field.type} step={field.type === "number" ? "any" : undefined} />;
@@ -177,7 +177,7 @@ export function RegistrationPage({ program, kind, slug, backHref, preview = fals
               {status === "changed" && <Button type="button" variant="outline-navy" className="mt-3" onClick={() => window.location.reload()}>Muat ulang formulir</Button>}
             </div>
             <fieldset className="space-y-7" disabled={status === "sending" || status === "changed"}>
-              {section.questions.map((field) => <Question key={field.id} field={field} value={values[field.id]} files={files[field.id] ?? []} form={form}
+              {section.questions.map((field) => <RegistrationQuestion key={field.id} field={field} value={values[field.id]} files={files[field.id] ?? []} form={form}
                 error={errors[field.id]} onValue={update} onFiles={(key, entries) => { setFiles((all) => ({ ...all, [key]: entries })); setErrors((all) => ({ ...all, [key]: undefined })); }} />)}
               <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
               <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-5">

@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { fmtDate } from "@/lib/beasiswa-content";
+import { headingParts, phrase, phraseParts } from "@/lib/beasiswa-cms/copy";
+import { dateLabel as fmtDate } from "@/lib/beasiswa-cms/schedule";
 import { downloadDeadlinesIcs } from "@/lib/ics";
 import { Container, SceneTitle, ArrowLink } from "@/components/home/shared";
 import { LottieIllustration } from "@/components/media/lottie-illustration";
@@ -18,7 +19,8 @@ const TONES = ["bs-card-navy", "bs-card-cream", "bs-card-gold", "bs-card-white"]
  * Kosong → Lottie dompet + ajakan. Tanpa CTA PMB, tanpa Elvo (Elvo footer sudah dekat).
  */
 export function WalletClosing() {
-  const { wallet, bySlug, setWallet, open } = useBeasiswa();
+  const { copy, assets, wallet, walletLinks, bySlug, setWallet, open, visible: sections } = useBeasiswa();
+  const c = copy.dompet;
   const toast = useToast();
   const reduce = useReducedMotion();
   const [fan, setFan] = useState(false);
@@ -27,18 +29,19 @@ export function WalletClosing() {
   const visible = cards.slice(-5);
 
   const remindAll = () => {
-    const ok = downloadDeadlinesIcs(
-      cards.filter((s) => s.window).map((s) => ({ uid: `beasiswa-${s.slug}`, title: `Tenggat ${s.name}`, date: s.window.close, description: `${s.org} · ${s.window.label}` })),
-      { filename: "tenggat-beasiswa.ics" }
-    );
-    if (ok) toast.success(`${cards.length} tenggat siap masuk kalender`, { description: "Buka berkas .ics; pengingat muncul 3 hari sebelum tiap tenggat." });
-    else toast.warning("Belum ada tanggal pasti", { description: "Tenggat akan muncul setelah prodi mengumumkan periodenya." });
+    const deadlines = cards.filter((s) => s.window).map((s) => ({
+      uid: `beasiswa-${s.slug}`, title: phrase(copy.banner.calendarTitle, { nama: s.name }), date: s.window.close, dateKey: s.window.closeDate,
+      description: [s.org, s.window.label].filter(Boolean).join(" · "),
+    }));
+    const ok = downloadDeadlinesIcs(deadlines, { filename: "tenggat-beasiswa.ics" });
+    if (ok) toast.success(phrase(copy.toast.remindersSaved, { jumlah: deadlines.length }), { appearance: "beasiswa", description: copy.toast.remindersSavedBody });
+    else toast.warning(copy.toast.deadlineMissing, { appearance: "beasiswa", description: copy.toast.deadlineMissingBody });
   };
 
   const emptyAll = () => {
     const prev = wallet;
     setWallet([]);
-    toast.info("Dompet dikosongkan", { action: { label: "Batalkan", onClick: () => setWallet(prev) } });
+    toast.info(copy.toast.walletCleared, { appearance: "beasiswa", action: { label: copy.halaman.undo, onClick: () => setWallet(prev) } });
   };
 
   return (
@@ -54,7 +57,7 @@ export function WalletClosing() {
         >
           <div className="bs-wallet">
             <span aria-hidden className="bs-wallet-back" />
-            <ul aria-label="Isi dompet beasiswa" className="absolute inset-x-[7%] bottom-[34%] top-[6%]">
+            <ul aria-label={c.contents} className="absolute inset-x-[7%] bottom-[34%] top-[6%]">
               <AnimatePresence initial={false}>
                 {visible.map((s, i) => {
                   const n = visible.length;
@@ -84,7 +87,7 @@ export function WalletClosing() {
                           <span className="bs-card-chip" aria-hidden />
                         </span>
                         <span className="mt-auto flex items-end justify-between gap-3 text-[11.5px]">
-                          <span className="opacity-75">{s.window ? `${s.window.state === "buka" ? "Tutup" : "Buka"} ${fmtDate(s.window.state === "buka" ? s.window.close : s.window.open)}` : "Jadwal menyusul"}</span>
+                          <span className="opacity-75">{s.window ? phrase(s.window.state === "buka" ? c.closeDate : c.openDate, { tanggal: fmtDate(s.window.state === "buka" ? s.window.close : s.window.open) }) : c.noSchedule}</span>
                           <span className="tabular font-semibold">{s.coverage}%</span>
                         </span>
                       </button>
@@ -97,33 +100,26 @@ export function WalletClosing() {
               <span className="bs-wallet-stitch" />
               <span className="bs-wallet-clasp" />
             </span>
-            {!cards.length && (
+            {!cards.length && assets.walletArt && (
               <div className="absolute inset-x-0 top-[2%] mx-auto w-[46%]">
-                <LottieIllustration src="/lottie/wallet.json" label="Dompet beasiswa yang masih kosong" fallback={<span className="block aspect-square" />} />
+                <LottieIllustration src={`/lottie/${assets.walletArt}.json`} label={c.emptyArt} fallback={<span className="block aspect-square" />} />
               </div>
             )}
           </div>
-          {cards.length > visible.length && <p className="mt-3 text-center text-[12px] text-text/50">+{cards.length - visible.length} kartu lain di dompet</p>}
+          {cards.length > visible.length && <p className="mt-3 text-center text-[12px] text-text/50">{phrase(c.more, { jumlah: cards.length - visible.length })}</p>}
         </div>
 
         {/* teks */}
         <div>
           <span aria-hidden className="mb-5 block h-[3px] w-10 bg-gold" />
           {/* key: SplitReveal memecah teks sekali, jadi judul dipasang ulang saat dompet berganti kosong ⇄ terisi */}
-          <SceneTitle key={cards.length ? "isi" : "kosong"} title={cards.length ? ["Dompet", "beasiswamu"] : ["Dompetmu masih", "kosong"]} />
+          <SceneTitle key={cards.length ? "isi" : "kosong"} title={headingParts(cards.length ? c.title : c.emptyTitle)} />
           <p aria-live="polite" className="mt-4 max-w-md text-pretty text-[16px] leading-relaxed text-text/65">
-            {cards.length ? (
-              nearest ? (
-                <>
-                  {cards.length} beasiswa tersimpan. Paling dekat: <strong className="font-semibold text-navy">{nearest.name}</strong>,{" "}
-                  {nearest.window.state === "buka" ? `ditutup ${nearest.window.days} hari lagi` : `dibuka ${nearest.window.days} hari lagi`}.
-                </>
-              ) : (
-                `${cards.length} beasiswa tersimpan. Jadwalnya menyusul.`
-              )
-            ) : (
-              "Simpan beasiswa dari rinciannya. Tenggat semua isi dompet bisa kamu masukkan ke kalender sekaligus."
-            )}
+            {nearest ? phraseParts(c.nearest, {
+              jumlah: cards.length,
+              nama: <strong key="nama" className="font-semibold text-navy">{nearest.name}</strong>,
+              waktu: phrase(nearest.window.state === "buka" ? c.nearestClose : c.nearestOpen, { hari: nearest.window.days }),
+            }) : cards.length ? phrase(c.noDeadline, { jumlah: cards.length }) : c.emptyBody}
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
             {cards.length ? (
@@ -133,31 +129,30 @@ export function WalletClosing() {
                   onClick={remindAll}
                   className="group inline-flex h-12 items-center gap-2 rounded-md bg-navy px-6 text-[15px] font-semibold text-white transition-[background-color,transform] duration-300 ease-cinematic hover:bg-navy-deep active:scale-[0.98]"
                 >
-                  Ingatkan semua tenggat
-                  <span className="tabular grid h-7 min-w-7 place-items-center rounded bg-gold px-1.5 text-[12px] font-bold text-navy">{cards.length}</span>
+                  {c.remind}
+                  <span className="tabular grid h-7 min-w-7 place-items-center rounded bg-gold px-1.5 text-[12px] font-bold text-navy">{cards.filter((s) => s.window).length}</span>
                 </button>
                 <button type="button" onClick={emptyAll} className="text-[14px] font-semibold text-maroon">
-                  <span className="u-gold">Kosongkan dompet</span>
+                  <span className="u-gold">{c.clear}</span>
                 </button>
               </>
-            ) : (
+            ) : sections.has("spektrum") && c.select && (
               <button
                 type="button"
                 onClick={() => smoothTo("spektrum")}
                 className="inline-flex h-12 items-center rounded-md bg-maroon px-6 text-[15px] font-semibold text-white transition-[background-color,transform] duration-300 ease-cinematic hover:bg-maroon-deep active:scale-[0.98]"
               >
-                Pilih dari penggaris cakupan
+                {c.select}
               </button>
             )}
           </div>
 
-          <div className="mt-12 border-t border-line pt-6">
-            <p className="kicker text-[11px] text-text/45">Masih ada pertanyaan</p>
+          {walletLinks.length > 0 && <div className="mt-12 border-t border-line pt-6">
+            <p className="kicker text-[11px] text-text/45">{c.links}</p>
             <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-8">
-              <ArrowLink href="/program-kelas">Biaya tiap kelas</ArrowLink>
-              <ArrowLink href="/kontak">Tanya sekretariat prodi</ArrowLink>
+              {walletLinks.map((link) => <ArrowLink key={`${link.href}-${link.label}`} href={link.href}>{link.label}</ArrowLink>)}
             </div>
-          </div>
+          </div>}
         </div>
       </Container>
     </section>

@@ -2,6 +2,7 @@
 import { useLayoutEffect as useEffect, useRef, useState } from "react";
 import { gsap, ScrollTrigger } from "@/lib/scroll";
 import { prefersReducedMotion } from "@/lib/motion";
+import { headingParts, phrase } from "@/lib/beasiswa-cms/copy";
 import { Container, SectionHeader } from "@/components/home/shared";
 import { cn } from "@/lib/utils";
 import { useBeasiswa } from "./beasiswa-provider";
@@ -13,7 +14,8 @@ import { useBeasiswa } from "./beasiswa-provider";
  * catatan tangan di margin kanan menjelaskan artinya. Prosedur tidak ditulis ulang — menaut ke halaman lain.
  */
 export function Obligations() {
-  const { items, open } = useBeasiswa();
+  const { copy, items, obligationsLinks: links, open } = useBeasiswa();
+  const c = copy.kewajiban;
   const withKeep = items.filter((s) => s.keep.length);
   const [slug, setSlug] = useState(withKeep[0]?.slug ?? null);
   const sheet = useRef(null);
@@ -42,25 +44,19 @@ export function Obligations() {
     }, el);
     ScrollTrigger.refresh();
     return () => ctx.revert();
-  }, [slug]);
+  }, [s?.slug, s?.keep]);
 
   if (!s) return null;
-
-  const links = [
-    { href: "/layanan-akademik#layanan-surat-aktif", label: "Minta surat aktif kuliah", note: "Diminta hampir semua beasiswa" },
-    { href: "/layanan-akademik#layanan-rekomendasi", label: "Ajukan surat rekomendasi prodi", note: "Untuk beasiswa mitra & lembaga" },
-    { href: "/regulasi-akademik#simulasi", label: "Hitung IPS yang perlu kamu jaga", note: "Simulator di Regulasi Akademik" },
-  ];
 
   return (
     <section id="kewajiban" className="relative scroll-mt-24 py-20 md:py-28">
       <Container>
         <SectionHeader
-          title={["Diterima itu awal,", "bertahan", "itu kuncinya"]}
-          body="Setiap beasiswa punya syarat selama kamu menerimanya. Baca perjanjiannya sebelum mendaftar, bukan sesudah dananya berhenti."
+          title={headingParts(c.title)}
+          body={c.body}
         />
 
-        <div role="tablist" aria-label="Pilih beasiswa" className="mt-10 flex flex-wrap gap-2">
+        <div role="tablist" aria-label={c.choose} className="mt-10 flex flex-wrap gap-2">
           {withKeep.map((x) => (
             <button
               key={x.slug}
@@ -76,23 +72,23 @@ export function Obligations() {
         </div>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_300px] lg:gap-14">
-          <article ref={sheet} key={s.slug} role="tabpanel" aria-label={`Perjanjian ${s.name}`} className="bs-contract">
+          <article ref={sheet} key={s.slug} role="tabpanel" aria-label={phrase(c.agreementLabel, { nama: s.name })} className="bs-contract">
             <header className="text-center">
-              <span className="kicker block text-[10.5px] text-maroon">Perjanjian penerima beasiswa</span>
+              <span className="kicker block text-[10.5px] text-maroon">{c.agreement}</span>
               <h3 className="mt-2 font-serif text-[clamp(1.5rem,2.6vw,2rem)] leading-tight text-navy">{s.name}</h3>
-              <p className="mt-1 text-[13px] text-text/55">antara {s.org} dan mahasiswa penerima</p>
+              <p className="mt-1 text-[13px] text-text/55">{phrase(c.participants, { penyelenggara: s.org })}</p>
             </header>
             <ol className="mt-8 grid gap-7">
               {s.keep.map((k, i) => (
                 <li key={i} className="grid gap-3 md:grid-cols-[1fr_200px] md:gap-8">
                   <p className="text-[15.5px] leading-[1.9] text-text/80">
-                    <span className="mr-2 font-serif text-maroon">Pasal {i + 1}.</span>
+                    <span className="mr-2 font-serif text-maroon">{phrase(c.article, { nomor: i + 1 })}</span>
                     <span data-mark className="bs-mark">
                       {k.clause}
                     </span>
                   </p>
                   <p data-note className="bs-note">
-                    <span aria-hidden className="mr-1">↳</span>
+                    {k.plain && <span aria-hidden className="mr-1">↳</span>}
                     {k.plain}
                   </p>
                 </li>
@@ -101,7 +97,7 @@ export function Obligations() {
             <footer className="mt-10 grid grid-cols-2 gap-8 border-t border-dashed border-navy/20 pt-6 text-[12px] text-text/50">
               <span>
                 <span className="block h-8 border-b border-navy/30" />
-                Penerima
+                {c.recipient}
               </span>
               <span>
                 <span className="block h-8 border-b border-navy/30" />
@@ -111,7 +107,7 @@ export function Obligations() {
           </article>
 
           <aside className="lg:sticky lg:top-28 lg:self-start">
-            <p className="font-serif text-[1.25rem] leading-snug text-navy">Berkas yang biasanya diminta</p>
+            {s.docs.length > 0 && <p className="font-serif text-[1.25rem] leading-snug text-navy">{c.documents}</p>}
             <ul className="mt-4 grid gap-2.5">
               {s.docs.map((d) => (
                 <li key={d} className="flex gap-3 text-[14px] leading-snug text-text/70">
@@ -121,18 +117,18 @@ export function Obligations() {
               ))}
             </ul>
             <button type="button" onClick={() => open(s.slug)} className="mt-5 text-[14px] font-semibold text-maroon">
-              <span className="u-gold">Buka rincian {s.name}</span>
+              <span className="u-gold">{phrase(c.detail, { nama: s.name })}</span>
             </button>
-            <ul className="mt-10 border-b border-line">
+            {links.length > 0 && <ul className="mt-10 border-b border-line">
               {links.map((l) => (
-                <li key={l.href} className="border-t border-line">
+                <li key={`${l.href}-${l.label}`} className="border-t border-line">
                   <a href={l.href} className="group block py-4">
                     <span className="block text-[15px] font-semibold text-navy transition-transform duration-500 ease-cinematic group-hover:translate-x-1">{l.label}</span>
                     <span className="mt-0.5 block text-[12.5px] text-text/50">{l.note}</span>
                   </a>
                 </li>
               ))}
-            </ul>
+            </ul>}
           </aside>
         </div>
       </Container>

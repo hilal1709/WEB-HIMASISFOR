@@ -175,10 +175,12 @@ model ScholarshipApplication {
   id              Int      @id @default(autoincrement())
   scholarshipSlug String
   scholarshipName String
-  applicantType   String
-  name            String
-  email           String
-  phone           String
+  submissionKey   String?  @unique
+  formRevision    String?
+  applicantType   String?
+  name            String?
+  email           String?
+  phone           String?
   nim             String?
   semester        Int?
   ipk             Float?
@@ -194,10 +196,23 @@ model ScholarshipApplication {
   staffNote       String?  @db.Text
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
+  files           ScholarshipApplicationFile[]
 
   @@index([scholarshipSlug])
   @@index([status])
   @@index([createdAt])
+}
+
+model ScholarshipApplicationFile {
+  id            Int                    @id @default(autoincrement())
+  applicationId Int
+  application   ScholarshipApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  questionKey   String
+  name          String
+  mime          String
+  data          Bytes
+
+  @@index([applicationId])
 }
 
 // Warta SISFOR — berita & artikel (/berita). Isi Markdown, hanya status "terbit" yang tampil publik.

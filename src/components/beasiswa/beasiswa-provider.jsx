@@ -1,6 +1,9 @@
 "use client";
 import { createContext, useCallback, useContext, useLayoutEffect as useEffect, useMemo, useRef, useState } from "react";
-import { PASSPORT_KEY, WALLET_KEY, cleanPassport, evaluate, nextWindow, DEFAULT_PASSPORT } from "@/lib/beasiswa-content";
+import { PASSPORT_KEY, WALLET_KEY } from "@/lib/beasiswa-content";
+import { assess, cleanProfile } from "@/lib/beasiswa-cms/schema";
+import { phrase } from "@/lib/beasiswa-cms/copy";
+import { nextWindow, registrationOpen } from "@/lib/beasiswa-cms/schedule";
 import { prefersReducedMotion } from "@/lib/motion";
 import { useToast } from "@/components/ui/toast";
 import { ScholarshipModal } from "./scholarship-modal";
@@ -43,7 +46,7 @@ const write = (key, v) => {
  * - `now`        : tanggal klien (null saat SSR agar hitung mundur tidak membuat hidrasi meleset)
  * - modal piagam (`open(slug)`); deep link `#beasiswa-<slug>`
  */
-export function BeasiswaProvider({ data, children }) {
+export function BeasiswaProvider({ data, preview, children }) {
   const toast = useToast();
   const [now, setNow] = useState(null);
   const [focus, setFocus] = useState(data.items[0]?.slug ?? null);
@@ -53,44 +56,58 @@ export function BeasiswaProvider({ data, children }) {
   const [modal, setModal] = useState(null);
   const walletRef = useRef(wallet);
   walletRef.current = wallet;
+  const defaultProfile = useMemo(() => cleanProfile(null, data.choices), [data.choices]);
+  const visible = useMemo(() => new Set(data.blocks.filter((block) => block.visible).map((block) => block.key)), [data.blocks]);
 
   useEffect(() => {
-    setNow(new Date());
+    let timer;
+    function tick() {
+      clearTimeout(timer);
+      setNow(new Date());
+      timer = setTimeout(tick, 60_000 - Date.now() % 60_000);
+    }
+    tick();
+    document.addEventListener("visibilitychange", tick);
+    return () => { clearTimeout(timer); document.removeEventListener("visibilitychange", tick); };
+  }, []);
+
+  useEffect(() => {
+    if (preview) return;
     const p = read(PASSPORT_KEY, null);
-    if (p) setPassportState(cleanPassport(p));
+    if (p) setPassportState(cleanProfile(p, data.choices));
     const w = read(WALLET_KEY, []);
     if (Array.isArray(w)) setWalletState(w.filter((s) => data.items.some((it) => it.slug === s)));
-    const id = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(id);
-  }, [data.items]);
+  }, [data.items, data.choices, preview]);
 
-  const items = useMemo(() => data.items.map((s) => ({ ...s, window: nextWindow(s, now) })), [data.items, now]);
+  const items = useMemo(() => data.items.map((s) => {
+    const window = nextWindow(s, now);
+    return { ...s, window, registrationOpen: registrationOpen(s, now, window) };
+  }), [data.items, now]);
   const bySlug = useCallback((slug) => items.find((s) => s.slug === slug) ?? null, [items]);
 
   const results = useMemo(() => {
-    const p = passport ?? DEFAULT_PASSPORT;
-    return Object.fromEntries(items.map((s) => [s.slug, evaluate(s, p)]));
-  }, [items, passport]);
+    return Object.fromEntries(data.items.map((s) => [s.slug, assess(s, passport ?? defaultProfile, data.choices, data.copy.cek)]));
+  }, [data.items, data.choices, data.copy.cek, passport, defaultProfile]);
 
   const setPassport = useCallback((patch) => {
     setPassportState((prev) => {
-      const next = cleanPassport({ ...(prev ?? DEFAULT_PASSPORT), ...patch });
-      write(PASSPORT_KEY, next);
+      const next = cleanProfile({ ...(prev ?? defaultProfile), ...patch }, data.choices);
+      if (!preview) write(PASSPORT_KEY, next);
       return next;
     });
-  }, []);
+  }, [data.choices, defaultProfile, preview]);
   const clearPassport = useCallback(() => {
-    write(PASSPORT_KEY, null);
+    if (!preview) write(PASSPORT_KEY, null);
     setPassportState(null);
-  }, []);
+  }, [preview]);
 
   const setWallet = useCallback((updater) => {
     setWalletState((prev) => {
       const next = typeof updater === "function" ? updater(prev) : updater;
-      write(WALLET_KEY, next);
+      if (!preview) write(WALLET_KEY, next);
       return next;
     });
-  }, []);
+  }, [preview]);
 
   const toggleSave = useCallback(
     (slug) => {
@@ -99,19 +116,21 @@ export function BeasiswaProvider({ data, children }) {
       if (walletRef.current.includes(slug)) {
         const at = walletRef.current.indexOf(slug);
         setWallet((w) => w.filter((x) => x !== slug));
-        toast.info("Dikeluarkan dari dompet", {
+        toast.info(data.copy.toast.removed, {
+          appearance: "beasiswa",
           description: s.name,
-          action: { label: "Batalkan", onClick: () => setWallet((w) => (w.includes(slug) ? w : [...w.slice(0, at), slug, ...w.slice(at)])) },
+          action: { label: data.copy.halaman.undo, onClick: () => setWallet((w) => (w.includes(slug) ? w : [...w.slice(0, at), slug, ...w.slice(at)])) },
         });
       } else {
         setWallet((w) => [...w, slug]);
-        toast.success("Masuk ke dompet beasiswa", {
-          description: s.window ? `${s.name} · ${s.window.state === "buka" ? `tutup ${s.window.days} hari lagi` : `buka ${s.window.days} hari lagi`}` : s.name,
-          action: { label: "Lihat dompet", onClick: () => smoothTo("dompet") },
+        toast.success(data.copy.toast.saved, {
+          appearance: "beasiswa",
+          description: s.window ? phrase(s.window.state === "buka" ? data.copy.toast.savedClose : data.copy.toast.savedOpen, { nama: s.name, hari: s.window.days }) : s.name,
+          action: visible.has("dompet") ? { label: data.copy.toast.viewWallet, onClick: () => smoothTo("dompet") } : undefined,
         });
       }
     },
-    [bySlug, setWallet, toast]
+    [bySlug, data.copy, setWallet, toast, visible]
   );
 
   const open = useCallback((slug) => {
@@ -134,8 +153,8 @@ export function BeasiswaProvider({ data, children }) {
   }, [data.items]);
 
   const value = useMemo(
-    () => ({ ...data, items, now, bySlug, focus, setFocus, threshold, setThreshold, passport, setPassport, clearPassport, results, wallet, setWallet, toggleSave, open }),
-    [data, items, now, bySlug, focus, threshold, passport, setPassport, clearPassport, results, wallet, setWallet, toggleSave, open]
+    () => ({ ...data, items, now, bySlug, focus, setFocus, threshold, setThreshold, passport, defaultProfile, setPassport, clearPassport, results, wallet, setWallet, toggleSave, open, preview, visible }),
+    [data, items, now, bySlug, focus, threshold, passport, defaultProfile, setPassport, clearPassport, results, wallet, setWallet, toggleSave, open, preview, visible]
   );
 
   return (

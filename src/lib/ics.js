@@ -87,13 +87,17 @@ export function downloadDeadlinesIcs(items, { filename = "tenggat.ics", prodid =
   if (!valid.length) return false;
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", `PRODID:-//Sistem Informasi UISI//${prodid}//ID`];
   for (const it of valid) {
-    const next = new Date(it.date.getFullYear(), it.date.getMonth(), it.date.getDate() + 1);
+    const dateKey = /^\d{4}-\d{2}-\d{2}$/.test(it.dateKey) ? it.dateKey : "";
+    const start = dateKey ? dateKey.replaceAll("-", "") : day(it.date);
+    const next = dateKey
+      ? new Date(+new Date(`${dateKey}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10).replaceAll("-", "")
+      : day(new Date(it.date.getFullYear(), it.date.getMonth(), it.date.getDate() + 1));
     lines.push(
       "BEGIN:VEVENT",
-      `UID:${it.uid}-${day(it.date)}@si.uisi.ac.id`,
+      `UID:${it.uid}-${start}@si.uisi.ac.id`,
       `DTSTAMP:${stamp(new Date())}`,
-      `DTSTART;VALUE=DATE:${day(it.date)}`,
-      `DTEND;VALUE=DATE:${day(next)}`,
+      `DTSTART;VALUE=DATE:${start}`,
+      `DTEND;VALUE=DATE:${next}`,
       `SUMMARY:${esc(it.title)}`,
       it.description ? `DESCRIPTION:${esc(it.description)}` : null,
       "BEGIN:VALARM",

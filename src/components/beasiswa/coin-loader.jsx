@@ -1,13 +1,20 @@
 "use client";
-import { useLayoutEffect as useEffect, useRef } from "react";
+import { createContext, useContext, useLayoutEffect as useEffect, useRef } from "react";
 import { animate, createTimeline, stagger } from "animejs";
 import { prefersReducedMotion } from "@/lib/motion";
+import { COPY } from "@/lib/beasiswa-cms/copy";
+
+const LoadingLabel = createContext(COPY.halaman.loading);
+export function BeasiswaLoadingCopy({ label, children }) {
+  return <LoadingLabel.Provider value={label}>{children}</LoadingLabel.Provider>;
+}
 
 /**
  * Loader rute Beasiswa: tiga keping koin "Rp" jatuh bertumpuk satu per satu ke atas alas, lalu garis emas
  * di bawahnya terisi. Berulang. Reduced-motion → tumpukan diam. Bukan spinner (PRODUCT.md).
  */
-export function CoinLoader({ label = "Menghitung beasiswa…" }) {
+export function CoinLoader() {
+  const label = useContext(LoadingLabel);
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;

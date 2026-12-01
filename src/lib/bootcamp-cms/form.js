@@ -153,26 +153,43 @@ export function visibleForm(sections, answers) {
   return result;
 }
 
-export function validateAnswer(field, raw, files = []) {
+export const ANSWER_MESSAGES = {
+  fileRequired: "Unggah berkas untuk pertanyaan ini.",
+  fileCount: "Jumlah berkas melebihi batas.",
+  fileType: "Gunakan berkas PDF, JPG, atau PNG.",
+  fileContents: "Isi berkas tidak sesuai dengan jenisnya.",
+  consentRequired: "Centang persetujuan ini.",
+  answerRequired: "Isi pertanyaan ini.",
+  consentInvalid: "Persetujuan tidak valid.",
+  choiceInvalid: "Pilihan jawaban tidak valid.",
+  textInvalid: "Periksa isi atau panjang jawaban.",
+  emailInvalid: "Tulis alamat email yang valid.",
+  phoneInvalid: "Tulis nomor telepon yang valid.",
+  numberInvalid: "Tulis angka yang valid.",
+  dateInvalid: "Pilih tanggal yang valid.",
+};
+
+export function validateAnswer(field, raw, files = [], messages = ANSWER_MESSAGES) {
+  const message = (key) => messages[key] || ANSWER_MESSAGES[key];
   const empty = raw === undefined || raw === "" || raw === false || Array.isArray(raw) && !raw.length;
   if (field.type === "file") {
-    if (field.required && !files.length) return "Unggah berkas untuk pertanyaan ini.";
-    if (files.length > (field.multiple ? MAX_FILES : 1)) return "Jumlah berkas melebihi batas.";
-    if (files.some((file) => !file.size || !FILE_TYPES.includes(file.type))) return "Gunakan berkas PDF, JPG, atau PNG.";
+    if (field.required && !files.length) return message("fileRequired");
+    if (files.length > (field.multiple ? MAX_FILES : 1)) return message("fileCount");
+    if (files.some((file) => !file.size || !FILE_TYPES.includes(file.type))) return message("fileType");
     return "";
   }
-  if (empty) return field.required ? (field.type === "checkbox" ? "Centang persetujuan ini." : "Isi pertanyaan ini.") : "";
-  if (field.type === "checkbox") return raw === true ? "" : "Persetujuan tidak valid.";
+  if (empty) return field.required ? message(field.type === "checkbox" ? "consentRequired" : "answerRequired") : "";
+  if (field.type === "checkbox") return raw === true ? "" : message("consentInvalid");
   if (field.type === "multiselect") {
-    return Array.isArray(raw) && new Set(raw).size === raw.length && raw.every((id) => field.options.some((option) => option.id === id)) ? "" : "Pilihan jawaban tidak valid.";
+    return Array.isArray(raw) && new Set(raw).size === raw.length && raw.every((id) => field.options.some((option) => option.id === id)) ? "" : message("choiceInvalid");
   }
-  if (typeof raw !== "string" || raw.length > (field.type === "textarea" ? 4000 : 500) || !raw.trim()) return "Periksa isi atau panjang jawaban.";
+  if (typeof raw !== "string" || raw.length > (field.type === "textarea" ? 4000 : 500) || !raw.trim()) return message("textInvalid");
   const value = raw.trim();
-  if (SINGLE_CHOICE.includes(field.type) && !field.options.some((option) => option.id === value)) return "Pilihan jawaban tidak valid.";
-  if (field.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return "Tulis alamat email yang valid.";
-  if (field.type === "tel" && !/^\+?[\d ().-]{8,24}$/.test(value)) return "Tulis nomor telepon yang valid.";
-  if (field.type === "number" && !Number.isFinite(Number(value))) return "Tulis angka yang valid.";
-  if (field.type === "date" && !realDate(value)) return "Pilih tanggal yang valid.";
+  if (SINGLE_CHOICE.includes(field.type) && !field.options.some((option) => option.id === value)) return message("choiceInvalid");
+  if (field.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return message("emailInvalid");
+  if (field.type === "tel" && !/^\+?[\d ().-]{8,24}$/.test(value)) return message("phoneInvalid");
+  if (field.type === "number" && !Number.isFinite(Number(value))) return message("numberInvalid");
+  if (field.type === "date" && !realDate(value)) return message("dateInvalid");
   return "";
 }
 

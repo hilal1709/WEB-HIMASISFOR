@@ -6,6 +6,7 @@ import { signOut } from 'next-auth/react'
 import { BrandLoader } from '@/components/ui/loader'
 import { useToast } from '@/components/ui/toast'
 import { useChannel } from '@/lib/realtime/client'
+import { ADMIN_MODULES } from '@/lib/admin-modules'
 
 export default function AdminLayout({ children }) {
   const [session, setSession] = useState(null)
@@ -92,33 +93,7 @@ export default function AdminLayout({ children }) {
 
   const menuItems = [
     { href: '/admin/dashboard', label: 'Dashboard' },
-    { href: '/admin/layanan-akademik', label: 'CMS Layanan Akademik' },
-    { href: '/admin/kontak', label: 'CMS Kontak' },
-    { href: '/admin/faq', label: 'CMS FAQ' },
-    { href: '/admin/layanan', label: 'Kotak Masuk Layanan' },
-    { href: '/admin/jalur-kelulusan', label: 'CMS Jalur Kelulusan' },
-    { href: '/admin/regulasi-akademik', label: 'CMS Regulasi Akademik' },
-    { href: '/admin/magang', label: 'CMS Magang' },
-    { href: '/admin/konversi-sks', label: 'CMS Konversi SKS' },
-    { href: '/admin/bootcamp', label: 'CMS Bootcamp & Course' },
-    { href: '/admin/course-registrations', label: 'Pendaftar Bootcamp & Course' },
-    { href: '/admin/beasiswa', label: 'CMS Beasiswa' },
-    { href: '/admin/scholarship-applications', label: 'Pendaftar Beasiswa' },
-    { href: '/admin/home', label: 'Studio Beranda' },
-    { href: '/admin/bidang-keahlian', label: 'Konsol Bidang Keahlian' },
-    { href: '/admin/sambutan', label: 'Meja Sambutan Kaprodi' },
-    { href: '/admin/visi-misi', label: 'Ruang Kompas Visi & Misi' },
-    { href: '/admin/struktur', label: 'Studio Bagan Struktur' },
-    { href: '/admin/profil-lulusan', label: 'Galeri Wisuda Profil Lulusan' },
-    { href: '/admin/program-kelas', label: 'Papan Jadwal Program Kelas' },
-    { href: '/admin/dosen', label: 'Ruang Dosen' },
-    { href: '/admin/warta', label: 'Warta (Berita & Agenda)' },
-    { href: '/admin/content', label: 'Konten Web Utama' },
-    { href: '/admin/profile-content', label: 'Konten Halaman Profil' },
-    { href: '/admin/kurikulum', label: 'Kartografer Kurikulum' },
-    { href: '/admin/prestasi', label: 'Ruang Kurator Prestasi' },
-    { href: '/admin/gallery', label: 'Kelola Galeri Prestasi' },
-    { href: '/admin/media', label: 'Upload Media' },
+    ...ADMIN_MODULES,
   ]
 
   const closeMobileMenu = () => {

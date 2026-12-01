@@ -5,12 +5,11 @@ import { SpotlightCard } from "@/components/aceternity/spotlight-card";
 import { Skeleton } from "@/components/ui/loader";
 import { cn } from "@/lib/utils";
 
-/** Empat angka utama. Tiap kartu membuka modal ringkasan lewat `onOpen(key)`. */
+/** Angka utama. Tiap kartu membuka modal ringkasan lewat `onOpen(key)`. */
 export const STAT_DEFS = [
   { key: "requests", label: "Pengajuan menunggu", note: "tersebar di seluruh layanan akademik", value: (c) => c.requestsPending },
   { key: "posts", label: "Warta terbit", note: (c) => `${c.postsDraft} lainnya masih berupa draf`, value: (c) => c.postsPublished },
   { key: "achievements", label: "Prestasi tercatat", note: "dosen dan mahasiswa", value: (c) => c.achievements },
-  { key: "gallery", label: "Foto galeri aktif", note: "tampil di halaman prestasi", value: (c) => c.gallery },
 ];
 
 function AnimatedNumber({ value }) {
@@ -28,7 +27,7 @@ function AnimatedNumber({ value }) {
 
 export function StatRail({ counts, loading, onOpen }) {
   return (
-    <section data-aos="fade-up" data-aos-delay="80" aria-label="Ringkasan angka" className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+    <section data-aos="fade-up" data-aos-delay="80" aria-label="Ringkasan angka" className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:gap-4">
       {STAT_DEFS.map((s) => {
         const value = counts ? s.value(counts) : 0;
         const note = typeof s.note === "function" ? (counts ? s.note(counts) : "") : s.note;

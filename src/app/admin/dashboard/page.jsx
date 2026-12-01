@@ -113,16 +113,10 @@ export default function DashboardPage() {
           title: plural(counts?.achievements ?? 0, 'prestasi tercatat'),
           description: 'Mencakup peraih dari kalangan dosen dan mahasiswa.',
           items: [],
-          link: { href: '/admin/achievements', label: 'Kelola prestasi' },
+          link: { href: '/admin/prestasi', label: 'Kelola prestasi' },
         }
       default:
-        return {
-          kicker: 'Galeri',
-          title: plural(counts?.gallery ?? 0, 'foto aktif'),
-          description: 'Foto yang ditampilkan di halaman prestasi.',
-          items: [],
-          link: { href: '/admin/gallery', label: 'Kelola galeri' },
-        }
+        return { items: [], hasList: false, title: '', description: '', link: null, kicker: '' }
     }
   }, [modal, data, counts, pendingCount, pendingRequests, draftCount])
 
@@ -162,24 +156,23 @@ export default function DashboardPage() {
 
         <StatRail counts={counts} loading={loading} onOpen={(key) => setModal({ kind: 'stat', key })} />
 
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-12">
-          <section id="antrean" aria-labelledby="antrean-judul" className="scroll-mt-28 min-w-0" data-aos="fade-up">
-            <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-navy/10 pb-3">
-              <h2 id="antrean-judul" className="font-serif text-2xl text-navy">Antrean pengajuan</h2>
-              <span className="text-xs text-text/55">5 terbaru</span>
-            </div>
-            <InboxTimeline rows={requests} loading={loading} onSelect={(r) => setModal({ kind: 'request', index: requests.findIndex((x) => x.id === r.id) })} />
-          </section>
-
-          <section aria-labelledby="pintasan-judul" className="min-w-0 lg:pt-1" data-aos="fade-up" data-aos-delay="120">
-            <div className="mb-5 border-b border-navy/10 pb-3">
-              <h2 id="pintasan-judul" className="font-serif text-2xl text-navy">Pintasan kerja</h2>
-            </div>
-            <QuickDesk />
-          </section>
-        </div>
+        <section id="antrean" aria-labelledby="antrean-judul" className="scroll-mt-28 min-w-0" data-aos="fade-up">
+          <div className="mb-5 flex items-baseline justify-between gap-4 border-b border-navy/10 pb-3">
+            <h2 id="antrean-judul" className="font-serif text-2xl text-navy">Antrean pengajuan</h2>
+            <span className="text-xs text-text/55">5 terbaru</span>
+          </div>
+          <InboxTimeline rows={requests} loading={loading} onSelect={(r) => setModal({ kind: 'request', index: requests.findIndex((x) => x.id === r.id) })} />
+        </section>
 
         <AgendaDesk events={data?.upcomingEvents} posts={data?.recentPosts} loading={loading} />
+
+        <section aria-labelledby="pintasan-judul" data-aos="fade-up">
+          <div className="mb-5">
+            <h2 id="pintasan-judul" className="font-serif text-2xl text-navy">Modul CMS</h2>
+            <p className="mt-2 text-sm text-text/60">Pilih modul untuk mulai mengelola konten dan layanan.</p>
+          </div>
+          <QuickDesk />
+        </section>
       </div>
 
       <DetailModal

@@ -72,17 +72,17 @@ export function HeadingStyle({ value, children }) {
   return <HeadingCtx.Provider value={value}>{children}</HeadingCtx.Provider>;
 }
 
-function SectionBody({ body, tone, className }) {
+function SectionBody({ body, tone, className, animate = true }) {
   if (!body) return null;
   return (
-    <p data-aos="fade-up" data-aos-delay="100" className={cn("text-pretty text-[16.5px] leading-relaxed", tone === "light" ? "text-text/65" : "text-white/70", className)}>
+    <p data-aos={animate ? "fade-up" : undefined} data-aos-delay="100" className={cn("text-pretty text-[16.5px] leading-relaxed", tone === "light" ? "text-text/65" : "text-white/70", className)}>
       {body}
     </p>
   );
 }
 
 /** Header section: judul + deskripsi (+ aksi). Tampilannya mengikuti `HeadingStyle` halaman. */
-export function SectionHeader({ title, body, tone = "light", align = "left", size, action, className, variant, catalogLabel = "Laci" }) {
+export function SectionHeader({ title, body, tone = "light", align = "left", size, action, className, variant, catalogLabel = "Laci", animate = true }) {
   const ctx = useContext(HeadingCtx);
   const v = align === "center" ? "centered" : variant ?? ctx;
   const light = tone === "light";
@@ -179,8 +179,8 @@ export function SectionHeader({ title, body, tone = "light", align = "left", siz
             )}
           />
           <div>
-            <SceneTitle title={title} tone={tone} size={size} />
-            <SectionBody body={body} tone={tone} className="mt-4" />
+            <SceneTitle title={title} tone={tone} size={size} trigger={animate ? "scroll" : "none"} />
+            <SectionBody body={body} tone={tone} className="mt-4" animate={animate} />
           </div>
         </div>
         {act}

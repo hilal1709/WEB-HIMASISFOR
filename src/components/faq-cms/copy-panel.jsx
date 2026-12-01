@@ -74,7 +74,7 @@ export function FaqCopyPanel({ open, onClose, onRestoreFocus, value, change, act
             {group === "ask" && <>
               {toggle("showAsk", "Tampilkan ajakan menulis pertanyaan")}
               {setting("contactHref", "Tautan tujuan umum setelah menyalin")}
-              {setting("defaultDesk", "Meja tujuan umum", desks.map(({ key, name }) => [key, name]))}
+              {setting("defaultDesk", "Meja tujuan umum", [["", "Kontak umum"], ...desks.map(({ key, name }) => [key, name])])}
               {setting("contactName", "Nama tujuan umum (opsional)")}
               {setting("contactDescription", "Keterangan tujuan umum (opsional)")}
             </>}

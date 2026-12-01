@@ -1,30 +1,11 @@
-import { PMB_URL, FOOTER } from "@/lib/home-content";
-import { CONTACT } from "@/lib/layanan-content";
-
-/**
- * Konten halaman Kontak (`/kontak`) — konsep "kantor pos & papan sambung".
- * Tidak ada backend: surat disusun di browser lalu dibuka lewat email (mailto) atau WhatsApp (wa.me).
- * Bila kanal resmi belum diisi, surat hanya bisa disalin.
- *
- * CMS `PageContent` section `kontak` (Admin › Konten › Kontak):
- *   data.intro          → paragraf hero
- *   data.email          → email resmi prodi        (kosong → pakai `layanan-akademik` data.contact.email)
- *   data.whatsapp       → nomor WhatsApp resmi      (kosong → pakai `layanan-akademik` data.contact.whatsapp)
- *   data.desks[]        → ditimpa per `key` { name, handles }; mengisi `handles` menghapus tanda contoh
- * Ruang & gedung sekretariat diambil dari CMS Layanan Akademik agar satu sumber.
- */
+import { PMB_URL, FOOTER } from "./home-content.js";
+import { fillKontak } from "./kontak-cms/copy.js";
 
 export const CURTAIN_KEY = "sisfor:curtain:kontak";
 export const BANNER_KEY = "sisfor:banner:kontak";
 export const DRAFT_KEY = "sisfor:kontak:draf";
 
-export const INTRO = {
-  body: "Pilih urusanmu, tulis suratnya di sini, lalu kirim lewat email atau WhatsApp. Tidak perlu menebak harus menghubungi siapa.",
-};
-
 export const MAP_QUERY = "Universitas Internasional Semen Indonesia";
-export const MAP_EMBED = `https://www.google.com/maps?q=${encodeURIComponent(MAP_QUERY)}&output=embed`;
-export const MAP_ROUTE = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(MAP_QUERY)}`;
 export const ADDRESS = FOOTER.address;
 
 /** Meja tujuan di papan sambung. */
@@ -48,16 +29,6 @@ export const ROLES = ["Calon mahasiswa", "Orang tua / wali", "Mahasiswa", "Alumn
 
 export const LIMITS = { name: 80, message: 1200, minMessage: 20 };
 
-const str = (v) => (typeof v === "string" ? v.trim() : "");
-const parse = (v) => {
-  if (!v) return {};
-  try {
-    return typeof v === "string" ? JSON.parse(v) : v;
-  } catch {
-    return {};
-  }
-};
-
 /** Nomor WA → format internasional tanpa "+" (08xx → 628xx). */
 export const waNumber = (v) => {
   const d = String(v ?? "").replace(/\D/g, "");
@@ -65,45 +36,23 @@ export const waNumber = (v) => {
   return d.startsWith("0") ? `62${d.slice(1)}` : d;
 };
 
-export function mergeKontak(row, fallback = CONTACT) {
-  const data = parse(row?.data);
-  const overrides = Array.isArray(data.desks) ? data.desks : [];
-  const desks = DESKS.map((d) => {
-    const o = overrides.find((x) => x?.key === d.key);
-    if (!o) return d;
-    return { ...d, name: str(o.name) || d.name, handles: str(o.handles) || d.handles, sample: !str(o.handles) && d.sample };
-  });
-  return {
-    intro: { body: str(data.intro) || str(row?.content) || INTRO.body },
-    channels: {
-      email: str(data.email) || fallback.email || "",
-      whatsapp: waNumber(str(data.whatsapp) || fallback.whatsapp),
-    },
-    office: { room: fallback.room, building: fallback.building, sample: fallback.sample },
-    desks,
-    topics: TOPICS,
-  };
-}
-
-export const deskOf = (key, desks = DESKS) => desks.find((d) => d.key === key) ?? desks[0];
+export const deskOf = (key, desks) => desks.find((d) => d.key === key);
 
 /** Menyusun isi surat (teks polos) — dipakai untuk mailto, WhatsApp, dan salin. */
-export function composeLetter({ desk, topic, name, role, email, message, date }) {
-  const tgl = (date ?? new Date()).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
-  return [
-    `Gresik, ${tgl}`,
-    "",
-    `Kepada Yth. ${desk.name}`,
-    "Program Studi Sistem Informasi UISI",
-    "",
-    `Perihal: ${topic.label}`,
-    "",
-    message.trim(),
-    "",
-    "Hormat saya,",
-    name.trim(),
-    [role, email.trim()].filter(Boolean).join(" · "),
-  ].join("\n");
+export function letterDate(copy, date) {
+  const formatted = date.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  return fillKontak(copy.date, { date: formatted });
 }
 
-export const letterSubject = (topic) => `[Kontak Sisfor] ${topic.label}`;
+export function composeLetter({ copy, desk, topic, name, role, email, message, date }) {
+  const sender = name.trim();
+  const replyEmail = email.trim();
+  return fillKontak(copy.body, {
+    dateLine: letterDate(copy, date), salutation: copy.salutation, desk: desk.name,
+    institution: copy.institution, subjectLabel: copy.subjectLabel, topic: topic.label,
+    message: message.trim(), closing: copy.closing, name: sender, role, email: replyEmail,
+    reply: [role, replyEmail].filter(Boolean).join(" · "),
+  }).trimEnd();
+}
+
+export const letterSubject = (copy, topic) => fillKontak(copy.subject, { topic: topic.label });

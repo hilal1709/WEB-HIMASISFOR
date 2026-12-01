@@ -13,12 +13,13 @@ export function smoothTo(id) {
  * State bersama halaman Kontak: topik yang "disambung" di papan sambung (`topicKey`) mengisi
  * "Kepada Yth." dan perihal surat. `pick(key, { scroll })` dipakai papan sambung maupun formulir.
  */
-export function KontakProvider({ data, children }) {
-  const [topicKey, setTopicKey] = useState(null);
+export function KontakProvider({ data, preview, canvas, children }) {
+  const [selection, setSelection] = useState(null);
+  const topicKey = data.topics.some(({ key }) => key === selection) ? selection : null;
   const pick = useCallback((key, { scroll = false } = {}) => {
-    setTopicKey(key);
+    setSelection(key);
     if (scroll) requestAnimationFrame(() => smoothTo("surat"));
   }, []);
   const hasChannel = Boolean(data.channels.email || data.channels.whatsapp);
-  return <Ctx.Provider value={{ ...data, topicKey, pick, hasChannel }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ ...data, topicKey, pick, hasChannel, preview, canvas }}>{children}</Ctx.Provider>;
 }

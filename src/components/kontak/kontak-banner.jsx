@@ -1,42 +1,36 @@
 "use client";
 import { useEffect, useState } from "react";
 import { BANNER_KEY } from "@/lib/kontak-content";
+import { fillKontak } from "@/lib/kontak-cms/copy";
 import { Banner } from "@/components/ui/banner";
 import { useKontak } from "./kontak-provider";
 
-/** Muncul hanya selama email & WhatsApp resmi belum diisi di CMS. Ditutup → hilang selama sesi. */
 export function KontakBanner({ className }) {
-  const { hasChannel, office } = useKontak();
-  const [show, setShow] = useState(false);
+  const { hasChannel, office, banner, preview, copy: { banner: text } } = useKontak();
+  const key = `${BANNER_KEY}:${text.title}:${text.body}`;
+  const [dismissed, setDismissed] = useState(null);
 
   useEffect(() => {
-    let hidden = false;
     try {
-      hidden = sessionStorage.getItem(BANNER_KEY) === "1";
+      if (!preview && sessionStorage.getItem(key) === "1") setDismissed(key);
     } catch {}
-    setShow(!hidden);
-  }, []);
+  }, [key, preview]);
 
-  if (hasChannel || !show) return null;
+  if (banner.mode === "off" || (banner.mode === "missing" && hasChannel) || (banner.dismissible && dismissed === key)) return null;
+  if (!text.title && !text.body) return null;
+
+  const dismiss = () => {
+    setDismissed(key);
+    try {
+      if (!preview) sessionStorage.setItem(key, "1");
+    } catch {}
+  };
 
   return (
-    <div className={className}>
-      <div
-        data-aos="fade-up"
-        onClickCapture={(e) => {
-          if (e.target.closest?.('[aria-label="Tutup banner"]')) {
-            try {
-              sessionStorage.setItem(BANNER_KEY, "1");
-            } catch {}
-          }
-        }}
-      >
-        <Banner variant="brand" dismissible title="Email & WhatsApp resmi prodi segera diumumkan">
-          <span>
-            Suratmu tetap bisa disusun dan disalin di sini, lalu diserahkan langsung ke {office.room}, {office.building}.
-          </span>
-        </Banner>
-      </div>
+    <div className={className} data-aos={preview ? undefined : "fade-up"}>
+      <Banner key={key} variant="brand" dismissible={banner.dismissible} onDismiss={dismiss} dismissLabel={text.dismiss} title={text.title}>
+        {fillKontak(text.body, { office: [office.room, office.building].filter(Boolean).join(", "), room: office.room, building: office.building })}
+      </Banner>
     </div>
   );
 }

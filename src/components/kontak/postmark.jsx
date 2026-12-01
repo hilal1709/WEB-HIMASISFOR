@@ -3,7 +3,7 @@ import { useId } from "react";
 import { cn } from "@/lib/utils";
 
 /** Cap pos bulat dengan teks melingkar. `spin` = berputar pelan (dimatikan saat reduced motion). */
-export function Postmark({ text = "SISTEM INFORMASI · UISI · GRESIK · ", center = "61122", className, spin = false, tone = "maroon" }) {
+export function Postmark({ text, center, className, spin = false, tone = "maroon" }) {
   const color = tone === "maroon" ? "var(--maroon)" : tone === "gold" ? "var(--gold-soft)" : "var(--navy)";
   const id = `kt-ring-${useId().replace(/:/g, "")}`;
   return (

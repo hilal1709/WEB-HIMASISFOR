@@ -95,6 +95,7 @@ function normalizeItems(items, path, limit, read, id = "key") {
 const named = (item, at) => ({ label: text(item.label, `${at}.label`) });
 const titledLink = (item, at) => ({ ...named(item, at), href: hrefText(item.href, `${at}.href`) });
 const choice = (value, options, path) => options.includes(value) ? value : fail(path, "Pilihan tidak valid.");
+const deskKey = (value, path) => !value || validKey(value) ? value || "" : fail(path, "Pilih meja Kontak yang valid.");
 const optionalHref = (href, path) => {
   if (href && !faqHref(href)) fail(path, "Gunakan tautan halaman, jangkar, atau URL HTTP(S) yang valid.");
 };
@@ -175,7 +176,7 @@ export function validateFaq(input, { publish = false } = {}) {
   settings.heroPose = choice(input.settings.heroPose, ["", ...FAQ_POSES], "settings.heroPose");
   settings.closingPose = choice(input.settings.closingPose, ["", ...FAQ_POSES], "settings.closingPose");
   settings.emptyIllustration = choice(input.settings.emptyIllustration, ["", ...FAQ_ILLUSTRATIONS], "settings.emptyIllustration");
-  settings.defaultDesk = choice(input.settings.defaultDesk, ["pmb", "sekretariat", "kaprodi", "humas"], "settings.defaultDesk");
+  settings.defaultDesk = deskKey(input.settings.defaultDesk, "settings.defaultDesk");
   settings.contactHref = hrefText(input.settings.contactHref, "settings.contactHref");
   settings.contactName = text(input.settings.contactName, "settings.contactName");
   settings.contactDescription = text(input.settings.contactDescription, "settings.contactDescription");
@@ -191,7 +192,7 @@ export function validateFaq(input, { publish = false } = {}) {
   const drawers = normalizeItems(input.drawers, "drawers", 60, (item, at) => ({
     ...named(item, at),
     code: text(item.code, `${at}.code`, 20),
-    desk: choice(item.desk, ["", "pmb", "sekretariat", "kaprodi", "humas"], `${at}.desk`),
+    desk: deskKey(item.desk, `${at}.desk`),
     hidden: item.hidden === true,
     contactHref: hrefText(item.contactHref, `${at}.contactHref`),
     contactName: text(item.contactName, `${at}.contactName`),
@@ -240,6 +241,7 @@ export function resolveFaq(value) {
   }));
   return {
     ...value,
+    copy: { ...value.copy, ask: { generalDesk: initialFaqCopy().ask.generalDesk, ...value.copy.ask } },
     settings: { ...value.settings, contactHref: faqHref(value.settings.contactHref) },
     banner: { ...value.banner, action: value.banner.action.label && faqHref(value.banner.action.href) ? value.banner.action : null },
     breadcrumbs, references, hints, drawers, cards,

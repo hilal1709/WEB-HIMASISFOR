@@ -57,10 +57,12 @@ export function AskModal() {
   }, [ask, drawers]);
 
   const d = drawers.find((x) => x.key === drawer) ?? drawers[0];
-  const desk = desks.find((x) => x.key === (d?.desk || settings.defaultDesk)) ?? desks[0];
-  const name = d?.contactName || (!d?.desk ? settings.contactName : "") || desk?.name || "";
-  const handles = d?.contactDescription || (!d?.desk ? settings.contactDescription : "") || desk?.handles || "";
-  const href = d?.contactHref || settings.contactHref;
+  const key = d?.desk || settings.defaultDesk;
+  const desk = desks.find((item) => item.key === key);
+  const missingDesk = key && !desk;
+  const name = (!missingDesk && d?.contactName) || ((!d?.desk || missingDesk) && settings.contactName) || desk?.name || copy.generalDesk;
+  const handles = (!missingDesk && d?.contactDescription) || ((!d?.desk || missingDesk) && settings.contactDescription) || desk?.handles;
+  const href = missingDesk ? "/kontak" : d?.contactHref || settings.contactHref;
   const left = ASK_MAX - text.length;
 
   const submit = async (e) => {

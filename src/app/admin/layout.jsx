@@ -69,7 +69,7 @@ export default function AdminLayout({ children }) {
     }
   }
 
-  if (pathname === '/admin/login' || pathname === '/admin/jalur-kelulusan/pratinjau' || pathname === '/admin/regulasi-akademik/pratinjau' || pathname === '/admin/magang/pratinjau' || pathname === '/admin/konversi-sks/pratinjau' || pathname === '/admin/bootcamp/pratinjau' || pathname === '/admin/warta/pratinjau' || pathname === '/admin/layanan-akademik' || pathname === '/admin/layanan-akademik/pratinjau' || pathname === '/admin/beasiswa/pratinjau' || pathname === '/admin/faq/pratinjau') {
+  if (pathname === '/admin/login' || pathname === '/admin/jalur-kelulusan/pratinjau' || pathname === '/admin/regulasi-akademik/pratinjau' || pathname === '/admin/magang/pratinjau' || pathname === '/admin/konversi-sks/pratinjau' || pathname === '/admin/bootcamp/pratinjau' || pathname === '/admin/warta/pratinjau' || pathname === '/admin/layanan-akademik' || pathname === '/admin/layanan-akademik/pratinjau' || pathname === '/admin/beasiswa/pratinjau' || pathname === '/admin/faq/pratinjau' || pathname === '/admin/kontak/pratinjau') {
     return children
   }
 
@@ -86,13 +86,14 @@ export default function AdminLayout({ children }) {
   }
 
   // Studio penuh memakai kanvas sendiri tanpa chrome admin.
-  if (pathname === '/admin/home' || pathname === '/admin/sambutan' || pathname === '/admin/bidang-keahlian' || pathname === '/admin/visi-misi' || pathname === '/admin/struktur' || pathname === '/admin/profil-lulusan' || pathname === '/admin/program-kelas' || pathname === '/admin/dosen' || pathname === '/admin/prestasi' || pathname === '/admin/kurikulum' || pathname === '/admin/jalur-kelulusan' || pathname === '/admin/regulasi-akademik' || pathname === '/admin/magang' || pathname === '/admin/konversi-sks') {
+  if (pathname === '/admin/home' || pathname === '/admin/sambutan' || pathname === '/admin/bidang-keahlian' || pathname === '/admin/visi-misi' || pathname === '/admin/struktur' || pathname === '/admin/profil-lulusan' || pathname === '/admin/program-kelas' || pathname === '/admin/dosen' || pathname === '/admin/prestasi' || pathname === '/admin/kurikulum' || pathname === '/admin/jalur-kelulusan' || pathname === '/admin/regulasi-akademik' || pathname === '/admin/magang' || pathname === '/admin/konversi-sks' || pathname === '/admin/kontak') {
     return children
   }
 
   const menuItems = [
     { href: '/admin/dashboard', label: 'Dashboard' },
     { href: '/admin/layanan-akademik', label: 'CMS Layanan Akademik' },
+    { href: '/admin/kontak', label: 'CMS Kontak' },
     { href: '/admin/faq', label: 'CMS FAQ' },
     { href: '/admin/layanan', label: 'Kotak Masuk Layanan' },
     { href: '/admin/jalur-kelulusan', label: 'CMS Jalur Kelulusan' },

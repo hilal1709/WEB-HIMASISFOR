@@ -2,6 +2,15 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { faqHref, initialFaq, resolveFaq, validateFaq } from "./schema.js";
 
+test("accepts new contact desk keys and the general contact option", () => {
+  const value = initialFaq();
+  value.settings.defaultDesk = "";
+  value.drawers[0].desk = "meja-layanan-kampus";
+  const saved = validateFaq(value, { publish: true });
+  assert.equal(saved.settings.defaultDesk, "");
+  assert.equal(saved.drawers[0].desk, "meja-layanan-kampus");
+});
+
 test("imports the old introduction, question overrides, and extra links with stable slugs", () => {
   const value = initialFaq({
     content: "Pengantar baru format lama yang sudah dipakai di halaman publik.",

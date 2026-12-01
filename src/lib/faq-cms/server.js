@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { cache } from "react";
 import { Prisma } from "@prisma/client";
 import prisma from "@/lib/prisma";
-import { mergeKontak } from "@/lib/kontak-content";
+import { readKontakConfig } from "@/lib/kontak-cms/server";
 import { DRAFT, FAQ_SECTIONS, LEGACY, LIVE, initialFaq, resolveFaq, validateFaq } from "./schema";
 
 export class FaqConflict extends Error {}
@@ -40,13 +40,8 @@ export const readPublishedFaq = cache(async () => {
 });
 
 export const readFaqDesks = cache(async () => {
-  try {
-    const row = await prisma.pageContent.findUnique({ where: { section: "kontak" } });
-    return mergeKontak(row?.isActive ? row : null).desks;
-  } catch (error) {
-    console.warn("[faq-cms] kontak", error.code ?? error.name);
-    return mergeKontak(null).desks;
-  }
+  const { desks } = await readKontakConfig();
+  return desks.filter(({ name, hidden }) => name && !hidden);
 });
 
 export async function readFaqSnapshot() {

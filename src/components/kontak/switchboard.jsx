@@ -3,6 +3,7 @@ import { useCallback, useLayoutEffect as useEffect, useLayoutEffect, useRef, use
 import { gsap } from "@/lib/scroll";
 import { prefersReducedMotion } from "@/lib/motion";
 import { deskOf } from "@/lib/kontak-content";
+import { fillKontak } from "@/lib/kontak-cms/copy";
 import { Container, PlaceholderTag, SectionHeader } from "@/components/home/shared";
 import { cn } from "@/lib/utils";
 import { useKontak } from "./kontak-provider";
@@ -21,7 +22,7 @@ const cablePath = (a, b, sag) => {
  * dengan sapuan mask. Pilihan ikut mengisi "Kepada Yth." pada surat. Keyboard: panah atas/bawah (radiogroup).
  */
 export function Switchboard() {
-  const { topics, desks, topicKey, pick } = useKontak();
+  const { topics, desks, topicKey, pick, show, preview, copy: { switchboard: text, office } } = useKontak();
   const board = useRef(null);
   const cable = useRef(null);
   const plug = useRef(null);
@@ -31,6 +32,7 @@ export function Switchboard() {
   const [wide, setWide] = useState(false);
 
   const topic = topics.find((t) => t.key === topicKey) ?? null;
+  const activeTopicKey = topic?.key;
   const desk = topic ? deskOf(topic.desk, desks) : null;
 
   useEffect(() => {
@@ -81,7 +83,7 @@ export function Switchboard() {
       .to(plug.current, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(3)" }, "-=0.12")
       .to(state, { sag: finalSag, duration: 1.1, ease: "elastic.out(1, 0.35)", onUpdate: () => place(state.sag) }, "<");
     return () => tl.kill();
-  }, [topic?.key, wide, ends]);
+  }, [activeTopicKey, wide, ends, topics, desks]);
 
   // posisi ulang saat ukuran berubah
   useEffect(() => {
@@ -99,9 +101,9 @@ export function Switchboard() {
 
   // sapuan rincian meja
   useEffect(() => {
-    if (!detail.current || !topic || prefersReducedMotion()) return;
+    if (!detail.current || !activeTopicKey || prefersReducedMotion()) return;
     gsap.fromTo(detail.current, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.7, ease: "expo.inOut" });
-  }, [topic?.key]);
+  }, [activeTopicKey]);
 
   const onKey = (e, i) => {
     const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
@@ -115,15 +117,15 @@ export function Switchboard() {
   return (
     <section id="papan-sambung" className="scroll-mt-24 py-16 md:py-24">
       <Container>
-        <SectionHeader title={["Sambungkan ke", "meja", "yang tepat"]} body="Setiap urusan punya penanggung jawab. Pilih topikmu, kabelnya kami sambungkan." />
+        <SectionHeader title={[text.title, text.accent, text.tail]} body={text.intro} animate={!preview} />
 
-        <div ref={board} data-aos="fade-up" className="relative mt-10 overflow-hidden rounded-[10px] bg-navy p-5 text-white md:mt-14 md:p-10">
+        <div ref={board} data-aos={preview ? undefined : "fade-up"} className="relative mt-10 overflow-hidden rounded-[10px] bg-navy p-5 text-white md:mt-14 md:p-10">
           <div aria-hidden className="kt-holes pointer-events-none absolute inset-0 opacity-[0.07]" />
 
           <div className="relative grid gap-8 md:grid-cols-[1fr_minmax(80px,0.5fr)_1fr] md:gap-0">
             {/* colokan topik */}
-            <div role="radiogroup" aria-label="Topik pesan" className="flex flex-col gap-2.5">
-              <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-gold-soft/80">Topik</p>
+            <div role="radiogroup" aria-label={text.topicsLabel} className="flex flex-col gap-2.5">
+              <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-gold-soft/80">{text.topics}</p>
               {topics.map((t, i) => {
                 const on = t.key === topicKey;
                 return (
@@ -158,7 +160,7 @@ export function Switchboard() {
 
             {/* meja tujuan */}
             <div className="flex flex-col gap-2.5">
-              <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-gold-soft/80">Meja tujuan</p>
+              <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.2em] text-gold-soft/80">{text.desks}</p>
               {desks.map((d) => {
                 const lit = desk?.key === d.key;
                 return (
@@ -194,10 +196,10 @@ export function Switchboard() {
                   {/* kabel vertikal pengganti di layar kecil */}
                   <span aria-hidden className="mb-4 block h-6 w-[3px] origin-top animate-[kt-drop_0.5s_cubic-bezier(0.34,1.56,0.64,1)_both] rounded bg-gold md:hidden" />
                   <p className="font-serif text-[clamp(1.35rem,2.2vw,1.75rem)] leading-snug">
-                    Tersambung ke <em className="italic text-gold-soft">{desk.name}</em>
+                    {text.connected} <em className="italic text-gold-soft">{desk.name}</em>
                   </p>
-                  <p className="mt-2 max-w-xl text-[15px] text-white/65">Menangani: {desk.handles}.</p>
-                  {desk.sample && <PlaceholderTag tone="dark" className="mt-3" />}
+                  {desk.handles && text.handles && <p className="mt-2 max-w-xl text-[15px] text-white/65">{fillKontak(text.handles, { handles: desk.handles })}</p>}
+                  {desk.sample && office.sample && <PlaceholderTag tone="dark" className="mt-3">{office.sample}</PlaceholderTag>}
                 </div>
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
                   {topic.link && (
@@ -209,17 +211,17 @@ export function Switchboard() {
                       {topic.link.label}
                     </a>
                   )}
-                  <button
+                  {show.surat && text.write && <button
                     type="button"
                     onClick={() => pick(topic.key, { scroll: true })}
                     className="inline-flex h-11 items-center rounded-md bg-gold px-5 text-[14.5px] font-semibold text-navy transition-[background-color,transform] duration-300 hover:bg-gold-soft active:scale-[0.97]"
                   >
-                    Tulis surat ke meja ini
-                  </button>
+                    {text.write}
+                  </button>}
                 </div>
               </div>
             ) : (
-              <p className="text-[15px] text-white/55">Belum ada sambungan. Pilih satu topik untuk memulai.</p>
+              <p className="text-[15px] text-white/55">{topics.length ? text.idle : text.empty}</p>
             )}
           </div>
         </div>

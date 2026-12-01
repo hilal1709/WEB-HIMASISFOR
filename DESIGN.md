@@ -172,6 +172,12 @@ Section `layanan-akademik` lama menjadi sumber awal. Draf dan konfigurasi terbit
 
 Kotak Masuk Layanan memakai label dari tiket. Kolom `ServiceRequest.serviceSnapshot` menyimpan nama layanan, label pertanyaan, dan estimasi saat pengajuan baru dibuat. Tiket sebelum migrasi membaca konfigurasi lama.
 
+## Halaman Kontak (`/kontak`) dan Editor Kontak (`/admin/kontak`)
+
+Amplop pembuka, papan sambung, surat, peta, dan perangko sosial mengambil konfigurasi terbit dari CMS. Email, WhatsApp, ruang, dan gedung dapat mengikuti Layanan Akademik. FAQ membaca meja tujuan terbit dan merujuk ke Kontak umum saat meja rujukan disembunyikan atau dihapus. Surat disusun di peramban dan diteruskan ke email, WhatsApp, atau papan klip.
+
+Editor memakai `KontakView` sebagai kanvas dan menempatkan kontrol sunting di tepi tiap bagian. Bilah maroon memuat status revisi, simpan, pratinjau, dan terbit. Pemilih bagian berada di bilah cream di bawahnya. Dialog memakai permukaan cream, garis emas tipis menandai bagian aktif, dan toast terbit menampilkan animasi cap. `PageContent` menyimpan `kontak:draf` dan `kontak:terbit`. Pratinjau privat membaca revisi tersimpan dan menyimulasikan aksi kontak.
+
 ## Halaman Warta (`/berita`, alias `/news`, `/warta`, `/artikel` → `?rubrik=artikel`, `/agenda` → `?rubrik=agenda`)
 Konsep **koran kampus broadsheet**. Garis rangkap navy membingkai masthead, coretan tinta emas menandai rubrik aktif, berita memakai kolom koran, artikel pilihan memakai Swiper, dan naskah dibaca pada lebar 68ch. Masthead dan sorotan, indeks rubrik, banner, panel berita/artikel/agenda, serta tautan redaksi memakai komponen publik yang sama dengan pratinjau. Susunan awal mengikuti edisi sebelumnya dan bisa diurutkan atau disembunyikan di CMS. Agenda tetap menggunakan kalender sobek dan modal brosur; halaman baca memakai Markdown, daftar isi, progres baca, lightbox, dan bagikan. Beranda, detail, RSS, dan sitemap hanya mengambil data terbit sesuai jadwal. Rubrik tanpa konten resmi memakai teks dan ilustrasi keadaan kosong dari CMS.
 **Ruang Redaksi** (`/admin/warta`) memakai daftar selebar workspace, lembar sunting terpisah dengan metadata di tepi, dan penyusun blok dengan kontrol naik/turun serta drag. Pratinjau draf memakai renderer publik dalam viewport desktop atau ponsel. Pada breakpoint XL, metadata berada di sisi naskah dan foto muncul saat baris memiliki fokus atau disorot. Skeleton memakai anime.js, pergeseran blok memakai GSAP Flip, dan panel pratinjau memakai Aceternity Spotlight.

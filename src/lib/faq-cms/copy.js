@@ -84,6 +84,7 @@ export const COPY_GROUPS = {
     ["topic", "Label pilihan topik", "Masuk laci"],
     ["destination", "Keterangan tujuan", "Dijawab oleh {desk}"],
     ["generalTopic", "Nama topik saat daftar kosong", "Umum"],
+    ["generalDesk", "Nama kontak umum", "Program Studi Sistem Informasi UISI"],
     ["cancel", "Tombol batal", "Nanti saja"],
     ["close", "Label tutup modal", "Tutup"],
     ["closeMobile", "Label tutup modal ponsel", "Tutup menu"],

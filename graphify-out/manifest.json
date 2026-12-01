@@ -216,9 +216,9 @@
     "semantic_hash": "b1d5dd9ac21c8cf0b9736825e51289b4"
   },
   "src/app/admin/content/page.jsx": {
-    "mtime": 1796109966.1222236,
-    "seen": 1796110989.0044196,
-    "ast_hash": "8a7fce2d6488a99e5fe940a682059719",
+    "mtime": 1796128636.8014712,
+    "seen": 1796128843.1254168,
+    "ast_hash": "d471bdfc1b55259e2d48c7be200113bf",
     "semantic_hash": ""
   },
   "src/app/admin/curriculum/page.jsx": {
@@ -252,9 +252,9 @@
     "semantic_hash": "b4edb1e7c2123e83a8ce4d2d2c85d6a0"
   },
   "src/app/admin/layout.jsx": {
-    "mtime": 1796109963.592682,
-    "seen": 1796110989.0177083,
-    "ast_hash": "32db67e77d654ab74b1661ae8e801400",
+    "mtime": 1796124072.408838,
+    "seen": 1796128843.1372664,
+    "ast_hash": "0e06dcef2599573903f1b23eb878bf58",
     "semantic_hash": ""
   },
   "src/app/admin/login/page.jsx": {
@@ -288,9 +288,9 @@
     "semantic_hash": "68498685c91ae81ef9b77d7829f7ed6a"
   },
   "src/app/api/content/route.js": {
-    "mtime": 1796108861.6803932,
-    "seen": 1796110989.039716,
-    "ast_hash": "a3263344bd1fae619a7305ddc0a6ace7",
+    "mtime": 1796123555.0919755,
+    "seen": 1796128843.152413,
+    "ast_hash": "03d09c5071dd6919b2de176b6ed02616",
     "semantic_hash": ""
   },
   "src/app/api/curriculum/route.js": {
@@ -534,9 +534,9 @@
     "semantic_hash": "0d72cb52dbd49f66ae39edb37aecb9eb"
   },
   "src/middleware.js": {
-    "mtime": 1796109964.1600895,
-    "seen": 1796110989.7142458,
-    "ast_hash": "abbd8354f81329949810ea1277f7e5ea",
+    "mtime": 1796123555.4859128,
+    "seen": 1796128843.5602596,
+    "ast_hash": "f45e14e418c97cb7446152bfda7b9a0f",
     "semantic_hash": ""
   },
   "sync-to-production.js": {
@@ -1566,9 +1566,9 @@
     "semantic_hash": ""
   },
   "src/components/ui/toast.jsx": {
-    "mtime": 1796112123.5773218,
-    "seen": 1796112325.6717975,
-    "ast_hash": "e8d988aa70da73797e003090a7326f37",
+    "mtime": 1796124591.5301497,
+    "seen": 1796128843.4572117,
+    "ast_hash": "f8ff2b5af8dca44aa3e78b47632d06e5",
     "semantic_hash": ""
   },
   "src/lib/motion.js": {
@@ -1584,9 +1584,9 @@
     "semantic_hash": "d1c4afdedf414ae731f58a28173db977"
   },
   "DESIGN.md": {
-    "mtime": 1796110464.0149825,
-    "seen": 1796110989.83562,
-    "ast_hash": "ae96643ff1f621e1bb7ca273df8c17bd",
+    "mtime": 1796128526.9705498,
+    "seen": 1796128843.6453884,
+    "ast_hash": "2198cb6f541dba6ed40658cf3dd52383",
     "semantic_hash": ""
   },
   ".claude/launch.json": {
@@ -1650,9 +1650,9 @@
     "semantic_hash": ""
   },
   "src/components/home/shared.jsx": {
-    "mtime": 1796110915.9939883,
-    "seen": 1796110989.3262577,
-    "ast_hash": "e8c796f8e8e0ba52fa1b63948a38bca9",
+    "mtime": 1796128340.0667615,
+    "seen": 1796128843.3196452,
+    "ast_hash": "e5a30ab4a1e9d7af5e0b96aa5631656c",
     "semantic_hash": ""
   },
   "src/components/home/site-nav.jsx": {
@@ -3888,75 +3888,75 @@
     "semantic_hash": "b688817da47d8fc7e5f299bf4407ddec"
   },
   "src/app/kontak/loading.js": {
-    "mtime": 1794503812.7945604,
-    "seen": 1794651734.918004,
-    "ast_hash": "5887b399aa7772fe4d9917cd21c70fce",
-    "semantic_hash": "5887b399aa7772fe4d9917cd21c70fce"
+    "mtime": 1796123648.4364607,
+    "seen": 1796128843.210999,
+    "ast_hash": "f3cd54c685656bff6dfa6b9270e97cc2",
+    "semantic_hash": ""
   },
   "src/app/kontak/page.jsx": {
-    "mtime": 1796063970.216829,
-    "seen": 1796066162.2762825,
-    "ast_hash": "6c847dec86969b6983f92876e97f4fad",
+    "mtime": 1796124658.7190337,
+    "seen": 1796128843.2110066,
+    "ast_hash": "e99c475ead7ffca417f1c311d5cd23f2",
     "semantic_hash": ""
   },
   "src/components/kontak/address-map.jsx": {
-    "mtime": 1794504053.3496196,
-    "seen": 1794651734.918619,
-    "ast_hash": "191cf63a5f27f877724371e120b0acf6",
-    "semantic_hash": "191cf63a5f27f877724371e120b0acf6"
+    "mtime": 1796128341.4726205,
+    "seen": 1796128843.3389122,
+    "ast_hash": "7d2393313e8f76550eb3f2d1b589f68d",
+    "semantic_hash": ""
   },
   "src/components/kontak/kontak-banner.jsx": {
-    "mtime": 1794536795.9108553,
-    "seen": 1794651734.918622,
-    "ast_hash": "a35e1a1a9df35146a85f5202178889e3",
-    "semantic_hash": "a35e1a1a9df35146a85f5202178889e3"
+    "mtime": 1796123738.5916739,
+    "seen": 1796128843.3389156,
+    "ast_hash": "678eb7d452b08b12ea110c312912488a",
+    "semantic_hash": ""
   },
   "src/components/kontak/kontak-provider.jsx": {
-    "mtime": 1794503517.282704,
-    "seen": 1794651734.9186254,
-    "ast_hash": "96eaa8a0075092abd509f54b108df797",
-    "semantic_hash": "96eaa8a0075092abd509f54b108df797"
+    "mtime": 1796124657.3613942,
+    "seen": 1796128843.3389218,
+    "ast_hash": "db2c4db8ed0c658042f2b37644ebb3fb",
+    "semantic_hash": ""
   },
   "src/components/kontak/letter-form.jsx": {
-    "mtime": 1794536843.2554212,
-    "seen": 1794651734.9186292,
-    "ast_hash": "1230dc202cb30c0e8ee401e7172ada4c",
-    "semantic_hash": "1230dc202cb30c0e8ee401e7172ada4c"
+    "mtime": 1796128341.035363,
+    "seen": 1796128843.3389275,
+    "ast_hash": "a0f319f1ea251c2328ace2bbb12827ce",
+    "semantic_hash": ""
   },
   "src/components/kontak/letter-modal.jsx": {
-    "mtime": 1794504009.9619129,
-    "seen": 1794651734.9186313,
-    "ast_hash": "238290cdf6ccfc90d27cd51114184875",
-    "semantic_hash": "238290cdf6ccfc90d27cd51114184875"
+    "mtime": 1796124001.7000003,
+    "seen": 1796128843.3389301,
+    "ast_hash": "83996dbdef9f82bde7d4b01b8e1db7d5",
+    "semantic_hash": ""
   },
   "src/components/kontak/postcard-hero.jsx": {
-    "mtime": 1794538752.311302,
-    "seen": 1794651734.9186344,
-    "ast_hash": "948ddb75aff486fcfa060f45d6bb4dae",
-    "semantic_hash": "948ddb75aff486fcfa060f45d6bb4dae"
+    "mtime": 1796128340.5700054,
+    "seen": 1796128843.3389325,
+    "ast_hash": "55407f7b7f56371eb920c6fe88ddc296",
+    "semantic_hash": ""
   },
   "src/components/kontak/postmark.jsx": {
-    "mtime": 1794503525.7406292,
-    "seen": 1794651734.9186375,
-    "ast_hash": "b6e1065c44dbf7249eda3fd9bde9b981",
-    "semantic_hash": "b6e1065c44dbf7249eda3fd9bde9b981"
+    "mtime": 1796123648.8690588,
+    "seen": 1796128843.338935,
+    "ast_hash": "1087c5f57f4c6a2bfc3cda6917bc6460",
+    "semantic_hash": ""
   },
   "src/components/kontak/stamp-sheet.jsx": {
-    "mtime": 1794553018.64984,
-    "seen": 1794651734.9186406,
-    "ast_hash": "2e5e0787a308cdf0b9f20cfc4505da80",
-    "semantic_hash": "2e5e0787a308cdf0b9f20cfc4505da80"
+    "mtime": 1796128341.9839513,
+    "seen": 1796128843.3389373,
+    "ast_hash": "7eb51d1b7a42dbc7ca4474acf0f06778",
+    "semantic_hash": ""
   },
   "src/components/kontak/switchboard.jsx": {
-    "mtime": 1794517474.8331082,
-    "seen": 1794651734.9186432,
-    "ast_hash": "19e3c58c1a8cb4a898a1377fb209d289",
-    "semantic_hash": "19e3c58c1a8cb4a898a1377fb209d289"
+    "mtime": 1796128339.6807654,
+    "seen": 1796128843.3389404,
+    "ast_hash": "ab62dce7cfb230612adc274566ee3f29",
+    "semantic_hash": ""
   },
   "src/lib/kontak-content.js": {
-    "mtime": 1796063969.227505,
-    "seen": 1796066162.8327022,
-    "ast_hash": "fb45680423a95472d3585126e2d46cae",
+    "mtime": 1796128342.447486,
+    "seen": 1796128843.505697,
+    "ast_hash": "65b833326f03fe1e16ece2c24089d2f5",
     "semantic_hash": ""
   },
   "prisma/migrations/20261113090000_add_post_event/migration.sql": {
@@ -4218,9 +4218,9 @@
     "semantic_hash": ""
   },
   "src/components/faq/ask-modal.jsx": {
-    "mtime": 1796111346.5362241,
-    "seen": 1796111551.0307887,
-    "ast_hash": "c60aa208b1fb83ecf812f2151e8be497",
+    "mtime": 1796124003.8246007,
+    "seen": 1796128843.2974207,
+    "ast_hash": "e15c713541db7f731b61f4f126749695",
     "semantic_hash": ""
   },
   "src/components/faq/catalog-cards.jsx": {
@@ -6798,9 +6798,9 @@
     "semantic_hash": ""
   },
   "src/components/faq-cms/copy-panel.jsx": {
-    "mtime": 1796111752.6991982,
-    "seen": 1796111889.7453253,
-    "ast_hash": "5c9661cbbc4c9de733ea2a11212f8aaa",
+    "mtime": 1796124004.3379169,
+    "seen": 1796128843.2953773,
+    "ast_hash": "40b575dab4d6dd255ee2bb99f32a5407",
     "semantic_hash": ""
   },
   "src/components/faq-cms/fields.jsx": {
@@ -6828,27 +6828,93 @@
     "semantic_hash": ""
   },
   "src/lib/faq-cms/copy.js": {
-    "mtime": 1796110913.9501994,
-    "seen": 1796110989.637084,
-    "ast_hash": "276d629534bed51461f247c77c65062a",
+    "mtime": 1796124003.2707455,
+    "seen": 1796128843.4960608,
+    "ast_hash": "29f04d0c063e48d2e1b882a1d7dbc664",
     "semantic_hash": ""
   },
   "src/lib/faq-cms/schema.js": {
-    "mtime": 1796109043.140643,
-    "seen": 1796110989.6370986,
-    "ast_hash": "7df3ff45518d6581e88cbd08e1350122",
+    "mtime": 1796124730.628863,
+    "seen": 1796128843.4960666,
+    "ast_hash": "522d8282c00ec74e4c8ac8d212b64d2c",
     "semantic_hash": ""
   },
   "src/lib/faq-cms/schema.test.mjs": {
-    "mtime": 1796110122.9421053,
-    "seen": 1796110989.6371052,
-    "ast_hash": "2ed289292d2943170a96b5436e6e0342",
+    "mtime": 1796128527.4610574,
+    "seen": 1796128843.496071,
+    "ast_hash": "380967d02ef712f03911a2dfadb47da3",
     "semantic_hash": ""
   },
   "src/lib/faq-cms/server.js": {
-    "mtime": 1796108859.7610772,
-    "seen": 1796110989.637109,
-    "ast_hash": "63500da893c0561bfed63a61a4249c02",
+    "mtime": 1796124002.062498,
+    "seen": 1796128843.496076,
+    "ast_hash": "5140450e092c24ea64761473376e2018",
+    "semantic_hash": ""
+  },
+  "src/app/admin/kontak/page.jsx": {
+    "mtime": 1796124457.281247,
+    "seen": 1796128843.1331277,
+    "ast_hash": "9301935c5c58e3ffccd4cd906bcc81fe",
+    "semantic_hash": ""
+  },
+  "src/app/admin/kontak/pratinjau/page.jsx": {
+    "mtime": 1796124073.8200686,
+    "seen": 1796128843.1331358,
+    "ast_hash": "818b6e10a840d56bcd05de9b12ea1d90",
+    "semantic_hash": ""
+  },
+  "src/app/api/kontak-cms/route.js": {
+    "mtime": 1796123554.6838582,
+    "seen": 1796128843.1630197,
+    "ast_hash": "e74d2a12b15d1bfe78eea7899bcdc953",
+    "semantic_hash": ""
+  },
+  "src/components/kontak-cms/fields.jsx": {
+    "mtime": 1796128526.0529113,
+    "seen": 1796128843.3389003,
+    "ast_hash": "d0bd438309802415714575d612f8efe7",
+    "semantic_hash": ""
+  },
+  "src/components/kontak-cms/workspace.jsx": {
+    "mtime": 1796129257.5002866,
+    "seen": 1796129463.0442975,
+    "ast_hash": "b043e0a7dd2b1e3458478d3eaef4fcde",
+    "semantic_hash": ""
+  },
+  "src/components/kontak/kontak-page.jsx": {
+    "mtime": 1796123647.1440358,
+    "seen": 1796128843.3389187,
+    "ast_hash": "390021fafeef259b55100854ff87a655",
+    "semantic_hash": ""
+  },
+  "src/components/kontak/kontak-view.jsx": {
+    "mtime": 1796124657.8192434,
+    "seen": 1796128843.3389246,
+    "ast_hash": "f2fa9a8b296e2426a7446381288358aa",
+    "semantic_hash": ""
+  },
+  "src/lib/kontak-cms/copy.js": {
+    "mtime": 1796128525.6904187,
+    "seen": 1796128843.5056717,
+    "ast_hash": "83272378a67f04405006432febce475f",
+    "semantic_hash": ""
+  },
+  "src/lib/kontak-cms/schema.js": {
+    "mtime": 1796128342.998163,
+    "seen": 1796128843.5056796,
+    "ast_hash": "954820f268aed655bf5cbd51099c86c0",
+    "semantic_hash": ""
+  },
+  "src/lib/kontak-cms/schema.test.mjs": {
+    "mtime": 1796124731.0225375,
+    "seen": 1796128843.5056853,
+    "ast_hash": "6a5507df5d1142c9116335cd9094d596",
+    "semantic_hash": ""
+  },
+  "src/lib/kontak-cms/server.js": {
+    "mtime": 1796123553.5026665,
+    "seen": 1796128843.50569,
+    "ast_hash": "366e870212ac3130a3638ac9748d425c",
     "semantic_hash": ""
   }
 }

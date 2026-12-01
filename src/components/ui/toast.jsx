@@ -30,6 +30,7 @@ function ToastItem({ toast, onClose }) {
   const layanan = toast.appearance === "layanan";
   const beasiswa = toast.appearance === "beasiswa";
   const faq = toast.appearance === "faq";
+  const kontak = toast.appearance === "kontak";
 
   const close = useCallback(() => {
     setLeaving(true);
@@ -53,15 +54,18 @@ function ToastItem({ toast, onClose }) {
         warta && "rounded-md border-gold/35 bg-maroon-deep pl-5 motion-reduce:animate-none",
         layanan && "rounded-md border-gold/55 bg-cream pl-4 text-navy motion-reduce:animate-none",
         beasiswa && "rounded-md border-gold/50 bg-maroon-deep motion-reduce:animate-none",
-        faq && "rounded-sm border-gold/70 bg-cream pl-5 text-navy motion-reduce:animate-none"
+        faq && "rounded-sm border-gold/70 bg-cream pl-5 text-navy motion-reduce:animate-none",
+        kontak && "items-center rounded-md border-gold/55 bg-maroon-deep pl-5 motion-reduce:animate-none"
       )}
     >
-      {!branded && !warta && !layanan && !beasiswa && !faq && <span aria-hidden className={cn("absolute inset-y-0 left-0 w-1", bar)} />}
+      {!branded && !warta && !layanan && !beasiswa && !faq && !kontak && <span aria-hidden className={cn("absolute inset-y-0 left-0 w-1", bar)} />}
       {warta && <span aria-hidden className={cn("absolute inset-x-0 top-0 h-px", bar)} />}
       {layanan && <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gold" />}
       {beasiswa && <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gold" />}
       {faq && <span aria-hidden className="absolute inset-y-0 left-0 w-px bg-maroon" />}
-      {!warta && !beasiswa && !faq && <Icon aria-hidden className={cn("mt-0.5 size-5 shrink-0", layanan ? "text-maroon" : branded ? "text-gold-soft" : text)} />}
+      {kontak && <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gold" />}
+      {toast.decoration ? <div aria-hidden className="shrink-0">{toast.decoration}</div> :
+        !warta && !beasiswa && !faq && !kontak && <Icon aria-hidden className={cn("mt-0.5 size-5 shrink-0", layanan ? "text-maroon" : branded ? "text-gold-soft" : text)} />}
       <div className="min-w-0">
         <p className="text-sm font-semibold">{toast.title}</p>
         {toast.description && <p className={cn("mt-0.5 text-[13px] leading-relaxed", layanan || faq ? "text-navy/75" : "text-white/70")}>{toast.description}</p>}

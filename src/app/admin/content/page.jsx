@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
-import { DESKS as KONTAK_DESKS } from "@/lib/kontak-content";
 
 export default function ContentManagement() {
   const router = useRouter();
@@ -180,7 +179,9 @@ export default function ContentManagement() {
               </Link>
             )}
             {activeTab === "kontak" && (
-              <KontakEditor data={contents.kontak} onSave={(data) => handleSave("kontak", data)} saving={saving} />
+              <Link href="/admin/kontak" className="inline-flex min-h-11 items-center rounded-md bg-maroon px-4 text-sm font-semibold text-white hover:bg-maroon-deep">
+                Buka CMS Kontak
+              </Link>
             )}
             {activeTab === "faq" && (
               <Link href="/admin/faq" className="font-semibold text-maroon underline underline-offset-4">Buka CMS FAQ</Link>
@@ -191,7 +192,6 @@ export default function ContentManagement() {
     </div>
   );
 }
-
 // Career Section Editor
 function CareerEditor({ data, onSave, saving }) {
   const [formData, setFormData] = useState({
@@ -426,71 +426,6 @@ function JumbotronPromoEditor({ data, onSave, saving }) {
         disabled={saving}
         className="w-full bg-red-600 text-white py-3 px-6 rounded-lg hover:bg-red-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors font-medium"
       >
-        {saving ? "Menyimpan..." : "Simpan Perubahan"}
-      </button>
-    </form>
-  );
-}
-
-/* ---------- Kontak (/kontak) ---------- */
-function readKontak(d) {
-  const raw = d?.data && typeof d.data === "object" ? d.data : {};
-  return {
-    intro: raw.intro || "",
-    email: raw.email || "",
-    whatsapp: raw.whatsapp || "",
-    desks: KONTAK_DESKS.map((k) => {
-      const o = (raw.desks || []).find((x) => x?.key === k.key) || {};
-      return { key: k.key, name: o.name || "", handles: o.handles || "", defName: k.name, defHandles: k.handles };
-    }),
-  };
-}
-
-function KontakEditor({ data, onSave, saving }) {
-  const [form, setForm] = useState(() => readKontak(data));
-  useEffect(() => setForm(readKontak(data)), [data]);
-  const input = "w-full px-3 py-2 border border-gray-300 rounded-lg text-sm";
-  const setDesk = (i, k, v) => setForm((f) => ({ ...f, desks: f.desks.map((d, j) => (j === i ? { ...d, [k]: v } : d)) }));
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const desks = form.desks
-      .map((d) => ({ key: d.key, ...(d.name.trim() ? { name: d.name.trim() } : {}), ...(d.handles.trim() ? { handles: d.handles.trim() } : {}) }))
-      .filter((d) => Object.keys(d).length > 1);
-    onSave({ title: "Kontak", data: { intro: form.intro, email: form.email.trim(), whatsapp: form.whatsapp.trim(), desks } });
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <p className="text-sm text-gray-600">
-        Pengaturan halaman <code>/kontak</code>. Surat dari pengunjung tidak disimpan di server: tombol kirim membuka aplikasi email atau WhatsApp
-        pengunjung ke alamat di bawah. Kolom kosong mengikuti kontak terbit di CMS Layanan Akademik.
-      </p>
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Intro hero</label>
-        <textarea rows={3} value={form.intro} onChange={(e) => setForm({ ...form, intro: e.target.value })} className={input} />
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">Email resmi prodi</label>
-          <input type="email" value={form.email} placeholder="sisfor@…" onChange={(e) => setForm({ ...form, email: e.target.value })} className={input} />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">WhatsApp resmi</label>
-          <input value={form.whatsapp} placeholder="08… atau 628…" onChange={(e) => setForm({ ...form, whatsapp: e.target.value })} className={input} />
-        </div>
-      </div>
-      <div className="border-t pt-6">
-        <h3 className="text-lg font-semibold mb-1">Meja tujuan (papan sambung)</h3>
-        <p className="mb-4 text-sm text-gray-500">Kosongkan untuk memakai teks bawaan. Mengisi "menangani" menghapus tanda contoh.</p>
-        {form.desks.map((d, i) => (
-          <div key={d.key} className="mb-3 grid gap-3 rounded-lg border border-gray-200 p-4 sm:grid-cols-2">
-            <input value={d.name} onChange={(e) => setDesk(i, "name", e.target.value)} placeholder={d.defName} className={input} aria-label={`Nama meja ${d.defName}`} />
-            <input value={d.handles} onChange={(e) => setDesk(i, "handles", e.target.value)} placeholder={d.defHandles} className={input} aria-label={`Urusan yang ditangani ${d.defName}`} />
-          </div>
-        ))}
-      </div>
-      <button type="submit" disabled={saving} className="w-full sm:w-auto px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">
         {saving ? "Menyimpan..." : "Simpan Perubahan"}
       </button>
     </form>

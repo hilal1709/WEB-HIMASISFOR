@@ -39,8 +39,6 @@ export const HOME_DEFAULTS = {
     mobileCta: "PMB 2027: Daftar Sekarang",
     audience: AUDIENCE.map((a) => link(a.label, a.href)),
     utility: [link("Beasiswa", "/beasiswa"), link("FAQ", "/faq"), link("Kontak", "/kontak"), link("UISI", "https://uisi.ac.id")],
-    lang: "ID · EN",
-    langNote: "Versi bahasa Inggris segera hadir",
     searchPlaceholder: "Cari halaman, mis. kurikulum, magang…",
     searchEmpty: "Tidak ada halaman yang cocok.",
     nav: NAV.map((n) => ({

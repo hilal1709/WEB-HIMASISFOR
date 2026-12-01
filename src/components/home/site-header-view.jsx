@@ -36,7 +36,6 @@ export function Topbar({ content: c = HOME_DEFAULTS.header }) {
           {c.utility.map((a) => (
             <a key={a.label} href={a.href} className="u-gold transition-colors hover:text-white">{a.label}</a>
           ))}
-          {c.lang && <span className="text-white/45" title={c.langNote || undefined}>{c.lang}</span>}
         </div>
       </div>
     </div>

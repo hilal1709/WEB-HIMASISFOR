@@ -44,8 +44,6 @@ export const SECTIONS = [
       t("mobileCta", "Tombol PMB di menu ponsel"),
       links("audience", "Tautan audiens (bar atas)"),
       links("utility", "Tautan utilitas (bar atas kanan)"),
-      t("lang", "Penanda bahasa"),
-      t("langNote", "Keterangan penanda bahasa"),
       t("searchPlaceholder", "Placeholder pencarian"),
       t("searchEmpty", "Pesan pencarian kosong"),
       {

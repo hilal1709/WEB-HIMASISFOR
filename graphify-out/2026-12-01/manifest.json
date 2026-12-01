@@ -228,10 +228,10 @@
     "semantic_hash": "80621f6bd765428ebff45734fdb87025"
   },
   "src/app/admin/dashboard/page.jsx": {
-    "mtime": 1794541003.117375,
-    "seen": 1794651734.917689,
-    "ast_hash": "f6bc167f881a9dde8f9803671ec8a26a",
-    "semantic_hash": "f6bc167f881a9dde8f9803671ec8a26a"
+    "mtime": 1796135703.86517,
+    "seen": 1796135793.6626608,
+    "ast_hash": "39017770bca28e2621fafe5993525550",
+    "semantic_hash": ""
   },
   "src/app/admin/gallery/create/page.jsx": {
     "mtime": 1770364937.7669582,
@@ -252,9 +252,9 @@
     "semantic_hash": "b4edb1e7c2123e83a8ce4d2d2c85d6a0"
   },
   "src/app/admin/layout.jsx": {
-    "mtime": 1796124072.408838,
-    "seen": 1796128843.1372664,
-    "ast_hash": "0e06dcef2599573903f1b23eb878bf58",
+    "mtime": 1796136257.875678,
+    "seen": 1796136371.7912028,
+    "ast_hash": "83b9eddf1cfea281e7d0af893d8c4c2b",
     "semantic_hash": ""
   },
   "src/app/admin/login/page.jsx": {
@@ -1584,9 +1584,9 @@
     "semantic_hash": "d1c4afdedf414ae731f58a28173db977"
   },
   "DESIGN.md": {
-    "mtime": 1796128526.9705498,
-    "seen": 1796128843.6453884,
-    "ast_hash": "2198cb6f541dba6ed40658cf3dd52383",
+    "mtime": 1796129636.4922173,
+    "seen": 1796135794.33573,
+    "ast_hash": "1366cb5f4f133483ba13022d38f302f0",
     "semantic_hash": ""
   },
   ".claude/launch.json": {
@@ -4332,16 +4332,16 @@
     "semantic_hash": ""
   },
   "src/components/admin-dashboard/quick-desk.jsx": {
-    "mtime": 1795640994.8173473,
-    "seen": 1795641657.5519388,
-    "ast_hash": "938385a2d14cb4fe03325dac26b4dd9b",
+    "mtime": 1796135641.1405587,
+    "seen": 1796135793.818775,
+    "ast_hash": "102768f4395943929099bca799f58ac1",
     "semantic_hash": ""
   },
   "src/components/admin-dashboard/stat-rail.jsx": {
-    "mtime": 1794540996.9043176,
-    "seen": 1794651734.918151,
-    "ast_hash": "9b1bb8f7189fa3695d2258979819dfc9",
-    "semantic_hash": "9b1bb8f7189fa3695d2258979819dfc9"
+    "mtime": 1796135618.3525743,
+    "seen": 1796135793.818782,
+    "ast_hash": "550ef9e25e1a1c2ae2c116dfa554ba86",
+    "semantic_hash": ""
   },
   "src/app/admin/home/page.jsx": {
     "mtime": 1794553733.5184996,
@@ -6915,6 +6915,12 @@
     "mtime": 1796123553.5026665,
     "seen": 1796128843.50569,
     "ast_hash": "366e870212ac3130a3638ac9748d425c",
+    "semantic_hash": ""
+  },
+  "src/lib/admin-modules.js": {
+    "mtime": 1796135617.0644495,
+    "seen": 1796135794.1624444,
+    "ast_hash": "04c17f0b33f8a4818ab0ca08ae9f92bb",
     "semantic_hash": ""
   }
 }

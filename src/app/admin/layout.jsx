@@ -112,8 +112,8 @@ export default function AdminLayout({ children }) {
       )}
 
       {/* Sidebar - Desktop */}
-      <aside className={`fixed top-0 left-0 h-full bg-maroon-deep text-cream shadow-[0_0_60px_-20px_rgb(26_6_7/0.6)] transition-all duration-300 z-50 hidden lg:block ${sidebarOpen ? 'w-64' : 'w-20'}`}>
-        <div className="p-6 border-b border-white/10">
+      <aside className={`fixed top-0 left-0 h-dvh flex-col bg-maroon-deep text-cream shadow-[0_0_60px_-20px_rgb(26_6_7/0.6)] transition-all duration-300 z-50 hidden lg:flex ${sidebarOpen ? 'w-64' : 'w-20'}`}>
+        <div className="shrink-0 p-6 border-b border-white/10">
           <div className="flex items-center justify-between">
             {sidebarOpen ? (
               <>
@@ -133,7 +133,7 @@ export default function AdminLayout({ children }) {
           </div>
         </div>
 
-        <nav className="p-4 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 200px)' }}>
+        <nav className="min-h-0 flex-1 overflow-y-auto p-4">
           {menuItems.map((item) => (
             <Link
               key={item.href}
@@ -151,7 +151,7 @@ export default function AdminLayout({ children }) {
           ))}
         </nav>
 
-        <div className="absolute bottom-0 w-full p-4 border-t border-white/10">
+        <div className="shrink-0 w-full p-4 border-t border-white/10">
           <Link
             href="/"
             className={`flex items-center gap-3 px-4 py-3 rounded-lg mb-2 text-cream/70 hover:bg-white/5 hover:text-cream transition ${!sidebarOpen ? 'justify-center' : ''}`}
@@ -172,8 +172,8 @@ export default function AdminLayout({ children }) {
       </aside>
 
       {/* Sidebar - Mobile */}
-      <aside className={`fixed top-0 left-0 h-full bg-maroon-deep text-cream shadow-[0_0_60px_-20px_rgb(26_6_7/0.6)] transition-transform duration-300 z-50 lg:hidden w-64 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <div className="p-6 border-b border-white/10">
+      <aside className={`fixed top-0 left-0 h-dvh flex flex-col bg-maroon-deep text-cream shadow-[0_0_60px_-20px_rgb(26_6_7/0.6)] transition-transform duration-300 z-50 lg:hidden w-64 ${mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <div className="shrink-0 p-6 border-b border-white/10">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="font-serif text-2xl text-gold-soft">CMS Admin</h2>
@@ -185,7 +185,7 @@ export default function AdminLayout({ children }) {
           </div>
         </div>
 
-        <nav className="p-4 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 200px)' }}>
+        <nav className="min-h-0 flex-1 overflow-y-auto p-4">
           {menuItems.map((item) => (
             <Link
               key={item.href}
@@ -202,7 +202,7 @@ export default function AdminLayout({ children }) {
           ))}
         </nav>
 
-        <div className="absolute bottom-0 w-full p-4 border-t border-white/10">
+        <div className="shrink-0 w-full p-4 border-t border-white/10">
           <Link
             href="/"
             onClick={closeMobileMenu}

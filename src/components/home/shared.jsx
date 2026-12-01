@@ -82,7 +82,7 @@ function SectionBody({ body, tone, className }) {
 }
 
 /** Header section: judul + deskripsi (+ aksi). Tampilannya mengikuti `HeadingStyle` halaman. */
-export function SectionHeader({ title, body, tone = "light", align = "left", size, action, className, variant }) {
+export function SectionHeader({ title, body, tone = "light", align = "left", size, action, className, variant, catalogLabel = "Laci" }) {
   const ctx = useContext(HeadingCtx);
   const v = align === "center" ? "centered" : variant ?? ctx;
   const light = tone === "light";
@@ -155,7 +155,7 @@ export function SectionHeader({ title, body, tone = "light", align = "left", siz
               light ? "border-gold text-navy" : "border-gold-soft/70 bg-transparent text-gold-soft"
             )}
           >
-            <span className="mb-0.5 text-[8.5px] font-bold uppercase tracking-[0.24em] opacity-60">Laci</span>
+            {catalogLabel && <span className="mb-0.5 text-center text-[8.5px] font-bold uppercase tracking-[0.24em] opacity-60">{catalogLabel}</span>}
           </span>
           <div>
             <SceneTitle title={title} tone={tone} size={size} />

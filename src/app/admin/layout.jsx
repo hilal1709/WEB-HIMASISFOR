@@ -69,7 +69,7 @@ export default function AdminLayout({ children }) {
     }
   }
 
-  if (pathname === '/admin/login' || pathname === '/admin/jalur-kelulusan/pratinjau' || pathname === '/admin/regulasi-akademik/pratinjau' || pathname === '/admin/magang/pratinjau' || pathname === '/admin/konversi-sks/pratinjau' || pathname === '/admin/bootcamp/pratinjau' || pathname === '/admin/warta/pratinjau' || pathname === '/admin/layanan-akademik' || pathname === '/admin/layanan-akademik/pratinjau' || pathname === '/admin/beasiswa/pratinjau') {
+  if (pathname === '/admin/login' || pathname === '/admin/jalur-kelulusan/pratinjau' || pathname === '/admin/regulasi-akademik/pratinjau' || pathname === '/admin/magang/pratinjau' || pathname === '/admin/konversi-sks/pratinjau' || pathname === '/admin/bootcamp/pratinjau' || pathname === '/admin/warta/pratinjau' || pathname === '/admin/layanan-akademik' || pathname === '/admin/layanan-akademik/pratinjau' || pathname === '/admin/beasiswa/pratinjau' || pathname === '/admin/faq/pratinjau') {
     return children
   }
 
@@ -93,6 +93,7 @@ export default function AdminLayout({ children }) {
   const menuItems = [
     { href: '/admin/dashboard', label: 'Dashboard' },
     { href: '/admin/layanan-akademik', label: 'CMS Layanan Akademik' },
+    { href: '/admin/faq', label: 'CMS FAQ' },
     { href: '/admin/layanan', label: 'Kotak Masuk Layanan' },
     { href: '/admin/jalur-kelulusan', label: 'CMS Jalur Kelulusan' },
     { href: '/admin/regulasi-akademik', label: 'CMS Regulasi Akademik' },
@@ -122,7 +123,7 @@ export default function AdminLayout({ children }) {
   const closeMobileMenu = () => {
     setMobileMenuOpen(false)
   }
-  const hasOwnHeading = ['/admin/warta', '/admin/bootcamp', '/admin/course-registrations', '/admin/beasiswa', '/admin/scholarship-applications'].includes(pathname)
+  const hasOwnHeading = ['/admin/warta', '/admin/bootcamp', '/admin/course-registrations', '/admin/beasiswa', '/admin/scholarship-applications', '/admin/faq'].includes(pathname)
 
   return (
     <div className="min-h-screen bg-cream text-text">

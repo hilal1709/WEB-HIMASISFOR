@@ -18,19 +18,19 @@ export function useCompact() {
 }
 
 /** Modal di layar lebar, lembar bawah (`Sheet side="bottom"`) di ponsel. */
-export function ResponsiveDialog({ open, onOpenChange, children, className, sheetClassName, ...props }) {
+export function ResponsiveDialog({ open, onOpenChange, children, className, sheetClassName, compactCloseLabel, closeLabel, ...props }) {
   const compact = useCompact();
   if (compact)
     return (
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="bottom" className={cn("bg-white p-0", sheetClassName)} {...props}>
+        <SheetContent side="bottom" className={cn("bg-white p-0", sheetClassName)} closeLabel={compactCloseLabel ?? closeLabel} {...props}>
           {children}
         </SheetContent>
       </Sheet>
     );
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
-      <ModalContent className={cn("max-h-[88dvh] overflow-y-auto p-0", className)} {...props}>
+      <ModalContent className={cn("max-h-[88dvh] overflow-y-auto p-0", className)} closeLabel={closeLabel} {...props}>
         {children}
       </ModalContent>
     </Modal>

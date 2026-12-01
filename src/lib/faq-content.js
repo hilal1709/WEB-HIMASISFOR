@@ -1,4 +1,4 @@
-import { PMB_URL } from "@/lib/home-content";
+import { PMB_URL } from "./home-content.js";
 
 /**
  * Konten halaman FAQ (`/faq`) — konsep "lemari katalog perpustakaan".
@@ -6,7 +6,7 @@ import { PMB_URL } from "@/lib/home-content";
  * Jawaban sengaja ringkas dan selalu menunjuk halaman sumbernya (`source`) agar tidak mengulang
  * isi halaman lain. FAQ khusus kelas (Program Kelas) dan persuratan (Layanan Akademik) tidak diulang di sini.
  *
- * CMS `PageContent` section `faq` (Admin › Konten › FAQ):
+ * Section lama `faq`, dipakai sebagai sumber awal CMS:
  *   content           → paragraf hero
  *   data.cards[]      → ditimpa per `slug` { q, a, personas? }; mengisi `a` menghapus tanda contoh
  *   data.extra[]      → kartu tambahan { slug, drawer, q, a, personas?, source? }
@@ -76,7 +76,8 @@ const str = (v) => (typeof v === "string" ? v.trim() : "");
 const parse = (v) => {
   if (!v) return {};
   try {
-    return typeof v === "string" ? JSON.parse(v) : v;
+    const data = typeof v === "string" ? JSON.parse(v) : v;
+    return data && typeof data === "object" ? data : {};
   } catch {
     return {};
   }

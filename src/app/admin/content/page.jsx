@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 
 import { DESKS as KONTAK_DESKS } from "@/lib/kontak-content";
-import { CARDS as FAQ_CARDS, DRAWERS as FAQ_DRAWERS, PERSONAS as FAQ_PERSONAS } from "@/lib/faq-content";
 
 export default function ContentManagement() {
   const router = useRouter();
@@ -184,7 +183,7 @@ export default function ContentManagement() {
               <KontakEditor data={contents.kontak} onSave={(data) => handleSave("kontak", data)} saving={saving} />
             )}
             {activeTab === "faq" && (
-              <FaqEditor data={contents.faq} onSave={(data) => handleSave("faq", data)} saving={saving} />
+              <Link href="/admin/faq" className="font-semibold text-maroon underline underline-offset-4">Buka CMS FAQ</Link>
             )}
           </div>
         </div>
@@ -427,140 +426,6 @@ function JumbotronPromoEditor({ data, onSave, saving }) {
         disabled={saving}
         className="w-full bg-red-600 text-white py-3 px-6 rounded-lg hover:bg-red-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors font-medium"
       >
-        {saving ? "Menyimpan..." : "Simpan Perubahan"}
-      </button>
-    </form>
-  );
-}
-
-/* ---------- FAQ (/faq) ---------- */
-const FAQ_PERSONA_KEYS = FAQ_PERSONAS.filter((p) => p.key !== "all");
-function readFaq(d) {
-  const raw = d?.data && typeof d.data === "object" ? d.data : {};
-  return {
-    intro: d?.content || "",
-    cards: FAQ_CARDS.map((c) => {
-      const o = (raw.cards || []).find((x) => x?.slug === c.slug) || {};
-      return { slug: c.slug, drawer: c.drawer, defQ: c.q, defA: c.a, defPersonas: c.personas, q: o.q || "", a: o.a || "", personas: Array.isArray(o.personas) ? o.personas : null };
-    }),
-    extra: (raw.extra || []).map((x) => ({ slug: x.slug || "", drawer: x.drawer || FAQ_DRAWERS[0].key, q: x.q || "", a: x.a || "", href: x.source?.href || "", label: x.source?.label || "" })),
-  };
-}
-
-const faqSlug = (v) =>
-  v
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "")
-    .slice(0, 48);
-
-function FaqEditor({ data, onSave, saving }) {
-  const [form, setForm] = useState(() => readFaq(data));
-  useEffect(() => setForm(readFaq(data)), [data]);
-  const input = "w-full px-3 py-2 border border-gray-300 rounded-lg text-sm";
-  const setCard = (i, k, v) => setForm((f) => ({ ...f, cards: f.cards.map((c, j) => (j === i ? { ...c, [k]: v } : c)) }));
-  const setExtra = (i, k, v) => setForm((f) => ({ ...f, extra: f.extra.map((c, j) => (j === i ? { ...c, [k]: v } : c)) }));
-  const togglePersona = (i, key) =>
-    setForm((f) => ({
-      ...f,
-      cards: f.cards.map((c, j) => {
-        if (j !== i) return c;
-        const cur = c.personas ?? c.defPersonas;
-        return { ...c, personas: cur.includes(key) ? cur.filter((p) => p !== key) : [...cur, key] };
-      }),
-    }));
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const cards = form.cards
-      .map((c) => ({
-        slug: c.slug,
-        ...(c.q.trim() ? { q: c.q.trim() } : {}),
-        ...(c.a.trim() ? { a: c.a.trim() } : {}),
-        ...(c.personas && c.personas.length ? { personas: c.personas } : {}),
-      }))
-      .filter((c) => Object.keys(c).length > 1);
-    const extra = form.extra
-      .filter((x) => x.q.trim() && x.a.trim())
-      .map((x) => ({
-        slug: x.slug.trim() || faqSlug(x.q),
-        drawer: x.drawer,
-        q: x.q.trim(),
-        a: x.a.trim(),
-        ...(x.href.trim() ? { source: { href: x.href.trim(), label: x.label.trim() } } : {}),
-      }));
-    onSave({ title: "FAQ", content: form.intro.trim(), data: { cards, extra } });
-  };
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <p className="text-sm text-gray-600">
-        Pengaturan halaman <code>/faq</code> (lemari katalog). Jawaban sebaiknya pendek dan menunjuk halaman sumber. Mengisi jawaban sebuah kartu menghapus tanda
-        &quot;Contoh konten&quot;. Pertanyaan baru dari pengunjung tidak disimpan di server.
-      </p>
-      <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Intro hero (minimal 40 karakter; kosong = teks bawaan)</label>
-        <textarea rows={3} value={form.intro} onChange={(e) => setForm({ ...form, intro: e.target.value })} className={input} />
-      </div>
-
-      {FAQ_DRAWERS.map((d) => (
-        <div key={d.key} className="border-t pt-6">
-          <h3 className="text-lg font-semibold mb-3">Laci {d.label}</h3>
-          {form.cards.map((c, i) =>
-            c.drawer !== d.key ? null : (
-              <div key={c.slug} className="mb-3 space-y-3 rounded-lg border border-gray-200 p-4">
-                <input value={c.q} onChange={(e) => setCard(i, "q", e.target.value)} placeholder={c.defQ} className={input} aria-label={`Pertanyaan ${c.slug}`} />
-                <textarea rows={2} value={c.a} onChange={(e) => setCard(i, "a", e.target.value)} placeholder={c.defA} className={input} aria-label={`Jawaban ${c.slug}`} />
-                <div className="flex flex-wrap gap-3 text-sm text-gray-600">
-                  <span>Ditampilkan untuk:</span>
-                  {FAQ_PERSONA_KEYS.map((p) => (
-                    <label key={p.key} className="inline-flex items-center gap-1.5">
-                      <input type="checkbox" checked={(c.personas ?? c.defPersonas).includes(p.key)} onChange={() => togglePersona(i, p.key)} />
-                      {p.label}
-                    </label>
-                  ))}
-                </div>
-              </div>
-            )
-          )}
-        </div>
-      ))}
-
-      <div className="border-t pt-6">
-        <h3 className="text-lg font-semibold mb-1">Kartu tambahan</h3>
-        <p className="mb-4 text-sm text-gray-500">Kartu baru tampil untuk semua persona. Tautan sumber opsional.</p>
-        {form.extra.map((x, i) => (
-          <div key={i} className="mb-3 space-y-3 rounded-lg border border-gray-200 p-4">
-            <div className="grid gap-3 sm:grid-cols-[1fr_200px]">
-              <input value={x.q} onChange={(e) => setExtra(i, "q", e.target.value)} placeholder="Pertanyaan" className={input} />
-              <select value={x.drawer} onChange={(e) => setExtra(i, "drawer", e.target.value)} className={input} aria-label="Laci">
-                {FAQ_DRAWERS.map((d) => (
-                  <option key={d.key} value={d.key}>{d.label}</option>
-                ))}
-              </select>
-            </div>
-            <textarea rows={2} value={x.a} onChange={(e) => setExtra(i, "a", e.target.value)} placeholder="Jawaban singkat" className={input} />
-            <div className="grid gap-3 sm:grid-cols-2">
-              <input value={x.href} onChange={(e) => setExtra(i, "href", e.target.value)} placeholder="Tautan sumber, mis. /magang" className={input} />
-              <input value={x.label} onChange={(e) => setExtra(i, "label", e.target.value)} placeholder="Nama halaman sumber" className={input} />
-            </div>
-            <button type="button" onClick={() => setForm((f) => ({ ...f, extra: f.extra.filter((_, j) => j !== i) }))} className="text-sm text-red-600">
-              Hapus kartu
-            </button>
-          </div>
-        ))}
-        <button
-          type="button"
-          onClick={() => setForm((f) => ({ ...f, extra: [...f.extra, { slug: "", drawer: FAQ_DRAWERS[0].key, q: "", a: "", href: "", label: "" }] }))}
-          className="px-4 py-2 border border-gray-300 rounded-lg text-sm"
-        >
-          + Tambah kartu
-        </button>
-      </div>
-
-      <button type="submit" disabled={saving} className="w-full sm:w-auto px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50">
         {saving ? "Menyimpan..." : "Simpan Perubahan"}
       </button>
     </form>

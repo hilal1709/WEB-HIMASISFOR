@@ -7,7 +7,7 @@ import { prefersReducedMotion } from "@/lib/motion";
  * Loader rute FAQ: tiga kartu katalog dibolak-balik di atas batang laci seperti jari yang mencari
  * kartu, lalu kartu depan terangkat. Berulang. Reduced-motion → tumpukan diam. Bukan spinner.
  */
-export function CatalogLoader({ label = "Membuka lemari katalog…" }) {
+export function CatalogLoader({ children }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current;
@@ -22,7 +22,7 @@ export function CatalogLoader({ label = "Membuka lemari katalog…" }) {
 
   return (
     <div className="fixed inset-0 z-[100] grid place-items-center bg-cream">
-      <div ref={ref} role="status" aria-label={label} className="flex flex-col items-center">
+      <div ref={ref} role="status" className="flex flex-col items-center">
         <div className="relative h-[110px] w-[140px] [perspective:500px]">
           {[0, 1, 2].map((i) => (
             <span
@@ -40,7 +40,7 @@ export function CatalogLoader({ label = "Membuka lemari katalog…" }) {
           <span aria-hidden className="absolute inset-x-1 bottom-2 h-[8px] rounded-[2px] bg-maroon" />
           <span aria-hidden className="absolute left-1/2 bottom-[3px] size-2 -translate-x-1/2 rounded-full bg-gold" />
         </div>
-        <p className="mt-6 font-serif text-xl text-navy">{label}</p>
+        <p className="mt-6 min-h-7 px-6 text-center font-serif text-xl text-navy">{children}</p>
       </div>
     </div>
   );

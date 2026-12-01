@@ -4,36 +4,35 @@ import { BANNER_KEY } from "@/lib/faq-content";
 import { Banner } from "@/components/ui/banner";
 import { useFaq } from "./faq-provider";
 
-/** Muncul selama masih ada kartu contoh (belum dikonfirmasi CMS). Ditutup → hilang selama sesi. */
 export function FaqBanner({ className }) {
-  const { cards } = useFaq();
-  const [show, setShow] = useState(false);
-  const pending = cards.some((c) => c.sample);
+  const { cards, banner, preview, copy: { banner: copy } } = useFaq();
+  const signature = JSON.stringify([copy, banner]);
+  const [checked, setChecked] = useState(null);
+  const [dismissed, setDismissed] = useState(null);
 
   useEffect(() => {
-    let hidden = false;
     try {
-      hidden = sessionStorage.getItem(BANNER_KEY) === "1";
+      if (!preview) setDismissed(sessionStorage.getItem(BANNER_KEY));
     } catch {}
-    setShow(!hidden);
-  }, []);
+    setChecked(signature);
+  }, [preview, signature]);
 
-  if (!pending || !show) return null;
+  if (checked !== signature || dismissed === signature || banner.mode === "off" || (!copy.title && !copy.body)) return null;
+  if (banner.mode === "sample" && !cards.some(({ sample }) => sample)) return null;
+
+  const dismiss = () => {
+    setDismissed(signature);
+    if (!preview) {
+      try { sessionStorage.setItem(BANNER_KEY, signature); } catch {}
+    }
+  };
 
   return (
     <div className={className}>
-      <div
-        data-aos="fade-up"
-        onClickCapture={(e) => {
-          if (e.target.closest?.('[aria-label="Tutup banner"]')) {
-            try {
-              sessionStorage.setItem(BANNER_KEY, "1");
-            } catch {}
-          }
-        }}
-      >
-        <Banner variant="brand" dismissible title="Sebagian jawaban masih menunggu konfirmasi prodi">
-          <span>Kartu bertanda contoh akan diperbarui. Untuk keputusan penting, ikuti tautan sumber di tiap kartu.</span>
+      <div data-aos="fade-up">
+        <Banner key={signature} variant="brand" dismissible={banner.dismissible} dismissLabel={copy.dismiss} onDismiss={dismiss} title={copy.title}>
+          {copy.body && <span>{copy.body}</span>}
+          {banner.action && <a href={banner.action.href} className="mt-1 block break-words underline underline-offset-4">{banner.action.label}</a>}
         </Banner>
       </div>
     </div>

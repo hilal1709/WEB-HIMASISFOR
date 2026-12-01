@@ -1,105 +1,105 @@
 # Graph Report - Web Sisfor  (2026-12-01)
 
 ## Corpus Check
-- 979 files · ~2,738,983 words
+- 992 files · ~2,745,220 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 16 file(s) not represented in the graph (top: .css 7, (none) 5, .cmd 2)
+- Unclassified: 17 file(s) not represented in the graph (top: .css 8, (none) 5, .cmd 2)
 
 ## Summary
-- 7106 nodes · 21663 edges · 314 communities (284 shown, 30 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 467 edges (avg confidence: 0.88)
+- 7204 nodes · 21979 edges · 297 communities (264 shown, 33 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 461 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `07d0c7c1`
+- Built from commit: `d7b8a89d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - .claude/skills/impeccable/scripts/live-browser.js
-- reader.jsx
-- .agents/skills/impeccable/scripts/live-browser.js
 - react
+- .agents/skills/impeccable/scripts/live-browser.js
+- utils.js
 - build.py
-- layanan-cms/server.js
-- home-studio/overlays.jsx
-- program-kelas-cms/server.js
+- layanan-content.js
+- home-studio/fields.jsx
+- deepMerge
 - connectSSE
-- beasiswa-cms/page-editor.jsx
+- form-editor.jsx
 - connectSSE
-- bootcamp-cms/server.js
-- job-board.jsx
+- bootcamp-cms/schema.js
+- PlaceholderTag
 - galeri.jsx
-- master-bus.jsx
+- konsol.jsx
 - initPageChat
 - .claude/skills/impeccable/scripts/modern-screenshot.umd.js
-- next
+- auth
 - meja.jsx
 - app/[slug]/page.jsx
 - mountSvelteComponentVariant
-- warta-page.jsx
-- kelas-studio/fields.jsx
+- app/page.jsx
+- papan.jsx
 - regulasi-cms/fields.jsx
 - chapters.jsx
 - initGlobalBar
 - handleKeyDown
 - struktur-studio/studio.jsx
 - el
-- bootcamp-cms/schema.js
-- program-kelas-cms/schema.js
+- content/route.js
+- kurikulum-cms/schema.js
 - panggung.jsx
-- .claude/skills/impeccable/SKILL.md
-- home-studio/fields.jsx
-- schedule.jsx
-- motion
-- prefersReducedMotion
-- konsol.jsx
-- layanan-provider.jsx
+- .claude/skills/impeccable/reference/new-work.md
+- ruang.jsx
+- dosen-cms/server.js
+- motion.js
+- animejs
+- useToast
+- program-kelas-cms/schema.js
 - .claude/skills/impeccable/reference/live.md
 - dependencies
 - PageLoader
 - berita-server.js
 - client.js
 - el
-- KonversiProvider
-- broadcast
+- /impeccable hooks
+- visi-misi-cms/store.js
 - kurikulum-cms/server.js
 - 🚀 Panduan Deploy ke Vercel dengan Database
 - initGlobalBar
-- scholarship-applications/page.jsx
-- exchange-desk.jsx
+- registrations.js
+- dosen-hero.jsx
 - warta-cms-server.js
-- prisma.js
-- field-mosaic.jsx
+- sambutan-cms/server.js
+- app/bidang-keahlian/page.jsx
 - .agents/skills/impeccable/reference/new-work.md
-- editor-fields.jsx
+- block-editor.jsx
 - magang-cms/server.js
 - konversi-cms/server.js
 - konversi-content.js
-- vitrin.jsx
+- plakat-sheet.jsx
 - form.js
 - Ringkasan Optimasi yang Telah Dilakukan
 - package.json
 - magang-cms/schema.js
 - initPageChat
 - applyEditing
-- regulasi-provider.jsx
+- rule-simulator.jsx
 - konversi-cms/fields.jsx
 - cn
-- home-cms/store.js
-- line-illustrations.jsx
-- papan.jsx
-- noStore
+- prisma.js
+- prefersReducedMotion
+- bootcamp-content.js
+- layanan-server.js
 - Responsive Design
 - .claude/skills/impeccable/reference/document.md
 - handleManualEditActivity
-- site-header-view.jsx
-- dosen-cms/schema.js
+- @prisma/client
+- dosen-cms/store.js
 - .agents/skills/impeccable/reference/live.md
 - onboard.md
 - mountSvelteComponentVariant
 - kurator.jsx
-- struktur-studio/inspector.jsx
+- warta-cms/workspace.jsx
 - onAnnotDown
 - warta-config.js
 - The Toolkit
@@ -107,32 +107,32 @@
 - findRedundancy
 - createLiveBrowserDomHelpers
 - createLiveBrowserSessionState
-- deepMerge
-- regulasi-cms/schema.js
+- bidang-cms/server.js
+- jadwal.jsx
 - berita-content.js
-- prestasi-cms/server.js
+- ref_server_only
 - home-content.js
 - components.json
 - magang-content.js
 - handleKeyDown
-- jalur-cms/schema.js
+- story.jsx
 - animate.md
 - kartografer.jsx
-- dashboard/page.jsx
-- layanan-content.js
-- letter-form.jsx
+- kelas-hero.jsx
+- admin/bootcamp/page.jsx
+- dosen-cms/schema.js
 - migrate.js
 - Generate Report
 - Handle `generate`
-- realtime/server.js
+- achievements/route.js
 - New visual work
 - optimize.md
-- admin/jalur-kelulusan/page.jsx
+- kurikulum-content.js
 - charts.jsx
 - .agents/skills/impeccable/SKILL.md
 - Impeccable Asset Producer
 - upload/route.js
-- .agents/skills/impeccable/reference/adapt.md
+- .agents/skills/impeccable/reference/adapt.native.md
 - beasiswa-cms/schema.js
 - konversi-cms/schema.js
 - onAnnotDown
@@ -145,31 +145,31 @@
 - Nielsen's 10 Heuristics
 - polish.md
 - quieter.md
-- jalur-view.jsx
+- layout.js
 - Web Sisfor - Next.js dengan PostgreSQL
-- aos-provider.jsx
+- faq-cms/schema.js
 - "CourseRegistration"
-- dosen-studio/fields.jsx
-- PMB_URL
-- validateRegulasi
-- faq/page.jsx
+- sections.jsx
+- bottom-nav.jsx
+- regulasi-cms/schema.js
+- kontak-content.js
 - Generate Combined Critique Report
 - Init flow
 - Panduan Kelola Galeri Prestasi
-- leaves
-- jalur-cms/server.js
-- useToast
+- faq-cms/workspace.jsx
+- agenda-desk.jsx
+- beasiswa-provider.jsx
 - graphify reference: extra exports and benchmark
 - Common Cognitive Load Violations
 - iOS platform
 - Operate mode depth (and Read notes)
 - Shape
 - profile-content/page.jsx
-- cover-art.jsx
+- line-illustrations.jsx
 - Android platform
 - Persona-Based Design Testing
 - WartaWorkspace
-- bootcamp-content.js
+- jalur-cms/schema.js
 - handleManualEditActivity
 - eslint.config.mjs
 - .agents/skills/impeccable/reference/onboard.md
@@ -185,13 +185,13 @@
 - 20261113090000_add_post_event/migration.sql
 - Hero.jsx
 - The Toolkit
-- kurikulum-cms/lint.js
+- catalog-cards.jsx
 - graphify reference: query, path, explain
 - Impeccable Finish Reviewer
 - devDependencies
 - 20260205020326_init/migration.sql
 - createLiveBrowserDomHelpers
-- struktur-cms/schema.js
+- controls.jsx
 - createLiveBrowserSessionState
 - applyEditing
 - showToast
@@ -203,9 +203,9 @@
 - graphify reference: commit hook and native CLAUDE.md integration
 - graphify reference: incremental update and cluster-only
 - Heuristics Scoring Guide
-- directory.jsx
-- dosen-content.js
-- jadwal.jsx
+- home-studio/studio.jsx
+- warta-provider.jsx
+- kurikulum-cms/lint.js
 - build
 - graphify reference: GitHub clone and cross-repo merge
 - graphify reference: transcribe video and audio
@@ -214,8 +214,8 @@
 - 20250101000000_add_page_model/migration.sql
 - 20260205021149_add_admin/migration.sql
 - 20260205061446_add_page_content/migration.sql
-- ruang.jsx
-- magang-banner.jsx
+- registration-documents/[id]/route.js
+- ics.js
 - CLAUDE.md
 - extraction-spec.md
 - next.config.js
@@ -225,34 +225,34 @@
 - ref_field_modal
 - { GET, POST }
 - Responsive Design
-- app/page.jsx
+- wartaText
 - .agents/skills/impeccable/reference/animate.md
 - Generate Report
-- regulasi-cms/preview-bridge.jsx
+- regulasi-provider.jsx
 - home-cms/schema.js
 - New visual work
 - .agents/skills/impeccable/reference/optimize.md
 - Impeccable Asset Producer
 - .agents/skills/impeccable/reference/critique.md
 - Simplify the Design
-- app/profil-lulusan/page.jsx
-- story.jsx
-- classes.jsx
+- FaqWorkspace
+- Visualize: Direction Comps & Asset Production
+- seed-homepage.js
 - showToast
-- warta-cms/workspace.jsx
+- item-editor.jsx
 - .agents/skills/impeccable/reference/clarify.md
 - Nielsen's 10 Heuristics
 - .agents/skills/impeccable/reference/polish.md
 - .agents/skills/impeccable/reference/quieter.md
-- regulasi-content.js
-- layanan-cms/schema.js
+- sectionOf
+- lulusan-hero.jsx
 - Generate Combined Critique Report
 - Init flow
 - Diagnostic Scan
 - graphify reference: extra exports and benchmark
 - Common Cognitive Load Violations
 - iOS platform
-- sections.jsx
+- Hardening Dimensions
 - Shape
 - Android platform
 - Persona-Based Design Testing
@@ -263,77 +263,60 @@
 - .agents/skills/impeccable/scripts/impeccable
 - .agents/skills/impeccable/scripts/live-browser-ignores.js
 - 20261130140000_warta_editorial_workspace/migration.sql
-- rps-drawer.jsx
+- study-map.jsx
 - graphify reference: query, path, explain
-- agenda-desk.jsx
-- archive.jsx
-- utils.js
+- request-wizard.jsx
+- prestasi-hero.jsx
+- next
 - Visualize: Direction Comps & Asset Production
 - Testimoni.jsx
-- faq-content.js
+- leaves
 - graphify reference: add a URL and watch a folder
 - graphify reference: commit hook and native CLAUDE.md integration
 - graphify reference: incremental update and cluster-only
 - Heuristics Scoring Guide
-- simple.jsx
+- stamp-sheet.jsx
 - Diagnostic Scan
 - graphify reference: GitHub clone and cross-repo merge
 - graphify reference: transcribe video and audio
 - AGENTS.md
 - .agents/skills/graphify/references/extraction-spec.md
-- app/program-kelas/page.jsx
+- Design System — Sisfor UISI
 - LayananWorkspace
-- kurikulum-content.js
-- flat
-- jalur-kelulusan-content.js
-- kelas-studio/modals.jsx
+- seed-profile.js
+- readPublicKonversi
+- Halaman Bidang Keahlian (`/bidang-keahlian`, alias `/peminatan`)
+- parseCredentials
 - route-story.jsx
 - KnowledgeImg.jsx
-- achievement/page.jsx
+- MagangEditor
 - road-hero.jsx
-- request-wizard.jsx
-- layanan/page.jsx
-- ScholarshipApplicationForm
+- isoPoint
+- Halaman Layanan Akademik (`/layanan-akademik`, alias `/layanan`, `/persuratan`)
+- curtainDelay
 - Impeccable Documenter
-- /impeccable hooks
-- Operate mode depth (and Read notes)
-- profil-lulusan-cms/server.js
-- .claude/skills/impeccable/reference/bolder.md
-- app/visi-misi/page.jsx
-- jalur-provider.jsx
-- magang-provider.jsx
-- Adaptation Strategies
-- seed-homepage.js
-- Operate
 - Extract Flow
-- Persuade and Experience
-- Read
-- Command guidance
-- letter.jsx
-- app/regulasi-akademik/page.jsx
-- sambutan-kaprodi/page.jsx
-- Visualize: Direction Comps & Asset Production
-- struktur-organisasi/page.jsx
-- plakat-sheet.jsx
-- sambutan-cms/defaults.js
-- Design System — Sisfor UISI
-- use-ruang.js
-- preview-pane.jsx
-- postcard-toast.jsx
-- bidang-cms/defaults.js
-- Read
+- Operate mode depth (and Read notes)
+- profil-lulusan-cms/store.js
+- Halaman Kurikulum & RPS (`/curiculum`, alias `/kurikulum`)
+- magang-cms/schema.test.mjs
+- bidang-cms/schema.js
+- .claude/skills/impeccable/SKILL.md
+- Impeccable Documenter
+- lord-icon.jsx
+- Beranda Kampus v3 (2026-11 — menggantikan Premium v2)
 - 20261201110000_add_gallery_table/migration.sql
 
 ## God Nodes (most connected - your core abstractions)
-1. `cn()` - 735 edges
-2. `prefersReducedMotion()` - 387 edges
-3. `react` - 369 edges
-4. `next` - 189 edges
-5. `auth` - 161 edges
-6. `noStore()` - 155 edges
+1. `cn()` - 738 edges
+2. `prefersReducedMotion()` - 391 edges
+3. `react` - 372 edges
+4. `next` - 191 edges
+5. `auth` - 166 edges
+6. `noStore()` - 159 edges
 7. `Container()` - 120 edges
-8. `useToast()` - 96 edges
-9. `animejs` - 87 edges
+8. `useToast()` - 98 edges
+9. `animejs` - 88 edges
 10. `LottieIllustration()` - 87 edges
 
 ## Surprising Connections (you probably didn't know these)
@@ -342,79 +325,79 @@
 - `Write the config` --references--> `path()`  [INFERRED]
   .claude/skills/impeccable/reference/live-setup.md → scripts/lottie/build.py
 - `Layout Adaptation Techniques` --references--> `clamp()`  [INFERRED]
+  .agents/skills/impeccable/reference/adapt.md → src/components/beasiswa/coverage-ruler.jsx
+- `Text Overflow & Wrapping` --references--> `clamp()`  [INFERRED]
+  .agents/skills/impeccable/reference/harden.md → src/components/beasiswa/coverage-ruler.jsx
+- `Layout Adaptation Techniques` --references--> `clamp()`  [INFERRED]
   .claude/skills/impeccable/reference/adapt.md → src/components/beasiswa/coverage-ruler.jsx
-- `Assemble and review` --references--> `box()`  [INFERRED]
-  .agents/skills/impeccable/reference/component-review.md → src/components/home/road-hero.jsx
-- `Assemble and review` --references--> `box()`  [INFERRED]
-  .claude/skills/impeccable/reference/component-review.md → src/components/home/road-hero.jsx
 
 ## Import Cycles
 - 3-file cycle: `src/components/regulasi/doc-modal.jsx -> src/components/regulasi/doc-shelf.jsx -> src/components/regulasi/regulasi-provider.jsx -> src/components/regulasi/doc-modal.jsx`
-- 3-file cycle: `src/components/layanan/layanan-copy.jsx -> src/components/layanan/layanan-provider.jsx -> src/components/layanan/service-modal.jsx -> src/components/layanan/layanan-copy.jsx`
 - 3-file cycle: `src/components/layanan/layanan-copy.jsx -> src/components/layanan/layanan-provider.jsx -> src/components/layanan/request-wizard.jsx -> src/components/layanan/layanan-copy.jsx`
+- 3-file cycle: `src/components/layanan/layanan-copy.jsx -> src/components/layanan/layanan-provider.jsx -> src/components/layanan/service-modal.jsx -> src/components/layanan/layanan-copy.jsx`
 - 4-file cycle: `src/components/regulasi/doc-modal.jsx -> src/components/regulasi/doc-shelf.jsx -> src/components/regulasi/regulasi-banner.jsx -> src/components/regulasi/regulasi-provider.jsx -> src/components/regulasi/doc-modal.jsx`
 
-## Communities (314 total, 30 thin omitted)
+## Communities (297 total, 33 thin omitted)
 
 ### Community 0 - ".claude/skills/impeccable/scripts/live-browser.js"
 Cohesion: 0.03
 Nodes (142): applyGlobalBarLabelState(), applyParamDefaults(), applyParamValue(), applyPlaceholderSizingStyles(), averageRgb01(), bindEditBadgeProxy(), bufferToBase64(), buildAnnotationsForCapture() (+134 more)
 
-### Community 1 - "reader.jsx"
-Cohesion: 0.10
-Nodes (36): ArticleJournal(), EditorsPick(), ReadRing(), Cover(), EmptyEdition(), EventActions(), MastheadHero(), Meta() (+28 more)
+### Community 1 - "react"
+Cohesion: 0.05
+Nodes (44): Halaman Login CMS (`/admin/login`), react, metadata, INTRO_DEFAULT, IntroLoader(), markDone(), AccessPass(), STATUS (+36 more)
 
 ### Community 2 - ".agents/skills/impeccable/scripts/live-browser.js"
 Cohesion: 0.03
 Nodes (142): applyGlobalBarLabelState(), applyParamDefaults(), applyParamValue(), applyPlaceholderSizingStyles(), averageRgb01(), bindEditBadgeProxy(), bufferToBase64(), buildAnnotationsForCapture() (+134 more)
 
-### Community 3 - "react"
-Cohesion: 0.03
-Nodes (118): aos, lucide-react, react, statusLabel, typeLabel, metadata, TONE, Loading() (+110 more)
+### Community 3 - "utils.js"
+Cohesion: 0.05
+Nodes (72): lucide-react, TONE, LABELS, CohortModal(), fmt(), TABS, CourseModal(), LECTURERS (+64 more)
 
 ### Community 4 - "build.py"
 Cohesion: 0.05
 Nodes (122): For /graphify add and --watch, For /graphify query, For the commit hook and native AGENTS.md integration, For --update and --cluster-only, /graphify, Honesty Rules, Interpreter guard for subcommands, Part A - Structural extraction for code files (+114 more)
 
-### Community 5 - "layanan-cms/server.js"
-Cohesion: 0.22
-Nodes (15): dynamic, metadata, PreviewLayananPage(), DRAFT, initialLayanan(), LEGACY, LIVE, resolveLayanan() (+7 more)
+### Community 5 - "layanan-content.js"
+Cohesion: 0.05
+Nodes (74): dynamic, metadata, PreviewLayananPage(), DELETE(), dynamic, fail(), GET(), PATHS (+66 more)
 
-### Community 6 - "home-studio/overlays.jsx"
-Cohesion: 0.09
-Nodes (31): FieldCtx, Fields(), Inspector(), ACCEPT, CommandBar(), diffSection(), DiscardModal(), flat() (+23 more)
+### Community 6 - "home-studio/fields.jsx"
+Cohesion: 0.15
+Nodes (18): Step 1: Run the pass, Step 1: Run the pass, Counter(), fieldId(), IconBtn(), LinesField(), LinkField(), ListField() (+10 more)
 
-### Community 7 - "program-kelas-cms/server.js"
-Cohesion: 0.14
-Nodes (25): dynamic, POST(), dynamic, POST(), DELETE(), dynamic, GET(), guard() (+17 more)
+### Community 7 - "deepMerge"
+Cohesion: 0.10
+Nodes (40): dynamic, POST(), DELETE(), dynamic, GET(), guard(), PUT(), DELETE() (+32 more)
 
 ### Community 8 - "connectSSE"
 Cohesion: 0.08
 Nodes (86): abortSvelteComponentInjection(), applySavedSessionMeta(), cancelEditing(), cancelEditingToPicking(), cleanup(), cleanupAcceptedSession(), clearHandled(), clearMountErrorCard() (+78 more)
 
-### Community 9 - "beasiswa-cms/page-editor.jsx"
-Cohesion: 0.19
-Nodes (19): editAt(), labels, Move(), moveAt(), newId(), optionPairs(), TextSet(), Toggle() (+11 more)
+### Community 9 - "form-editor.jsx"
+Cohesion: 0.15
+Nodes (30): editAt(), Field(), labels, Move(), moveAt(), newId(), optionPairs(), TextSet() (+22 more)
 
 ### Community 10 - "connectSSE"
 Cohesion: 0.08
 Nodes (86): abortSvelteComponentInjection(), applySavedSessionMeta(), cancelEditing(), cancelEditingToPicking(), cleanup(), cleanupAcceptedSession(), clearHandled(), clearMountErrorCard() (+78 more)
 
-### Community 11 - "bootcamp-cms/server.js"
-Cohesion: 0.12
-Nodes (30): dynamic, metadata, PreviewBootcampPage(), dynamic, metadata, ProgramRegistrationRoute(), BootcampPage(), generateMetadata() (+22 more)
+### Community 11 - "bootcamp-cms/schema.js"
+Cohesion: 0.09
+Nodes (49): dynamic, metadata, PreviewBootcampPage(), dynamic, metadata, ProgramRegistrationRoute(), BootcampPage(), generateMetadata() (+41 more)
 
-### Community 12 - "job-board.jsx"
-Cohesion: 0.16
-Nodes (25): ApplicationTracker(), colAt(), SPRING, TrackCard(), DocModal(), ChipGroup(), DeadlineChip(), JobBoard() (+17 more)
+### Community 12 - "PlaceholderTag"
+Cohesion: 0.14
+Nodes (32): PlaceholderTag(), ApplicationTracker(), colAt(), SPRING, TrackCard(), DocModal(), ChipGroup(), DeadlineChip() (+24 more)
 
 ### Community 13 - "galeri.jsx"
 Cohesion: 0.10
-Nodes (45): Failure(), jumpToField(), AlumniEditor(), initials(), ClosingEditor(), CplEditor(), CurtainEditor(), SeoEditor() (+37 more)
+Nodes (44): Failure(), jumpToField(), AlumniEditor(), initials(), ClosingEditor(), CplEditor(), CurtainEditor(), SeoEditor() (+36 more)
 
-### Community 14 - "master-bus.jsx"
-Cohesion: 0.11
-Nodes (29): kid(), ACCEPT, Caption(), Chips(), Field(), FOLDERS, Group(), Lines() (+21 more)
+### Community 14 - "konsol.jsx"
+Cohesion: 0.09
+Nodes (25): ACCENT, AddChannel(), ChannelStrip(), LED, pad(), TILE, ConsoleIllustration(), SignalBanner() (+17 more)
 
 ### Community 15 - "initPageChat"
 Cohesion: 0.09
@@ -424,13 +407,13 @@ Nodes (47): armPageChatForTyping(), attachSteerFocusDebug(), attachSteerFocusGua
 Cohesion: 0.09
 Nodes (55): ae(), be(), bt(), Ce(), s(), Ct(), de(), dt() (+47 more)
 
-### Community 17 - "next"
+### Community 17 - "auth"
 Cohesion: 0.04
-Nodes (57): next, ref_node_fs, ref_node_path, AdminBootcampPage(), dynamic, metadata, AdminKonversiPage(), dynamic (+49 more)
+Nodes (109): AdminLayananAkademikPage(), metadata, DELETE(), dynamic, fail(), GET(), POST(), PUT() (+101 more)
 
 ### Community 18 - "meja.jsx"
-Cohesion: 0.07
-Nodes (41): chapterId(), ChapterRibbon(), DEVICES, Dock(), DockButton(), jumpToField(), MejaLoader(), PaperRibbon() (+33 more)
+Cohesion: 0.04
+Nodes (62): GridBackdrop(), MovingBorder(), Spotlight(), ACCEPT, CommandBar(), FOLDERS, KIND_LABEL, MediaThumb() (+54 more)
 
 ### Community 19 - "app/[slug]/page.jsx"
 Cohesion: 0.06
@@ -440,21 +423,21 @@ Nodes (25): Profile(), DynamicPage(), generateMetadata(), getPageData(), renderS
 Cohesion: 0.10
 Nodes (35): acceptedDomAlreadyClean(), applyOriginalAttrsToSvelteAnchor(), clearHandledWrapperReloadStamp(), commitAcceptedSvelteComponentToDom(), componentModuleCandidates(), deferredRecoverySuperseded(), describeMountFailure(), detectDevServerBase() (+27 more)
 
-### Community 21 - "warta-page.jsx"
-Cohesion: 0.19
-Nodes (17): BidangKeahlianPage(), generateMetadata(), revalidate, generateMetadata(), KurikulumPage(), revalidate, blocks, HeadingStyle() (+9 more)
+### Community 21 - "app/page.jsx"
+Cohesion: 0.13
+Nodes (36): revalidate, revalidate, getData(), KontakPage(), metadata, revalidate, dynamic, getAchievements() (+28 more)
 
-### Community 22 - "kelas-studio/fields.jsx"
-Cohesion: 0.23
-Nodes (9): fid(), Label(), Lines(), MascotField(), nid(), NumberField(), POSE_LABEL, TitleLines() (+1 more)
+### Community 22 - "papan.jsx"
+Cohesion: 0.06
+Nodes (60): Failure(), ACCENT_BG, blank(), ClassesEditor(), KeyField(), DOT, Pips(), QuizEditor() (+52 more)
 
 ### Community 23 - "regulasi-cms/fields.jsx"
-Cohesion: 0.09
-Nodes (23): bind(), Chapters(), Documents(), editors, Fields(), Flags(), InterfaceCopy(), kinds (+15 more)
+Cohesion: 0.08
+Nodes (30): bind(), Chapters(), Documents(), editors, Fields(), Flags(), InterfaceCopy(), kinds (+22 more)
 
 ### Community 24 - "chapters.jsx"
-Cohesion: 0.16
-Nodes (16): BokSketch(), COLOR_OPTS, GROUP_LABEL, LACI, POSE, SECTION_LABEL, Field(), fieldDomId() (+8 more)
+Cohesion: 0.18
+Nodes (14): BokSketch(), COLOR_OPTS, GROUP_LABEL, LACI, POSE, SECTION_LABEL, Field(), fieldDomId() (+6 more)
 
 ### Community 25 - "initGlobalBar"
 Cohesion: 0.07
@@ -465,52 +448,52 @@ Cohesion: 0.14
 Nodes (31): beginNewLiveConfiguration(), cancelInsertConfigure(), clearAnnotations(), clearInsertPicking(), closeTunePopover(), exitConfigureToPicking(), handleClick(), handleKeyDown() (+23 more)
 
 ### Community 27 - "struktur-studio/studio.jsx"
-Cohesion: 0.12
-Nodes (28): CanvasSkeleton(), Canvas, OverviewPanel(), PersonPanel(), LanyardToaster(), useLanyard(), fmt(), HistoryModal() (+20 more)
+Cohesion: 0.04
+Nodes (80): OrgTreeIllustration(), CanvasSkeleton(), DEVICES, LayerRail(), PreviewDock(), RIBBON, STATUS, StatusRibbon() (+72 more)
 
 ### Community 28 - "el"
 Cohesion: 0.07
 Nodes (57): actionLabel(), applyConfigureBarChrome(), bindConfigureCountPillTooltip(), bindConfigureInlineControlHover(), bindConfigureModifierPillHover(), buildConfigureActionControl(), buildConfigureCountControl(), buildConfigureRow() (+49 more)
 
-### Community 29 - "bootcamp-cms/schema.js"
-Cohesion: 0.10
-Nodes (27): ref_node_assert, STUDIO_SECTIONS, BEASISWA_SECTIONS, attachment, pathForm(), COPY, initialForm(), textValue() (+19 more)
+### Community 29 - "content/route.js"
+Cohesion: 0.14
+Nodes (9): STUDIO_SECTIONS, BEASISWA_SECTIONS, SECTIONS, JALUR_SECTIONS, KONVERSI_SECTIONS, LAYANAN_SECTIONS, MAGANG_SECTIONS, REGULASI_SECTIONS (+1 more)
 
-### Community 30 - "program-kelas-cms/schema.js"
-Cohesion: 0.06
-Nodes (61): prisma, { PrismaClient }, ACCENTS, FIELD_MAX, FIELD_MIN, FIELD_SHAPE, HISTORY_MAX, lines() (+53 more)
+### Community 30 - "kurikulum-cms/schema.js"
+Cohesion: 0.15
+Nodes (13): cell, cleanCourse(), coded, COURSE_SHAPE, dropNull(), HISTORY_MAX, key, mascot (+5 more)
 
 ### Community 31 - "panggung.jsx"
 Cohesion: 0.10
 Nodes (19): fid(), jumpToField(), Caption(), Echo(), Field(), MediaField(), Mini(), NumberField() (+11 more)
 
-### Community 32 - ".claude/skills/impeccable/SKILL.md"
-Cohesion: 0.07
-Nodes (30): Assess Adaptation Challenge, Implement & Verify, Recommended Actions, Craft (deprecated alias), Craft floor, Refuse, Verify, Monorepo notes (+22 more)
+### Community 32 - ".claude/skills/impeccable/reference/new-work.md"
+Cohesion: 0.06
+Nodes (30): Recommended Actions, Craft (deprecated alias), Monorepo notes, Opting out of the boot check, Step 2: Act by severity, Step 3: Deprecated fields are binding, Step 4: Do not overclaim on truth drift, What this owns, and what it does not (+22 more)
 
-### Community 33 - "home-studio/fields.jsx"
-Cohesion: 0.15
-Nodes (18): Step 1: Run the pass, Step 1: Run the pass, Counter(), fieldId(), IconBtn(), LinesField(), LinkField(), ListField() (+10 more)
+### Community 33 - "ruang.jsx"
+Cohesion: 0.14
+Nodes (18): DEVICES, DossierSkeleton(), jumpToField(), PreviewSheet(), RuangLoader(), SaveLamp(), STRIP, TearBanner() (+10 more)
 
-### Community 34 - "schedule.jsx"
-Cohesion: 0.16
-Nodes (15): CompareEditor(), NEXT, DOT, Pips(), fmt(), KIND_BOX, ScheduleEditor(), Field() (+7 more)
-
-### Community 35 - "motion"
-Cohesion: 0.11
-Nodes (45): motion, BootcampBanner(), BootcampClosing(), BootcampHero(), ModeSwitch(), BootcampProvider(), BootcampSampleTag(), Ctx (+37 more)
-
-### Community 36 - "prefersReducedMotion"
-Cohesion: 0.03
-Nodes (100): Halaman Login CMS (`/admin/login`), animejs, next-auth, AdminLayout(), metadata, tick(), CoinLoader(), LoadingLabel (+92 more)
-
-### Community 37 - "konsol.jsx"
-Cohesion: 0.09
-Nodes (26): AddChannel(), ConsoleIllustration(), DEVICES, jumpTo(), KonsolLoader(), PreviewSheet(), SIGNAL, SignalBanner() (+18 more)
-
-### Community 38 - "layanan-provider.jsx"
+### Community 34 - "dosen-cms/server.js"
 Cohesion: 0.17
-Nodes (18): LayananBanner(), LayananDate(), LayananSample(), Ctx, LayananProvider(), readCodes(), setHash(), smoothTo() (+10 more)
+Nodes (21): DosenPage(), generateMetadata(), DOSEN_DEFAULTS, FIELD_LOTTIES, LECTURER_EXTRA, src_lib_dosen_cms_schema_deepmerge, fromLegacy(), getDosenContent (+13 more)
+
+### Community 35 - "motion.js"
+Cohesion: 0.05
+Nodes (90): Halaman Konversi SKS (`/konversi-sks`, alias `/konversi`, `/mbkm`), aos, motion, BootcampBanner(), ModeSwitch(), BootcampProvider(), BootcampSampleTag(), Ctx (+82 more)
+
+### Community 36 - "animejs"
+Cohesion: 0.05
+Nodes (50): Aturan pakai, animejs, swiper, SpotlightCard(), AnimatedNumber(), STAT_DEFS, Choice(), SHAPES (+42 more)
+
+### Community 37 - "useToast"
+Cohesion: 0.04
+Nodes (59): metadata, CourseRegistrationsPage(), stamp(), statusLabel, typeLabel, metadata, LayananInbox(), parse() (+51 more)
+
+### Community 38 - "program-kelas-cms/schema.js"
+Cohesion: 0.08
+Nodes (50): lines(), b, clean(), e(), half(), l(), n(), o() (+42 more)
 
 ### Community 39 - ".claude/skills/impeccable/reference/live.md"
 Cohesion: 0.06
@@ -526,23 +509,23 @@ Nodes (33): dynamic, metadata, PreviewWartaPage(), Loading(), BeritaPage(), dyna
 
 ### Community 43 - "client.js"
 Cohesion: 0.13
-Nodes (26): pusher-js, api(), setIn(), useKonsol(), api(), useStudio(), api(), usePapan() (+18 more)
+Nodes (28): pusher-js, api(), setIn(), useKonsol(), api(), setIn(), useRuang(), api() (+20 more)
 
 ### Community 44 - "el"
 Cohesion: 0.07
 Nodes (57): actionLabel(), applyConfigureBarChrome(), bindConfigureCountPillTooltip(), bindConfigureInlineControlHover(), bindConfigureModifierPillHover(), buildConfigureActionControl(), buildConfigureCountControl(), buildConfigureRow() (+49 more)
 
-### Community 45 - "KonversiProvider"
-Cohesion: 0.14
-Nodes (18): Routing, Routing, Halaman Konversi SKS (`/konversi-sks`, alias `/konversi`, `/mbkm`), KonversiHero(), pad(), KonversiProvider(), applyCase(), autofill() (+10 more)
+### Community 45 - "/impeccable hooks"
+Cohesion: 0.15
+Nodes (13): Constraints, Failure modes, Flow, /impeccable hooks, Routing, Triage findings, Constraints, Failure modes (+5 more)
 
-### Community 46 - "broadcast"
-Cohesion: 0.12
-Nodes (31): dynamic, POST(), dynamic, POST(), DELETE(), dynamic, GET(), guard() (+23 more)
+### Community 46 - "visi-misi-cms/store.js"
+Cohesion: 0.21
+Nodes (14): generateMetadata(), VisiMisiPage(), VISI_MISI_DEFAULTS, DRAFT_ROW, fillCount(), HISTORY_MAX, LEGACY_MISI, LEGACY_VISI (+6 more)
 
 ### Community 47 - "kurikulum-cms/server.js"
-Cohesion: 0.09
-Nodes (34): Alur kerja, API, Aturan tautan `#rps-<slug>`, CMS Kurikulum & RPS — Kartografer Kurikulum, Data, Papan jadwal & Lembar RPS, Sinyal pemeriksa, dynamic (+26 more)
+Cohesion: 0.08
+Nodes (40): Alur kerja, API, Aturan tautan `#rps-<slug>`, CMS Kurikulum & RPS — Kartografer Kurikulum, Data, Papan jadwal & Lembar RPS, Sinyal pemeriksa, DELETE (+32 more)
 
 ### Community 48 - "🚀 Panduan Deploy ke Vercel dengan Database"
 Cohesion: 0.06
@@ -552,53 +535,53 @@ Nodes (32): 1. Push Code ke GitHub, Build Error: "prisma:client" not found, 🌐
 Cohesion: 0.07
 Nodes (52): agentHasWorkInFlight(), agentStatusText(), applyLiveBarPreference(), barPaletteForTheme(), brandMarkSvg(), buildDesignHeader(), buildSteerQueueHint(), cursorForInsertAxis() (+44 more)
 
-### Community 50 - "scholarship-applications/page.jsx"
+### Community 50 - "registrations.js"
 Cohesion: 0.17
-Nodes (17): CourseRegistrationsPage(), stamp(), hasValue(), legacyColumns, ResponseDetail(), ScholarshipApplicationsPage(), statuses, statusLabel (+9 more)
+Nodes (17): ScholarshipApplicationForm(), markErrors(), step(), submit(), update(), RegistrationPage(), submit(), update() (+9 more)
 
-### Community 51 - "exchange-desk.jsx"
+### Community 51 - "dosen-hero.jsx"
 Cohesion: 0.17
-Nodes (22): CourseModal(), ExchangeDesk(), Inputs(), MobileDock(), Pocket(), RateWindow(), Result(), SEG (+14 more)
+Nodes (17): revalidate, Closing(), Directory(), DosenHero(), smoothTo(), Ctx, DosenProvider(), Highlight() (+9 more)
 
 ### Community 52 - "warta-cms-server.js"
 Cohesion: 0.17
-Nodes (26): actions, allowedKinds, dynamic, fail(), GET(), handleError(), POST(), refreshWarta() (+18 more)
+Nodes (27): actions, allowedKinds, dynamic, fail(), GET(), handleError(), POST(), refreshWarta() (+19 more)
 
-### Community 53 - "prisma.js"
-Cohesion: 0.05
-Nodes (39): bcrypt, prisma, { PrismaClient }, bcrypt, prisma, { PrismaClient }, bcryptjs, GET() (+31 more)
+### Community 53 - "sambutan-cms/server.js"
+Cohesion: 0.12
+Nodes (28): DELETE(), dynamic, GET(), guard(), PUT(), generateMetadata(), SambutanKaprodiPage(), SAMBUTAN_DEFAULTS (+20 more)
 
-### Community 54 - "field-mosaic.jsx"
-Cohesion: 0.09
-Nodes (31): @radix-ui/react-dialog, BidangBanner(), BidangHero(), pad(), smoothTo(), BidangProvider(), Ctx, setHash() (+23 more)
+### Community 54 - "app/bidang-keahlian/page.jsx"
+Cohesion: 0.14
+Nodes (24): revalidate, BidangBanner(), BidangHero(), pad(), smoothTo(), BidangProvider(), Ctx, setHash() (+16 more)
 
 ### Community 55 - ".agents/skills/impeccable/reference/new-work.md"
 Cohesion: 0.06
-Nodes (31): Recommended Actions, Craft (deprecated alias), Impeccable Documenter, Input Contract, Output Contract, Workflow, Monorepo notes, Opting out of the boot check (+23 more)
+Nodes (30): Recommended Actions, Craft (deprecated alias), Monorepo notes, Opting out of the boot check, Step 2: Act by severity, Step 3: Deprecated fields are binding, Step 4: Do not overclaim on truth drift, What this owns, and what it does not (+22 more)
 
-### Community 56 - "editor-fields.jsx"
-Cohesion: 0.10
-Nodes (25): @radix-ui/react-label, BlockEditor(), DAY_ORDER, fieldChoices, listTitle(), modeChoices, PANES, ServiceFields() (+17 more)
+### Community 56 - "block-editor.jsx"
+Cohesion: 0.16
+Nodes (13): BlockEditor(), DAY_ORDER, fieldChoices, listTitle(), modeChoices, PANES, ServiceFields(), CopyEditor() (+5 more)
 
 ### Community 57 - "magang-cms/server.js"
-Cohesion: 0.16
-Nodes (22): dynamic, metadata, PreviewMagangPage(), DELETE(), dynamic, fail(), GET(), POST() (+14 more)
+Cohesion: 0.12
+Nodes (27): ref_node_crypto, dynamic, metadata, PreviewMagangPage(), DELETE(), dynamic, fail(), GET() (+19 more)
 
 ### Community 58 - "konversi-cms/server.js"
-Cohesion: 0.16
-Nodes (23): dynamic, metadata, PreviewKonversiPage(), Loading(), generateMetadata(), KonversiSksPage(), revalidate, KonversiShell() (+15 more)
+Cohesion: 0.14
+Nodes (27): dynamic, metadata, PreviewKonversiPage(), DELETE(), dynamic, fail(), GET(), paths (+19 more)
 
 ### Community 59 - "konversi-content.js"
 Cohesion: 0.13
 Nodes (16): BANNER_KEY, CAP, CASES, CURTAIN_KEY, DOCS, INTRO, LIMITS, mergeKonversi() (+8 more)
 
-### Community 60 - "vitrin.jsx"
-Cohesion: 0.16
-Nodes (22): PlakatSheet(), BarBtn(), BulkBar(), norm(), Plaque(), STEP_H, STEP_NO, Vitrin() (+14 more)
+### Community 60 - "plakat-sheet.jsx"
+Cohesion: 0.18
+Nodes (20): Choice(), PickerCtx, BLANK, PlakatSheet(), norm(), Vitrin(), LEVEL_KEYS, build() (+12 more)
 
 ### Community 61 - "form.js"
-Cohesion: 0.07
-Nodes (47): Condition(), nameOf(), names(), CHANNELS, choice(), mediaOptions(), MODE_LABELS, names (+39 more)
+Cohesion: 0.09
+Nodes (36): CHANNELS, choice(), mediaOptions(), MODE_LABELS, names, PageEditor(), ProgramEditor(), terms() (+28 more)
 
 ### Community 62 - "Ringkasan Optimasi yang Telah Dilakukan"
 Cohesion: 0.07
@@ -606,11 +589,11 @@ Nodes (26): 1. Google PageSpeed Insights, 1. **Next.js Configuration Optimizatio
 
 ### Community 63 - "package.json"
 Cohesion: 0.08
-Nodes (23): name, private, version, clsx, eslint, eslint-config-next, @gsap/react, jose (+15 more)
+Nodes (25): name, private, version, clsx, eslint, eslint-config-next, @gsap/react, jose (+17 more)
 
 ### Community 64 - "magang-cms/schema.js"
-Cohesion: 0.18
-Nodes (24): bool(), choices(), date(), DEFAULT_STOPS, DRAFT, fail(), hasKey(), initialMagang() (+16 more)
+Cohesion: 0.22
+Nodes (20): STAGES, BLOCKS, bool(), choices(), date(), DEFAULT_STOPS, fail(), hasKey() (+12 more)
 
 ### Community 65 - "initPageChat"
 Cohesion: 0.09
@@ -620,37 +603,37 @@ Nodes (47): armPageChatForTyping(), attachSteerFocusDebug(), attachSteerFocusGua
 Cohesion: 0.06
 Nodes (43): addManualContextText(), applyEditing(), buildLocatorForLeaf(), canRestoreManualEditElement(), collectEditableTextRows(), visit(), collectManualContextPieces(), walk() (+35 more)
 
-### Community 67 - "regulasi-provider.jsx"
+### Community 67 - "rule-simulator.jsx"
 Cohesion: 0.13
-Nodes (26): DocModal(), DocCover(), DocShelf(), EASE, fillText(), pad(), ProcedureModal(), RegulasiBanner() (+18 more)
+Nodes (24): DocCover(), DocShelf(), HEIGHTS, TONE, RegulasiBanner(), RegulasiClosing(), useRegulasi(), Highlight() (+16 more)
 
 ### Community 68 - "konversi-cms/fields.jsx"
-Cohesion: 0.10
-Nodes (19): KonversiEditor(), reorder(), update(), BlockFields(), CalculatorFields(), Collection(), contextualLabels, CourseList() (+11 more)
+Cohesion: 0.11
+Nodes (18): KonversiEditor(), reorder(), update(), BlockFields(), CalculatorFields(), Collection(), contextualLabels, CourseList() (+10 more)
 
 ### Community 69 - "cn"
-Cohesion: 0.02
-Nodes (125): class-variance-authority, gsap, DesignSystemPage(), StatsDemo(), SWATCHES, BackgroundPaths(), MovingBorderButton(), SpotlightCard() (+117 more)
-
-### Community 70 - "home-cms/store.js"
-Cohesion: 0.20
-Nodes (21): DELETE(), dynamic, guard(), PUT(), draftKey(), rowKey(), SECTION_KEYS, ALL_KEYS (+13 more)
-
-### Community 71 - "line-illustrations.jsx"
 Cohesion: 0.03
-Nodes (84): Halaman Profil Lulusan (`/profil-lulusan`), Halaman Visi & Misi (`/visi-misi`), @radix-ui/react-popover, accent, clockPoint(), CompassQuadrantIllustration(), CreditExchangeIllustration(), FLOOR_ROOMS (+76 more)
+Nodes (90): class-variance-authority, gsap, DesignSystemPage(), StatsDemo(), SWATCHES, BackgroundPaths(), MovingBorderButton(), Spotlight() (+82 more)
 
-### Community 72 - "papan.jsx"
-Cohesion: 0.13
-Nodes (21): BoardLoader(), DAYS, DEMO, DEVICES, Failure(), MagnetStrip(), PreviewDock(), SaveClock() (+13 more)
+### Community 70 - "prisma.js"
+Cohesion: 0.06
+Nodes (33): bcryptjs, dynamic, STATUSES, dynamic, GET(), DELETE(), dynamic, guard() (+25 more)
 
-### Community 73 - "noStore"
-Cohesion: 0.05
-Nodes (68): prisma, prisma, { PrismaClient }, @prisma/client, prisma, { PrismaClient }, dynamic, GET() (+60 more)
+### Community 71 - "prefersReducedMotion"
+Cohesion: 0.03
+Nodes (97): Halaman Profil Lulusan (`/profil-lulusan`), Halaman Visi & Misi (`/visi-misi`), Fader(), WorkspaceSkeleton(), PublishModal(), Ctx, Receipt(), TONES (+89 more)
+
+### Community 72 - "bootcamp-content.js"
+Cohesion: 0.11
+Nodes (18): AUDIENCES, BANNER_KEY, BOOTCAMPS, COURSES, FILTERS, INTRO, isDate(), LEVELS (+10 more)
+
+### Community 73 - "layanan-server.js"
+Cohesion: 0.09
+Nodes (44): dynamic, exportCsv(), fail(), GET(), POST(), selection, validRequestKey(), withoutToken() (+36 more)
 
 ### Community 74 - "Responsive Design"
-Cohesion: 0.08
-Nodes (24): Assess Adaptation Challenge, Content Adaptation, Desktop Adaptation (Mobile → Desktop), Detect Input Method, Not Just Screen Size, Email Adaptation (Web → Email), Implement Adaptations, Layout Adaptation Patterns, Layout Adaptation Techniques (+16 more)
+Cohesion: 0.06
+Nodes (31): Assess Adaptation Challenge, Content Adaptation, Desktop Adaptation (Mobile → Desktop), Detect Input Method, Not Just Screen Size, Email Adaptation (Web → Email), Implement Adaptations, Layout Adaptation Patterns, Layout Adaptation Techniques (+23 more)
 
 ### Community 75 - ".claude/skills/impeccable/reference/document.md"
 Cohesion: 0.08
@@ -660,13 +643,13 @@ Nodes (25): The frontmatter: token schema, Component translation rules, Narrativ
 Cohesion: 0.19
 Nodes (24): clearStoredManualApplyState(), fetchPendingCount(), handleManualEditActivity(), hidePendingApplyDock(), manualApplyLoadingText(), manualApplyStateKey(), manualEditEventForCurrentPage(), numberOrNull() (+16 more)
 
-### Community 77 - "site-header-view.jsx"
-Cohesion: 0.14
-Nodes (21): ArrowUpGlyph(), base, ChevronGlyph(), CloseGlyph(), MenuGlyph(), activeMenu(), ext(), Mega() (+13 more)
+### Community 77 - "@prisma/client"
+Cohesion: 0.08
+Nodes (14): prisma, bcrypt, prisma, { PrismaClient }, bcrypt, prisma, { PrismaClient }, prisma (+6 more)
 
-### Community 78 - "dosen-cms/schema.js"
-Cohesion: 0.09
-Nodes (38): dynamic, POST(), dynamic, POST(), DELETE(), dynamic, GET(), guard() (+30 more)
+### Community 78 - "dosen-cms/store.js"
+Cohesion: 0.28
+Nodes (14): DELETE(), dynamic, GET(), guard(), PUT(), cleanDosen(), baganFor(), discardDraft() (+6 more)
 
 ### Community 79 - ".agents/skills/impeccable/reference/live.md"
 Cohesion: 0.06
@@ -681,12 +664,12 @@ Cohesion: 0.10
 Nodes (35): acceptedDomAlreadyClean(), applyOriginalAttrsToSvelteAnchor(), clearHandledWrapperReloadStamp(), commitAcceptedSvelteComponentToDom(), componentModuleCandidates(), deferredRecoverySuperseded(), describeMountFailure(), detectDevServerBase() (+27 more)
 
 ### Community 82 - "kurator.jsx"
-Cohesion: 0.10
-Nodes (19): LintCtx, ANCHOR, FOLDERS, Inner(), ROOMS, RoomStage(), RuangKurator(), store (+11 more)
+Cohesion: 0.11
+Nodes (18): PlaqueSkeleton(), LintCtx, ANCHOR, FOLDERS, Inner(), ROOMS, RoomStage(), RuangKurator() (+10 more)
 
-### Community 83 - "struktur-studio/inspector.jsx"
-Cohesion: 0.10
-Nodes (26): OrgTreeIllustration(), Chips(), fid(), Field(), Group(), LinkField(), ListEditor(), POSE_LABEL (+18 more)
+### Community 83 - "warta-cms/workspace.jsx"
+Cohesion: 0.15
+Nodes (16): ArticleJournal(), Cover(), EmptyEdition(), NewsColumns(), ShareButton(), Toc(), RubricIndex(), RubricPanels() (+8 more)
 
 ### Community 84 - "onAnnotDown"
 Cohesion: 0.12
@@ -694,7 +677,7 @@ Nodes (24): applyPlaceholderDimensions(), beginEditPin(), buildPlaceholderResize
 
 ### Community 85 - "warta-config.js"
 Cohesion: 0.11
-Nodes (25): dynamic, GET(), headers, BlockOrder(), move(), fieldsWithTemplates, names, PageEditor() (+17 more)
+Nodes (24): dynamic, GET(), headers, unoptimized(), BlockOrder(), move(), fieldsWithTemplates, names (+16 more)
 
 ### Community 86 - "The Toolkit"
 Cohesion: 0.10
@@ -705,8 +688,8 @@ Cohesion: 0.29
 Nodes (17): actOnAgentTarget(), agentTargetBusyReason(), agentTargetOverlayGone(), agentTargetTaken(), claimAgentTarget(), claimAndActOnAgentTarget(), declineAgentTargetBusy(), declineAgentTargetUnresolvable() (+9 more)
 
 ### Community 88 - "findRedundancy"
-Cohesion: 0.14
-Nodes (19): findRedundancy(), norm(), sentences(), similarity(), FIELDS, findRedundancy(), get(), FIELDS (+11 more)
+Cohesion: 0.13
+Nodes (20): PageEditor(), findRedundancy(), norm(), sentences(), similarity(), FIELDS, findRedundancy(), get() (+12 more)
 
 ### Community 89 - "createLiveBrowserDomHelpers"
 Cohesion: 0.16
@@ -716,65 +699,65 @@ Nodes (15): createLiveBrowserDomHelpers(), activeElementDeep(), cloneWithoutChro
 Cohesion: 0.19
 Nodes (17): createLiveBrowserSessionState(), clearHandled(), clearScrollY(), clearSession(), isHandled(), loadSession(), markHandled(), nextCheckpointRevision() (+9 more)
 
-### Community 91 - "deepMerge"
-Cohesion: 0.12
-Nodes (32): dynamic, POST(), dynamic, POST(), DELETE(), dynamic, GET(), guard() (+24 more)
+### Community 91 - "bidang-cms/server.js"
+Cohesion: 0.15
+Nodes (27): DELETE(), dynamic, GET(), guard(), PUT(), BidangKeahlianPage(), generateMetadata(), cleanBidang() (+19 more)
 
-### Community 92 - "regulasi-cms/schema.js"
-Cohesion: 0.13
-Nodes (20): MAGANG_SECTIONS, articleId(), asList(), asText(), byKey(), DEFAULTS, DRAFT, initialRegulasi() (+12 more)
+### Community 92 - "jadwal.jsx"
+Cohesion: 0.16
+Nodes (14): Mascot(), BlankBlueprintIllustration(), EmptyPlatformIllustration(), TrackForkIllustration(), Board(), newId(), rpsState(), SksCount() (+6 more)
 
 ### Community 93 - "berita-content.js"
-Cohesion: 0.18
-Nodes (21): countdown(), EventModal(), endOf(), MONTH_NAMES, Sheet(), TearoffCalendar(), NewsScene(), unoptimized() (+13 more)
+Cohesion: 0.19
+Nodes (20): countdown(), EventModal(), endOf(), MONTH_NAMES, Sheet(), TearoffCalendar(), NewsScene(), authorInfo() (+12 more)
 
-### Community 94 - "prestasi-cms/server.js"
+### Community 94 - "ref_server_only"
 Cohesion: 0.13
-Nodes (27): dynamic, POST(), dynamic, POST(), DELETE(), dynamic, GET(), guard() (+19 more)
+Nodes (28): ref_server_only, generateMetadata(), PrestasiPage(), dynamic, POST(), DELETE(), dynamic, GET() (+20 more)
 
 ### Community 95 - "home-content.js"
 Cohesion: 0.12
-Nodes (22): SiteNav(), ABOUT, ABOUT_V3, ACCREDITATION, ACHIEVEMENTS, ALUMNI, AUDIENCE, CHAPTERS (+14 more)
+Nodes (22): SiteNav(), ABOUT, ABOUT_V3, ACCREDITATION, ACHIEVEMENTS, AUDIENCE, CHAPTERS, CONTACT_URL (+14 more)
 
 ### Community 96 - "components.json"
 Cohesion: 0.11
 Nodes (17): aliases, components, hooks, lib, ui, utils, iconLibrary, rsc (+9 more)
 
 ### Community 97 - "magang-content.js"
-Cohesion: 0.14
-Nodes (19): resolveMagang(), CURTAIN_KEY, DOCS, FIELDS, infoSession(), initials(), INTRO, JOBS (+11 more)
+Cohesion: 0.13
+Nodes (20): resolveMagang(), BANNER_KEY, CURTAIN_KEY, DOCS, FIELDS, infoSession(), initials(), INTRO (+12 more)
 
 ### Community 98 - "handleKeyDown"
 Cohesion: 0.14
 Nodes (31): beginNewLiveConfiguration(), cancelInsertConfigure(), clearAnnotations(), clearInsertPicking(), closeTunePopover(), exitConfigureToPicking(), handleClick(), handleKeyDown() (+23 more)
 
-### Community 99 - "jalur-cms/schema.js"
-Cohesion: 0.09
-Nodes (20): COPY_FIELDS, LONG_FIELDS, PATH_FIELDS, SectionFields(), StageList(), JALUR_COPY, assertIds(), documentModel (+12 more)
+### Community 99 - "story.jsx"
+Cohesion: 0.12
+Nodes (6): ACH_ICONS, WHY_ICONS, ALUMNI, ELVO_LINES, NEWS, PLACEHOLDER_NOTE
 
 ### Community 100 - "animate.md"
 Cohesion: 0.12
 Nodes (14): Accessibility and control, Choose material by meaning, Find the job, Implement to the runtime, Set the motion thesis, Timing and easing, Verify, Visitor mode (+6 more)
 
 ### Community 101 - "kartografer.jsx"
-Cohesion: 0.13
-Nodes (26): BokChapter(), CariChapter(), LaciChapter(), PembukaChapter(), PenutupChapter(), PetaChapter(), PilihanChapter(), RpsChapter() (+18 more)
+Cohesion: 0.15
+Nodes (23): BokChapter(), CariChapter(), LaciChapter(), PembukaChapter(), PenutupChapter(), PetaChapter(), PilihanChapter(), RpsChapter() (+15 more)
 
-### Community 102 - "dashboard/page.jsx"
-Cohesion: 0.06
-Nodes (38): Aturan pakai, DashboardPage(), PENDING, plural(), safeGet(), safeSet(), DashHero(), DetailModal() (+30 more)
-
-### Community 103 - "layanan-content.js"
+### Community 102 - "kelas-hero.jsx"
 Cohesion: 0.12
-Nodes (23): layananStatuses(), ALL_STATUSES, BANNER_KEY, CATEGORIES, CHANNELS, CURTAIN_KEY, DAYS, estimateReady() (+15 more)
+Nodes (22): ClassModal(), pad(), Closing(), Faq(), DOT, KelasHero(), LETTERS, smoothTo() (+14 more)
 
-### Community 104 - "letter-form.jsx"
-Cohesion: 0.14
-Nodes (22): AddressMap(), KontakBanner(), Ctx, KontakProvider(), smoothTo(), useKontak(), Choice(), EMPTY (+14 more)
+### Community 103 - "admin/bootcamp/page.jsx"
+Cohesion: 0.11
+Nodes (15): next-auth, ref_node_fs, ref_node_path, AdminBootcampPage(), dynamic, metadata, AdminKonversiPage(), dynamic (+7 more)
+
+### Community 104 - "dosen-cms/schema.js"
+Cohesion: 0.15
+Nodes (11): DRAFT_ROW, HISTORY_MAX, IDENTITY, LECTURER, LEGACY_ROWS, LINK_KEYS, mascot, MASCOT_POSES (+3 more)
 
 ### Community 105 - "migrate.js"
-Cohesion: 0.14
-Nodes (18): COPY_DEFAULTS, KURIKULUM_DEFAULTS, seed, BOK_BY_NAME, fromLegacyData(), isSlot(), num(), parse() (+10 more)
+Cohesion: 0.17
+Nodes (16): uniqueSlug(), BOK_BY_NAME, fromLegacyData(), isSlot(), num(), parse(), BOK, BOK_KEYS (+8 more)
 
 ### Community 106 - "Generate Report"
 Cohesion: 0.13
@@ -784,9 +767,9 @@ Nodes (14): 1. Accessibility (A11y), 2. Performance, 3. Theming, 4. Responsive D
 Cohesion: 0.06
 Nodes (33): 1. Read the screenshot (if present), 2. Wrap the element, 3. Load the action's reference, 4. Plan three variants: identity first, then mode, then axes, 5. Apply the freeform prompt (if present), 6. Deliver variants, 7. Parameters (composition-sized, 0-4 per variant), 8. Signal done (+25 more)
 
-### Community 108 - "realtime/server.js"
-Cohesion: 0.07
-Nodes (44): changed(), clean(), DELETE(), dynamic, GET(), guard(), json(), LEVEL_LABEL (+36 more)
+### Community 108 - "achievements/route.js"
+Cohesion: 0.33
+Nodes (12): changed(), clean(), DELETE(), dynamic, GET(), guard(), json(), LEVEL_LABEL (+4 more)
 
 ### Community 109 - "New visual work"
 Cohesion: 0.14
@@ -796,17 +779,17 @@ Nodes (14): 1. Decide what is already true, 2. Ask what will change the work, 3.
 Cohesion: 0.14
 Nodes (13): Animation Performance, Assess Performance Issues, Core Web Vitals Optimization, Cumulative Layout Shift (CLS < 0.1), Interaction to Next Paint (INP < 200ms), Largest Contentful Paint (LCP < 2.5s), Loading Performance, Network Optimization (+5 more)
 
-### Community 111 - "admin/jalur-kelulusan/page.jsx"
-Cohesion: 0.33
-Nodes (4): metadata, JalurEditor(), request(), useJalurEditor()
+### Community 111 - "kurikulum-content.js"
+Cohesion: 0.23
+Nodes (11): RumpunChapter(), BANNER_KEY, BOK_GROUPS, buildKurikulum(), normRps(), num(), RUMPUN, RUMPUN_COLORS (+3 more)
 
 ### Community 112 - "charts.jsx"
 Cohesion: 0.38
 Nodes (9): chart.js, react-chartjs-2, axes(), BarChart(), baseOptions(), DoughnutChart(), LineChart(), useChartTheme() (+1 more)
 
 ### Community 113 - ".agents/skills/impeccable/SKILL.md"
-Cohesion: 0.06
-Nodes (27): Before you finish, Scope is sovereign, The amplification, The skeleton test, Why it reads flat, Craft floor, Refuse, Verify (+19 more)
+Cohesion: 0.10
+Nodes (15): Before you finish, Scope is sovereign, The amplification, The skeleton test, Why it reads flat, Craft floor, Refuse, Verify (+7 more)
 
 ### Community 114 - "Impeccable Asset Producer"
 Cohesion: 0.15
@@ -816,17 +799,17 @@ Nodes (11): Act on the receipt, Assemble and review, Plan and asset review, Plan
 Cohesion: 0.35
 Nodes (12): ref_fs, ALLOWED_EXT, DELETE(), fail(), GET(), POST(), PUBLIC, PUT() (+4 more)
 
-### Community 116 - ".agents/skills/impeccable/reference/adapt.md"
-Cohesion: 0.11
-Nodes (16): Assess Adaptation Challenge, Desktop Adaptation (Mobile → Desktop), Email Adaptation (Web → Email), Mobile Adaptation (Desktop → Mobile), Adaptation Strategies, Assess Adaptation Challenge, Implement & Verify, Orientation & foldables (+8 more)
+### Community 116 - ".agents/skills/impeccable/reference/adapt.native.md"
+Cohesion: 0.25
+Nodes (7): Adaptation Strategies, Assess Adaptation Challenge, Implement & Verify, Orientation & foldables, Phone → Tablet (iPad / large screens), Platform → platform (iOS ↔ Android), Web → native (porting a website or web app)
 
 ### Community 117 - "beasiswa-cms/schema.js"
-Cohesion: 0.08
-Nodes (39): BEASISWA_ART, BEASISWA_POSES, SECTIONS, validWindow(), blankForm(), bounded(), CHOICES, cleanProfile() (+31 more)
+Cohesion: 0.09
+Nodes (31): blankForm(), bounded(), CHOICES, contactTemplate(), DRAFT, label(), LEGACY, legacyForm() (+23 more)
 
 ### Community 118 - "konversi-cms/schema.js"
-Cohesion: 0.20
-Nodes (20): BLOCKS, byId(), DEFAULT_LINKS, DEFAULT_SEO, DRAFT, flag(), invalid(), key() (+12 more)
+Cohesion: 0.27
+Nodes (16): BLOCKS, byId(), DEFAULT_LINKS, DEFAULT_SEO, flag(), invalid(), key(), list() (+8 more)
 
 ### Community 119 - "onAnnotDown"
 Cohesion: 0.12
@@ -849,8 +832,8 @@ Cohesion: 0.17
 Nodes (11): Accessibility & Inclusion, Brand Commitments, Capabilities and Constraints, Evidence on Hand, Operating Context, Platform, Positioning, Product (+3 more)
 
 ### Community 124 - "beasiswa-cms/server.js"
-Cohesion: 0.13
-Nodes (28): BeasiswaPreviewPage(), dynamic, metadata, DELETE(), dynamic, fail(), GET(), POST() (+20 more)
+Cohesion: 0.12
+Nodes (26): BeasiswaPreviewPage(), dynamic, metadata, BeasiswaLayout(), BeasiswaPage(), generateMetadata(), revalidate, BeasiswaPageView() (+18 more)
 
 ### Community 125 - "clarify.md"
 Cohesion: 0.18
@@ -868,37 +851,37 @@ Nodes (10): 1. Establish the system, 2. Gather the evidence, 3. Triage, 4. Polis
 Cohesion: 0.18
 Nodes (10): Assess Current State, Color Refinement, Composition Refinement, Motion Reduction, Plan Refinement, Refine the Design, Simplification, Verify Quality (+2 more)
 
-### Community 129 - "jalur-view.jsx"
-Cohesion: 0.21
-Nodes (17): JalurBanner(), JalurClosing(), JalurArt(), JalurSample(), useJalur(), EASE, pad(), PathModal() (+9 more)
+### Community 129 - "layout.js"
+Cohesion: 0.19
+Nodes (9): src_app_globals, bricolage, inter, metadata, notoSerif, AosProvider(), Providers(), LiveRefresh() (+1 more)
 
 ### Community 130 - "Web Sisfor - Next.js dengan PostgreSQL"
 Cohesion: 0.18
 Nodes (10): 1. Konfigurasi Database, 2. Generate Prisma Client, 3. Migrasi Database, 4. Prisma Studio (GUI Database), API Endpoints, Cara Menggunakan, Database Schema, Setup Database PostgreSQL (+2 more)
 
-### Community 131 - "aos-provider.jsx"
-Cohesion: 0.20
-Nodes (8): src_app_globals, bricolage, inter, metadata, notoSerif, AosProvider(), Providers(), ToastProvider()
+### Community 131 - "faq-cms/schema.js"
+Cohesion: 0.06
+Nodes (57): dynamic, FaqPreview(), metadata, DELETE(), dynamic, fail(), GET(), POST() (+49 more)
 
 ### Community 132 - ""CourseRegistration""
 Cohesion: 0.36
 Nodes (7): "CourseRegistration", CourseRegistration_courseSlug_idx, CourseRegistration_createdAt_idx, CourseRegistration_status_idx, CourseRegistration_submissionKey_key, "CourseRegistrationFile", CourseRegistrationFile_registrationId_idx
 
-### Community 133 - "dosen-studio/fields.jsx"
-Cohesion: 0.20
-Nodes (16): Education(), TABS, Caption(), fid(), Field(), Folio(), ImageField(), InheritField() (+8 more)
+### Community 133 - "sections.jsx"
+Cohesion: 0.11
+Nodes (22): Education(), TABS, Caption(), fid(), Field(), Folio(), ImageField(), InheritField() (+14 more)
 
-### Community 134 - "PMB_URL"
+### Community 134 - "bottom-nav.jsx"
 Cohesion: 0.18
-Nodes (6): LEFT, RIGHT, PMB_URL, PROFIL_LULUSAN_DEFAULTS, CURTAIN_KEY, VISI_MISI_DEFAULTS
+Nodes (5): LEFT, RIGHT, BIDANG_DEFAULTS, HOME, EXPERTISE
 
-### Community 135 - "validateRegulasi"
-Cohesion: 0.32
-Nodes (12): check(), fields(), finite(), integer(), list(), object(), requireText(), strings() (+4 more)
+### Community 135 - "regulasi-cms/schema.js"
+Cohesion: 0.13
+Nodes (31): articleId(), asList(), asText(), byKey(), check(), DEFAULTS, fields(), finite() (+23 more)
 
-### Community 136 - "faq/page.jsx"
-Cohesion: 0.08
-Nodes (29): FaqPage(), getData(), metadata, revalidate, getData(), KontakPage(), metadata, revalidate (+21 more)
+### Community 136 - "kontak-content.js"
+Cohesion: 0.07
+Nodes (33): ContentManagement(), KontakEditor(), readKontak(), KontakBanner(), Ctx, KontakProvider(), smoothTo(), useKontak() (+25 more)
 
 ### Community 137 - "Generate Combined Critique Report"
 Cohesion: 0.20
@@ -912,17 +895,17 @@ Nodes (10): Completion gate, Init flow, Step 1: Load current state, Step 2: Expl
 Cohesion: 0.20
 Nodes (9): Cara Menambah Galeri di Production, Error yang Sudah Diperbaiki, File Structure, Masalah di Vercel Production, Opsi 1: Upload Manual ke Folder Public (Recommended), Opsi 2: Gunakan External Storage (Future Implementation), Panduan Kelola Galeri Prestasi, Solusi untuk Menambah Galeri (+1 more)
 
-### Community 140 - "leaves"
-Cohesion: 0.67
-Nodes (3): changeCounts(), isObj(), leaves()
+### Community 140 - "faq-cms/workspace.jsx"
+Cohesion: 0.03
+Nodes (86): DEVICES, KonsolLoader(), PreviewSheet(), SIGNAL, ART, CoverArt(), line, seed() (+78 more)
 
-### Community 141 - "jalur-cms/server.js"
-Cohesion: 0.15
-Nodes (20): dynamic, metadata, PreviewJalurPage(), generateMetadata(), JalurKelulusanPage(), revalidate, JalurView(), initialItems() (+12 more)
+### Community 141 - "agenda-desk.jsx"
+Cohesion: 0.27
+Nodes (10): AgendaDesk(), AgendaPanel(), coverSrc(), dateLong(), dayOf(), MODE, monthOf(), timeOf() (+2 more)
 
-### Community 142 - "useToast"
-Cohesion: 0.12
-Nodes (42): BeasiswaBanner(), BeasiswaHero(), views, BeasiswaProvider(), Ctx, read(), setHash(), smoothTo() (+34 more)
+### Community 142 - "beasiswa-provider.jsx"
+Cohesion: 0.11
+Nodes (46): Breakpoints: Content-Driven, Breakpoints: Content-Driven, Text Overflow & Wrapping, BeasiswaBanner(), BeasiswaHero(), views, BeasiswaProvider(), tick() (+38 more)
 
 ### Community 143 - "graphify reference: extra exports and benchmark"
 Cohesion: 0.22
@@ -944,9 +927,9 @@ Nodes (9): Color, Components, Layout, Motion, Operate mode depth (and Read notes
 Cohesion: 0.22
 Nodes (8): Cadence, Confirm and stop, Phase 1: Discovery interview, Phase 2: Resolve the design direction, Phase 3: Write the brief, Round 1: purpose, people, and outcome, Round 2: material, behavior, and boundaries, Shape
 
-### Community 149 - "cover-art.jsx"
-Cohesion: 0.25
-Nodes (4): ART, CoverArt(), line, seed()
+### Community 149 - "line-illustrations.jsx"
+Cohesion: 0.08
+Nodes (14): accent, ClassPathsIllustration(), clockPoint(), CreditExchangeIllustration(), FLOOR_ROOMS, GraduationForkIllustration(), KnowledgeIllustration(), LecturerNetworkIllustration() (+6 more)
 
 ### Community 150 - "Android platform"
 Cohesion: 0.25
@@ -960,9 +943,9 @@ Nodes (8): 1. Impatient Power User: "Alex", 2. Confused First-Timer: "Jordan", 3
 Cohesion: 0.24
 Nodes (11): Step 2: Reuse the page, then start, Step 2: Reuse the page, then start, metadata, api(), WartaWorkspace(), confirmAction(), navigate(), open() (+3 more)
 
-### Community 153 - "bootcamp-content.js"
-Cohesion: 0.09
-Nodes (21): CountdownPoster(), pad(), AUDIENCES, BANNER_KEY, BOOTCAMPS, COURSES, CURTAIN_KEY, FILTERS (+13 more)
+### Community 153 - "jalur-cms/schema.js"
+Cohesion: 0.06
+Nodes (46): dynamic, metadata, PreviewJalurPage(), dynamic, fail(), GET(), POST(), PUT() (+38 more)
 
 ### Community 154 - "handleManualEditActivity"
 Cohesion: 0.19
@@ -977,8 +960,8 @@ Cohesion: 0.09
 Nodes (22): Assess Onboarding Needs, Context Over Ceremony, Contextual Help, Design Onboarding Experiences, Documentation & Help, Empty State Design, Feature Discovery & Adoption, Guided Tours & Walkthroughs (+14 more)
 
 ### Community 157 - "regulasi-cms/server.js"
-Cohesion: 0.19
-Nodes (18): ref_node_crypto, dynamic, metadata, PreviewRegulasiPage(), DELETE(), dynamic, fail(), GET() (+10 more)
+Cohesion: 0.17
+Nodes (18): dynamic, metadata, PreviewRegulasiPage(), generateMetadata(), RegulasiAkademikPage(), revalidate, RegulasiShell(), DRAFT (+10 more)
 
 ### Community 158 - "Generate Report"
 Cohesion: 0.29
@@ -1024,9 +1007,9 @@ Nodes (4): split-type, Hero(), normalizeImagePath(), Play()
 Cohesion: 0.10
 Nodes (20): Animate complex properties, Assess What "Extraordinary" Means Here, For data-heavy interfaces, For functional UI, For performance-critical UI, For visual/marketing surfaces, Implement with Discipline, Interact with the device (+12 more)
 
-### Community 169 - "kurikulum-cms/lint.js"
-Cohesion: 0.46
-Nodes (7): allCourses(), chapterOf(), findIssues(), findRedundancy(), get(), signals(), TEXTS
+### Community 169 - "catalog-cards.jsx"
+Cohesion: 0.17
+Nodes (22): AskModal(), Typed(), CardBody(), CatalogCards(), Highlight(), useVotes(), DrawerFace(), DrawerRail() (+14 more)
 
 ### Community 170 - "graphify reference: query, path, explain"
 Cohesion: 0.33
@@ -1048,9 +1031,9 @@ Nodes (5): "Achievement", "Alumni", Alumni_nim_key, "User", User_email_key
 Cohesion: 0.16
 Nodes (15): createLiveBrowserDomHelpers(), activeElementDeep(), cloneWithoutChrome(), copyTextViaSelection(), cssId(), liveUiRoot(), makeFrozenAnchor(), raiseHitModal() (+7 more)
 
-### Community 175 - "struktur-cms/schema.js"
-Cohesion: 0.09
-Nodes (37): ref_server_only, dynamic, POST(), dynamic, PATHS, POST(), DELETE(), dynamic (+29 more)
+### Community 175 - "controls.jsx"
+Cohesion: 0.18
+Nodes (17): jumpTo(), kid(), ACCEPT, Caption(), Chips(), Field(), FOLDERS, Group() (+9 more)
 
 ### Community 176 - "createLiveBrowserSessionState"
 Cohesion: 0.19
@@ -1077,8 +1060,8 @@ Cohesion: 0.09
 Nodes (55): ae(), be(), bt(), Ce(), s(), Ct(), de(), dt() (+47 more)
 
 ### Community 182 - "magang-cms/fields.jsx"
-Cohesion: 0.11
-Nodes (17): blockSummary(), MagangEditor(), move(), perform(), write(), BlockFields(), catalog(), COPY_LABEL (+9 more)
+Cohesion: 0.23
+Nodes (9): BlockFields(), catalog(), COPY_LABEL, CopyFields(), groupField(), OrderButton(), poses, uid() (+1 more)
 
 ### Community 183 - "graphify reference: add a URL and watch a folder"
 Cohesion: 0.50
@@ -1096,41 +1079,41 @@ Nodes (3): For --cluster-only, For --update (incremental re-extraction), graphif
 Cohesion: 0.50
 Nodes (4): Heuristics Scoring Guide, Issue Severity (P0–P3), Reference Material, Score Summary
 
-### Community 187 - "directory.jsx"
-Cohesion: 0.16
-Nodes (17): Closing(), Directory(), LecturerCard(), pad(), Rows(), ViewToggle(), Ctx, DosenProvider() (+9 more)
-
-### Community 188 - "dosen-content.js"
+### Community 187 - "home-studio/studio.jsx"
 Cohesion: 0.14
-Nodes (17): Fields(), DOSEN_DEFAULTS, FIELD_LOTTIES, LECTURER_EXTRA, BANNER_KEY, baseOf(), BLANK, certMap() (+9 more)
+Nodes (14): FieldCtx, DiscardModal(), MediaPicker(), StudioLoader(), StudioToaster(), useLayoutRefAnim(), useStudioToast(), HomeStudio() (+6 more)
 
-### Community 189 - "jadwal.jsx"
-Cohesion: 0.15
-Nodes (15): Mascot(), BlankBlueprintIllustration(), EmptyPlatformIllustration(), TrackForkIllustration(), Board(), newId(), rpsState(), SksCount() (+7 more)
+### Community 188 - "warta-provider.jsx"
+Cohesion: 0.46
+Nodes (7): Ctx, Highlight(), matches(), norm(), smoothTo(), WartaProvider(), isBlockVisible()
+
+### Community 189 - "kurikulum-cms/lint.js"
+Cohesion: 0.46
+Nodes (7): allCourses(), chapterOf(), findIssues(), findRedundancy(), get(), signals(), TEXTS
 
 ### Community 190 - "build"
 Cohesion: 0.50
 Nodes (3): build, env, PRISMA_GENERATE_SKIP_AUTOINSTALL
 
-### Community 199 - "ruang.jsx"
-Cohesion: 0.14
-Nodes (15): DossierSkeleton(), jumpToField(), AddLecturerModal(), fmt(), HistoryModal(), PublishModal(), ReceiptToaster(), useReceipt() (+7 more)
+### Community 199 - "registration-documents/[id]/route.js"
+Cohesion: 0.43
+Nodes (5): GET(), targets, cleanName(), createPrivateSignedUrl(), uploadPrivateFiles()
 
-### Community 200 - "magang-banner.jsx"
-Cohesion: 0.26
-Nodes (12): KonversiBanner(), MagangBanner(), save(), day(), downloadDeadlinesIcs(), downloadEventIcs(), downloadIcs(), esc() (+4 more)
+### Community 200 - "ics.js"
+Cohesion: 0.43
+Nodes (7): day(), downloadDeadlinesIcs(), downloadIcs(), esc(), eventDate(), MONTHS, stamp()
 
 ### Community 208 - ""ScholarshipApplication""
 Cohesion: 0.36
 Nodes (7): "ScholarshipApplication", ScholarshipApplication_createdAt_idx, ScholarshipApplication_scholarshipSlug_idx, ScholarshipApplication_status_idx, ScholarshipApplication_submissionKey_key, "ScholarshipApplicationFile", ScholarshipApplicationFile_applicationId_idx
 
 ### Community 213 - "Responsive Design"
-Cohesion: 0.06
-Nodes (30): Breakpoints: Content-Driven, Content Adaptation, Detect Input Method, Not Just Screen Size, Implement Adaptations, Layout Adaptation Patterns, Layout Adaptation Techniques, Mobile-First: Write It Right, Navigation Adaptation (+22 more)
+Cohesion: 0.08
+Nodes (24): Assess Adaptation Challenge, Content Adaptation, Desktop Adaptation (Mobile → Desktop), Detect Input Method, Not Just Screen Size, Email Adaptation (Web → Email), Implement Adaptations, Layout Adaptation Patterns, Layout Adaptation Techniques (+16 more)
 
-### Community 214 - "app/page.jsx"
-Cohesion: 0.16
-Nodes (14): dynamic, getAchievements(), Home(), normalizeSrc(), SCENES, AccreditationBand(), AchievementScene(), AlumniScene() (+6 more)
+### Community 214 - "wartaText"
+Cohesion: 0.23
+Nodes (12): EditorsPick(), ReadRing(), Inline(), Prose(), Reader(), RedaksiClosing(), useWartaCopy(), WartaCopy (+4 more)
 
 ### Community 215 - ".agents/skills/impeccable/reference/animate.md"
 Cohesion: 0.12
@@ -1140,13 +1123,13 @@ Nodes (14): Accessibility and control, Choose material by meaning, Find the job,
 Cohesion: 0.13
 Nodes (14): 1. Accessibility (A11y), 2. Performance, 3. Theming, 4. Responsive Design, 5. Implementation Integrity (CRITICAL), Audit Health Score, Detailed Findings by Severity, Diagnostic Scan (+6 more)
 
-### Community 217 - "regulasi-cms/preview-bridge.jsx"
-Cohesion: 0.27
-Nodes (10): PreviewBridge(), smoothTo(), rangeProps(), RuleSimulator(), useSimulationInput(), calculateRule(), formatRegulasi(), orderedRules() (+2 more)
+### Community 217 - "regulasi-provider.jsx"
+Cohesion: 0.19
+Nodes (11): PreviewBridge(), PreviewPane(), SIZES, RegulasiBody(), Ctx, RegulasiProvider(), setHash(), smoothTo() (+3 more)
 
 ### Community 218 - "home-cms/schema.js"
-Cohesion: 0.12
-Nodes (11): clean(), cleanSection(), ILLUSTRATION_KEYS, links(), mascot, MAX, POSE_LABEL, POSES (+3 more)
+Cohesion: 0.10
+Nodes (13): clean(), cleanSection(), ILLUSTRATION_KEYS, links(), mascot, MAX, POSE_LABEL, POSES (+5 more)
 
 ### Community 219 - "New visual work"
 Cohesion: 0.14
@@ -1168,25 +1151,25 @@ Nodes (11): Action Summary, Ask the User, Assessment A: Design Review, Assessmen
 Cohesion: 0.17
 Nodes (11): Assess Current State, Code Simplification, Content Simplification, Document Removed Complexity, Information Architecture, Interaction Simplification, Layout Simplification, Plan Simplification (+3 more)
 
-### Community 224 - "app/profil-lulusan/page.jsx"
-Cohesion: 0.21
-Nodes (11): DosenPage(), generateMetadata(), revalidate, generateMetadata(), ProfilLulusanPage(), revalidate, PreviewBridge(), Closing() (+3 more)
-
-### Community 225 - "story.jsx"
+### Community 224 - "FaqWorkspace"
 Cohesion: 0.14
-Nodes (4): ACH_ICONS, WHY_ICONS, ELVO_LINES, PLACEHOLDER_NOTE
+Nodes (22): metadata, FaqAudiencesPanel(), PageList(), moveItem(), newKey(), editAt(), FaqWorkspace(), addCard() (+14 more)
 
-### Community 226 - "classes.jsx"
-Cohesion: 0.24
-Nodes (9): ACCENT_BG, blank(), ClassesEditor(), KeyField(), LottieGrid(), Switch(), ACCENTS, CLASS_LOTTIES (+1 more)
+### Community 225 - "Visualize: Direction Comps & Asset Production"
+Cohesion: 0.33
+Nodes (5): After approval: the comp becomes a spec, Generate three compositional options, One approval point, Plates and provenance, Visualize: Direction Comps & Asset Production
+
+### Community 226 - "seed-homepage.js"
+Cohesion: 0.50
+Nodes (4): main(), prisma, { PrismaClient }, seedHomepage()
 
 ### Community 227 - "showToast"
 Cohesion: 0.15
 Nodes (17): abandonForeignSession(), abandonSupersededGo(), captureAndEmit(), checkpointPayload(), compileShader(), discardOrphanedSession(), handleDiscard(), markSessionHandled() (+9 more)
 
-### Community 228 - "warta-cms/workspace.jsx"
-Cohesion: 0.13
-Nodes (26): ref_node_test, Input(), control, Field(), MediaField(), SelectField(), TextField(), Toggle() (+18 more)
+### Community 228 - "item-editor.jsx"
+Cohesion: 0.16
+Nodes (22): ref_node_assert, ref_node_test, control, Field(), MediaField(), SelectField(), TextField(), Toggle() (+14 more)
 
 ### Community 229 - ".agents/skills/impeccable/reference/clarify.md"
 Cohesion: 0.18
@@ -1204,13 +1187,13 @@ Nodes (10): 1. Establish the system, 2. Gather the evidence, 3. Triage, 4. Polis
 Cohesion: 0.18
 Nodes (10): Assess Current State, Color Refinement, Composition Refinement, Motion Reduction, Plan Refinement, Refine the Design, Simplification, Verify Quality (+2 more)
 
-### Community 233 - "regulasi-content.js"
-Cohesion: 0.17
-Nodes (11): BANNER_KEY, CHAPTERS, DOCS, DOCS_CHECK_KEY, GRADES, INTRO, MARKS_KEY, PREDIKAT (+3 more)
+### Community 233 - "sectionOf"
+Cohesion: 0.32
+Nodes (7): Fields(), Inspector(), diffSection(), flat(), PublishModal(), GROUPS, sectionOf()
 
-### Community 234 - "layanan-cms/schema.js"
-Cohesion: 0.35
-Nodes (14): assert(), keyed(), LayananValidation, lines(), link(), list(), lottie(), MODES (+6 more)
+### Community 234 - "lulusan-hero.jsx"
+Cohesion: 0.36
+Nodes (5): initials(), LulusanHero(), smoothTo(), TILTS, CURTAIN_KEY
 
 ### Community 235 - "Generate Combined Critique Report"
 Cohesion: 0.20
@@ -1236,9 +1219,9 @@ Nodes (9): 1. The Wall of Options, 2. The Memory Bridge, 3. The Hidden Navigatio
 Cohesion: 0.22
 Nodes (9): Color & materials, Components & controls, iOS platform, Layout & structure, Motion, The iOS slop test, Touch targets, Typography (+1 more)
 
-### Community 241 - "sections.jsx"
-Cohesion: 0.15
-Nodes (4): EDITORS, LABELS, POSE, POSES
+### Community 241 - "Hardening Dimensions"
+Cohesion: 0.17
+Nodes (11): Accessibility Resilience, Assess Hardening Needs, Edge Cases & Boundary Conditions, Error Handling, Hardening Dimensions, Input Validation & Sanitization, Internationalization (i18n), Performance Resilience (+3 more)
 
 ### Community 242 - "Shape"
 Cohesion: 0.22
@@ -1280,33 +1263,33 @@ Nodes (6): globToRegex(), matchesScope(), normalizeIgnoreRule(), normalizeIgnore
 Cohesion: 0.53
 Nodes (5): "WartaDraft", WartaDraft_kind_itemId_key, "WartaMedia", "WartaMediaUse", WartaMediaUse_owner_idx
 
-### Community 252 - "rps-drawer.jsx"
-Cohesion: 0.11
-Nodes (27): BAND, BodyOfKnowledge(), LEVEL, LIGHT, STYLE, Closing(), CourseSearch(), Mark() (+19 more)
+### Community 252 - "study-map.jsx"
+Cohesion: 0.13
+Nodes (27): BAND, BodyOfKnowledge(), LEVEL, LIGHT, STYLE, CourseSearch(), Mark(), norm() (+19 more)
 
 ### Community 253 - "graphify reference: query, path, explain"
 Cohesion: 0.33
 Nodes (5): For /graphify explain, For /graphify path, graphify reference: query, path, explain, Step 0 — Constrained query expansion (REQUIRED before traversal), Step 1 — Traversal
 
-### Community 254 - "agenda-desk.jsx"
-Cohesion: 0.27
-Nodes (10): AgendaDesk(), AgendaPanel(), coverSrc(), dateLong(), dayOf(), MODE, monthOf(), timeOf() (+2 more)
+### Community 254 - "request-wizard.jsx"
+Cohesion: 0.09
+Nodes (41): RequestDetail(), InboxTimeline(), TONE, charsToCode(), CodeInput(), codeToChars(), CopyChannel(), ORDER (+33 more)
 
-### Community 255 - "archive.jsx"
-Cohesion: 0.04
-Nodes (60): Beranda Kampus v3 (2026-11 — menggantikan Premium v2), CMS Beasiswa (`/admin/beasiswa`), CMS Bootcamp & Course (`/admin/bootcamp`), CMS Kartografer Kurikulum (`/admin/kurikulum`), CMS Layanan Akademik (`/admin/layanan-akademik`), CMS Magang (`/admin/magang`), CMS Regulasi Akademik (`/admin/regulasi-akademik`), Halaman Beasiswa (`/beasiswa`, alias `/scholarship`, `/kip-kuliah`) (+52 more)
+### Community 255 - "prestasi-hero.jsx"
+Cohesion: 0.09
+Nodes (25): Halaman Dosen (`/dosen`), Halaman Jalur Kelulusan (`/jalur-kelulusan`, alias `/kelulusan`), Halaman Prestasi (`/achievement`, alias `/prestasi`), Halaman Program Kelas (`/program-kelas`), Navigasi (berlaku untuk semua halaman), PartnersMarquee(), brand(), Marquee() (+17 more)
 
-### Community 256 - "utils.js"
+### Community 256 - "next"
 Cohesion: 0.05
-Nodes (79): swiper, TONE, SURFACE, MODES, DosenHero(), smoothTo(), NEXT, LECTURERS (+71 more)
+Nodes (47): next, FaqClosing(), AboutScene(), AccreditationBand(), AchievementScene(), AlumniScene(), ElvoPeek(), W (+39 more)
 
 ### Community 257 - "Visualize: Direction Comps & Asset Production"
 Cohesion: 0.33
 Nodes (5): After approval: the comp becomes a spec, Generate three compositional options, One approval point, Plates and provenance, Visualize: Direction Comps & Asset Production
 
-### Community 260 - "faq-content.js"
-Cohesion: 0.11
-Nodes (19): ContentManagement(), FAQ_PERSONA_KEYS, FaqEditor(), faqSlug(), KontakEditor(), readFaq(), readKontak(), BANNER_KEY (+11 more)
+### Community 260 - "leaves"
+Cohesion: 0.67
+Nodes (3): changeCounts(), isObj(), leaves()
 
 ### Community 261 - "graphify reference: add a URL and watch a folder"
 Cohesion: 0.50
@@ -1324,193 +1307,113 @@ Nodes (3): For --cluster-only, For --update (incremental re-extraction), graphif
 Cohesion: 0.50
 Nodes (4): Heuristics Scoring Guide, Issue Severity (P0–P3), Reference Material, Score Summary
 
-### Community 265 - "simple.jsx"
-Cohesion: 0.22
-Nodes (9): BannerEditor(), ClosingEditor(), FaqEditor(), HeroEditor(), LinksEditor(), MetaEditor(), useIds(), BANNER_VARIANTS (+1 more)
+### Community 265 - "stamp-sheet.jsx"
+Cohesion: 0.40
+Nodes (5): SOCIAL_ICON, handle(), Stamp(), STAMPS, StampSheet()
 
 ### Community 266 - "Diagnostic Scan"
 Cohesion: 0.33
 Nodes (6): 1. Accessibility (VoiceOver / TalkBack), 2. Performance, 3. Appearance & Theming, 4. Platform Conformance (CRITICAL), 5. Adaptivity, Diagnostic Scan
 
-### Community 271 - "app/program-kelas/page.jsx"
-Cohesion: 0.24
-Nodes (9): generateMetadata(), ProgramKelasPage(), revalidate, KelasProvider(), setHash(), PmbBanner(), getProgramKelasContent, BANNER_KEY (+1 more)
+### Community 271 - "Design System — Sisfor UISI"
+Cohesion: 0.40
+Nodes (4): Auth.js, Design System — Sisfor UISI, Stack, Token
 
 ### Community 272 - "LayananWorkspace"
 Cohesion: 0.24
 Nodes (11): editorTitle(), firstPane(), locateField(), editorialIssue(), LayananWorkspace(), apply(), confirmChange(), edit() (+3 more)
 
-### Community 273 - "kurikulum-content.js"
-Cohesion: 0.23
-Nodes (11): RumpunChapter(), BANNER_KEY, BOK_GROUPS, buildKurikulum(), CURTAIN_KEY, normRps(), num(), RUMPUN (+3 more)
+### Community 274 - "readPublicKonversi"
+Cohesion: 0.24
+Nodes (9): Loading(), generateMetadata(), KonversiSksPage(), revalidate, KonversiShell(), COPY, initialKonversi(), rankLegacy() (+1 more)
 
-### Community 274 - "flat"
-Cohesion: 0.40
-Nodes (5): diffDoc(), flat(), isObj(), labelOf(), PublishModal()
+### Community 275 - "Halaman Bidang Keahlian (`/bidang-keahlian`, alias `/peminatan`)"
+Cohesion: 0.67
+Nodes (3): Halaman Bidang Keahlian (`/bidang-keahlian`, alias `/peminatan`), CompassQuadrantIllustration(), gearTeeth()
 
-### Community 275 - "jalur-kelulusan-content.js"
-Cohesion: 0.20
-Nodes (11): Halaman Jalur Kelulusan (`/jalur-kelulusan`, alias `/kelulusan`), GraduationForkIllustration(), AGENDA, BANNER_KEY, CURTAIN_KEY, INTRO, mergeJalur(), nextDefense() (+3 more)
-
-### Community 276 - "kelas-studio/modals.jsx"
-Cohesion: 0.29
-Nodes (9): BellModal(), diffDoc(), flatten(), fmt(), HistoryModal(), pretty(), WallClock(), WORD (+1 more)
+### Community 276 - "parseCredentials"
+Cohesion: 0.67
+Nodes (3): Dossier(), certMap(), parseCredentials()
 
 ### Community 277 - "route-story.jsx"
-Cohesion: 0.40
-Nodes (8): JalurHero(), handleJalurTabs(), smoothTo(), MobileStory(), pad(), ROADS, RouteStory(), StageRow()
+Cohesion: 0.11
+Nodes (38): JalurBanner(), JalurClosing(), JalurHero(), JalurArt(), JalurSample(), Ctx, handleJalurTabs(), JalurProvider() (+30 more)
 
-### Community 279 - "achievement/page.jsx"
-Cohesion: 0.29
-Nodes (7): generateMetadata(), PrestasiPage(), revalidate, HIDDEN, PageCurtain(), CURTAIN_KEY, getPrestasiContent
+### Community 279 - "MagangEditor"
+Cohesion: 0.24
+Nodes (7): blockSummary(), MagangEditor(), move(), perform(), write(), reordered(), Rows()
 
 ### Community 280 - "road-hero.jsx"
 Cohesion: 0.14
 Nodes (13): Containment, Painted material, Region map, What varies independently, Containment, Painted material, Region map, What varies independently (+5 more)
 
-### Community 281 - "request-wizard.jsx"
-Cohesion: 0.17
-Nodes (18): charsToCode(), CodeInput(), codeToChars(), EMPTY, readDraft(), RequestWizard(), saveDraft(), stepOfError() (+10 more)
+### Community 281 - "isoPoint"
+Cohesion: 1.00
+Nodes (3): FloorPlanIllustration(), isoPath(), isoPoint()
 
-### Community 282 - "layanan/page.jsx"
-Cohesion: 0.31
-Nodes (9): LayananInbox(), parse(), serviceTitle(), TONE, RequestDetail(), InboxTimeline(), fmtStamp(), serviceByKey() (+1 more)
-
-### Community 283 - "ScholarshipApplicationForm"
-Cohesion: 0.36
-Nodes (10): ScholarshipApplicationForm(), markErrors(), step(), submit(), update(), RegistrationPage(), submit(), update() (+2 more)
+### Community 283 - "curtainDelay"
+Cohesion: 0.09
+Nodes (29): MastheadHero(), Meta(), roman(), BootcampClosing(), BootcampHero(), CountdownPoster(), Digit(), MODES (+21 more)
 
 ### Community 284 - "Impeccable Documenter"
 Cohesion: 0.40
 Nodes (4): Impeccable Documenter, Input Contract, Output Contract, Workflow
 
-### Community 285 - "/impeccable hooks"
-Cohesion: 0.40
-Nodes (5): Constraints, Failure modes, Flow, /impeccable hooks, Triage findings
+### Community 285 - "Extract Flow"
+Cohesion: 0.25
+Nodes (7): Extract Flow, Step 1: Discover the Design System, Step 2: Identify Patterns, Step 3: Plan Extraction, Step 4: Extract & Enrich, Step 5: Migrate, Step 6: Document
 
 ### Community 286 - "Operate mode depth (and Read notes)"
 Cohesion: 0.22
 Nodes (9): Color, Components, Layout, Motion, Operate mode depth (and Read notes), Product constraints, Product permissions, The product slop test (+1 more)
 
-### Community 287 - "profil-lulusan-cms/server.js"
-Cohesion: 0.12
-Nodes (29): dynamic, POST(), dynamic, POST(), DELETE(), dynamic, GET(), guard() (+21 more)
+### Community 287 - "profil-lulusan-cms/store.js"
+Cohesion: 0.30
+Nodes (13): DELETE(), dynamic, GET(), guard(), PUT(), HISTORY_MAX, readRows(), discardDraft() (+5 more)
 
-### Community 288 - ".claude/skills/impeccable/reference/bolder.md"
-Cohesion: 0.33
-Nodes (5): Before you finish, Scope is sovereign, The amplification, The skeleton test, Why it reads flat
-
-### Community 289 - "app/visi-misi/page.jsx"
-Cohesion: 0.25
-Nodes (7): generateMetadata(), revalidate, VisiMisiPage(), Closing(), MisiModalProvider(), Roadmap(), CURTAIN_KEY
-
-### Community 290 - "jalur-provider.jsx"
-Cohesion: 0.48
-Nodes (5): Ctx, JalurProvider(), setHash(), readJalurChecks(), stageFromHash()
-
-### Community 291 - "magang-provider.jsx"
-Cohesion: 0.33
-Nodes (7): Ctx, EMPTY_FILTER, MagangProvider(), setHash(), magangLink(), publishable(), daysLeft()
-
-### Community 292 - "Adaptation Strategies"
+### Community 291 - "magang-cms/schema.test.mjs"
 Cohesion: 0.40
-Nodes (5): Adaptation Strategies, Orientation & foldables, Phone → Tablet (iPad / large screens), Platform → platform (iOS ↔ Android), Web → native (porting a website or web app)
+Nodes (5): initialMagang(), isMagangDate(), magangLink(), publishable(), validMagangUrl()
 
-### Community 293 - "seed-homepage.js"
-Cohesion: 0.50
-Nodes (4): main(), prisma, { PrismaClient }, seedHomepage()
+### Community 293 - "bidang-cms/schema.js"
+Cohesion: 0.10
+Nodes (24): AddRow(), get(), MasterBus(), POSE, swap(), uniqueKey(), VARIANT, ACCENTS (+16 more)
 
-### Community 294 - "Operate"
-Cohesion: 0.50
-Nodes (3): Comps, Directions, Operate
+### Community 295 - ".claude/skills/impeccable/SKILL.md"
+Cohesion: 0.07
+Nodes (22): Before you finish, Scope is sovereign, The amplification, The skeleton test, Why it reads flat, Craft floor, Refuse, Verify (+14 more)
 
-### Community 295 - "Extract Flow"
-Cohesion: 0.25
-Nodes (7): Extract Flow, Step 1: Discover the Design System, Step 2: Identify Patterns, Step 3: Plan Extraction, Step 4: Extract & Enrich, Step 5: Migrate, Step 6: Document
-
-### Community 296 - "Persuade and Experience"
-Cohesion: 0.50
-Nodes (3): Comps, Directions, Persuade and Experience
-
-### Community 297 - "Read"
-Cohesion: 0.50
-Nodes (3): Comps, Directions, Read
-
-### Community 298 - "Command guidance"
-Cohesion: 0.50
-Nodes (3): Command guidance, No-argument routing: the context-aware menu, Workflow questions
-
-### Community 299 - "letter.jsx"
-Cohesion: 0.44
-Nodes (7): external(), Letter(), useProfileModal(), SambutanHero(), drawSignature(), hideSignature(), Signature
-
-### Community 301 - "app/regulasi-akademik/page.jsx"
-Cohesion: 0.38
-Nodes (6): generateMetadata(), RegulasiAkademikPage(), revalidate, RegulasiBody(), RegulasiShell(), readPublicRegulasi
-
-### Community 302 - "sambutan-kaprodi/page.jsx"
-Cohesion: 0.38
-Nodes (6): generateMetadata(), revalidate, SambutanKaprodiPage(), PageCurtain(), ProfileModalProvider(), getSambutanContent
-
-### Community 303 - "Visualize: Direction Comps & Asset Production"
-Cohesion: 0.33
-Nodes (5): After approval: the comp becomes a spec, Generate three compositional options, One approval point, Plates and provenance, Visualize: Direction Comps & Asset Production
-
-### Community 304 - "struktur-organisasi/page.jsx"
-Cohesion: 0.47
-Nodes (5): generateMetadata(), revalidate, StrukturOrganisasiPage(), Closing(), getStrukturContent
-
-### Community 305 - "plakat-sheet.jsx"
-Cohesion: 0.33
-Nodes (4): Choice(), PickerCtx, BLANK, LEVEL_KEYS
-
-### Community 306 - "sambutan-cms/defaults.js"
+### Community 296 - "Impeccable Documenter"
 Cohesion: 0.40
-Nodes (4): CONTACT_URL, SAMBUTAN_DEFAULTS, SIGNATURE_PATHS, SAMBUTAN
+Nodes (4): Impeccable Documenter, Input Contract, Output Contract, Workflow
 
-### Community 307 - "Design System — Sisfor UISI"
-Cohesion: 0.40
-Nodes (4): Auth.js, Design System — Sisfor UISI, Stack, Token
+### Community 299 - "lord-icon.jsx"
+Cohesion: 0.04
+Nodes (51): @radix-ui/react-dialog, DashboardPage(), PENDING, plural(), safeGet(), safeSet(), metadata, DashHero() (+43 more)
 
-### Community 308 - "use-ruang.js"
-Cohesion: 0.60
-Nodes (3): api(), setIn(), useRuang()
-
-### Community 309 - "preview-pane.jsx"
-Cohesion: 0.40
-Nodes (4): PreviewPane(), SIZES, PREVIEW_EVENT, PREVIEW_URL
-
-### Community 310 - "postcard-toast.jsx"
-Cohesion: 0.40
-Nodes (4): Ctx, Postcard(), PostcardToaster(), TONES
-
-### Community 311 - "bidang-cms/defaults.js"
-Cohesion: 0.40
-Nodes (3): BIDANG_DEFAULTS, HOME, EXPERTISE
-
-### Community 312 - "Read"
-Cohesion: 0.50
-Nodes (3): Comps, Directions, Read
+### Community 307 - "Beranda Kampus v3 (2026-11 — menggantikan Premium v2)"
+Cohesion: 0.09
+Nodes (22): Beranda Kampus v3 (2026-11 — menggantikan Premium v2), CMS Beasiswa (`/admin/beasiswa`), CMS Bootcamp & Course (`/admin/bootcamp`), CMS FAQ (`/admin/faq`), CMS Kartografer Kurikulum (`/admin/kurikulum`), CMS Magang (`/admin/magang`), CMS Regulasi Akademik (`/admin/regulasi-akademik`), Halaman Beasiswa (`/beasiswa`, alias `/scholarship`, `/kip-kuliah`) (+14 more)
 
 ## Knowledge Gaps
-- **1620 isolated node(s):** `prisma`, `$schema`, `style`, `rsc`, `tsx` (+1615 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2009 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **30 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **1631 isolated node(s):** `prisma`, `$schema`, `style`, `rsc`, `tsx` (+1626 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2027 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **33 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `reader.jsx`, `layanan-cms/server.js`, `home-studio/overlays.jsx`, `program-kelas-cms/server.js`, `beasiswa-cms/page-editor.jsx`, `bootcamp-cms/server.js`, `job-board.jsx`, `galeri.jsx`, `master-bus.jsx`, `next`, `meja.jsx`, `app/[slug]/page.jsx`, `kelas-studio/fields.jsx`, `regulasi-cms/fields.jsx`, `chapters.jsx`, `struktur-studio/studio.jsx`, `panggung.jsx`, `home-studio/fields.jsx`, `schedule.jsx`, `motion`, `prefersReducedMotion`, `konsol.jsx`, `layanan-provider.jsx`, `berita-server.js`, `client.js`, `broadcast`, `kurikulum-cms/server.js`, `scholarship-applications/page.jsx`, `exchange-desk.jsx`, `prisma.js`, `field-mosaic.jsx`, `editor-fields.jsx`, `magang-cms/server.js`, `konversi-cms/server.js`, `vitrin.jsx`, `form.js`, `package.json`, `regulasi-provider.jsx`, `konversi-cms/fields.jsx`, `cn`, `home-cms/store.js`, `line-illustrations.jsx`, `papan.jsx`, `site-header-view.jsx`, `dosen-cms/schema.js`, `kurator.jsx`, `struktur-studio/inspector.jsx`, `warta-config.js`, `deepMerge`, `berita-content.js`, `prestasi-cms/server.js`, `home-content.js`, `jalur-cms/schema.js`, `kartografer.jsx`, `dashboard/page.jsx`, `letter-form.jsx`, `admin/jalur-kelulusan/page.jsx`, `charts.jsx`, `beasiswa-cms/server.js`, `jalur-view.jsx`, `aos-provider.jsx`, `dosen-studio/fields.jsx`, `jalur-cms/server.js`, `useToast`, `profile-content/page.jsx`, `regulasi-cms/server.js`, `Hero.jsx`, `struktur-cms/schema.js`, `magang-cms/fields.jsx`, `directory.jsx`, `jadwal.jsx`, `ruang.jsx`, `magang-banner.jsx`, `regulasi-cms/preview-bridge.jsx`, `app/profil-lulusan/page.jsx`, `story.jsx`, `classes.jsx`, `warta-cms/workspace.jsx`, `rps-drawer.jsx`, `archive.jsx`, `utils.js`, `Testimoni.jsx`, `faq-content.js`, `simple.jsx`, `kelas-studio/modals.jsx`, `route-story.jsx`, `KnowledgeImg.jsx`, `achievement/page.jsx`, `request-wizard.jsx`, `layanan/page.jsx`, `profil-lulusan-cms/server.js`, `jalur-provider.jsx`, `magang-provider.jsx`, `letter.jsx`, `plakat-sheet.jsx`, `use-ruang.js`, `preview-pane.jsx`, `postcard-toast.jsx`?**
-  _High betweenness centrality (0.144) - this node is a cross-community bridge._
-- **Why does `next` connect `next` to `utils.js`, `reader.jsx`, `jalur-view.jsx`, `react`, `faq-content.js`, `layanan-cms/server.js`, `aos-provider.jsx`, `program-kelas-cms/server.js`, `dosen-studio/fields.jsx`, `PMB_URL`, `home-studio/overlays.jsx`, `bootcamp-cms/server.js`, `job-board.jsx`, `jalur-cms/server.js`, `master-bus.jsx`, `galeri.jsx`, `meja.jsx`, `app/[slug]/page.jsx`, `profile-content/page.jsx`, `Testimoni.jsx`, `road-hero.jsx`, `request-wizard.jsx`, `layanan/page.jsx`, `regulasi-cms/server.js`, `bootcamp-cms/schema.js`, `profil-lulusan-cms/server.js`, `panggung.jsx`, `home-studio/fields.jsx`, `motion`, `prefersReducedMotion`, `Hero.jsx`, `berita-server.js`, `client.js`, `letter.jsx`, `broadcast`, `kurikulum-cms/server.js`, `struktur-cms/schema.js`, `plakat-sheet.jsx`, `scholarship-applications/page.jsx`, `prisma.js`, `field-mosaic.jsx`, `editor-fields.jsx`, `magang-cms/server.js`, `konversi-cms/server.js`, `directory.jsx`, `vitrin.jsx`, `package.json`, `regulasi-provider.jsx`, `cn`, `home-cms/store.js`, `ruang.jsx`, `papan.jsx`, `line-illustrations.jsx`, `noStore`, `site-header-view.jsx`, `dosen-cms/schema.js`, `kurator.jsx`, `struktur-studio/inspector.jsx`, `deepMerge`, `regulasi-cms/schema.js`, `berita-content.js`, `prestasi-cms/server.js`, `home-content.js`, `app/profil-lulusan/page.jsx`, `story.jsx`, `kartografer.jsx`, `dashboard/page.jsx`, `realtime/server.js`, `upload/route.js`, `beasiswa-cms/server.js`, `agenda-desk.jsx`, `archive.jsx`?**
-  _High betweenness centrality (0.093) - this node is a cross-community bridge._
-- **Why does `shape()` connect `home-cms/store.js` to `.claude/skills/impeccable/SKILL.md`, `noStore`, `Init flow`, `Init flow`, `New visual work`, `.agents/skills/impeccable/SKILL.md`, `New visual work`?**
-  _High betweenness centrality (0.074) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `utils.js`, `layanan-content.js`, `home-studio/fields.jsx`, `deepMerge`, `form-editor.jsx`, `bootcamp-cms/schema.js`, `PlaceholderTag`, `galeri.jsx`, `konsol.jsx`, `meja.jsx`, `app/[slug]/page.jsx`, `app/page.jsx`, `papan.jsx`, `regulasi-cms/fields.jsx`, `chapters.jsx`, `struktur-studio/studio.jsx`, `panggung.jsx`, `ruang.jsx`, `dosen-cms/server.js`, `motion.js`, `animejs`, `useToast`, `program-kelas-cms/schema.js`, `berita-server.js`, `client.js`, `visi-misi-cms/store.js`, `kurikulum-cms/server.js`, `dosen-hero.jsx`, `sambutan-cms/server.js`, `app/bidang-keahlian/page.jsx`, `magang-cms/server.js`, `konversi-cms/server.js`, `plakat-sheet.jsx`, `form.js`, `package.json`, `rule-simulator.jsx`, `konversi-cms/fields.jsx`, `cn`, `prisma.js`, `prefersReducedMotion`, `kurator.jsx`, `warta-cms/workspace.jsx`, `warta-config.js`, `bidang-cms/server.js`, `jadwal.jsx`, `berita-content.js`, `ref_server_only`, `home-content.js`, `story.jsx`, `kartografer.jsx`, `kelas-hero.jsx`, `charts.jsx`, `beasiswa-cms/server.js`, `layout.js`, `faq-cms/schema.js`, `sections.jsx`, `kontak-content.js`, `faq-cms/workspace.jsx`, `beasiswa-provider.jsx`, `profile-content/page.jsx`, `jalur-cms/schema.js`, `regulasi-cms/server.js`, `Hero.jsx`, `catalog-cards.jsx`, `controls.jsx`, `magang-cms/fields.jsx`, `home-studio/studio.jsx`, `warta-provider.jsx`, `wartaText`, `regulasi-provider.jsx`, `item-editor.jsx`, `sectionOf`, `lulusan-hero.jsx`, `study-map.jsx`, `request-wizard.jsx`, `prestasi-hero.jsx`, `next`, `Testimoni.jsx`, `route-story.jsx`, `KnowledgeImg.jsx`, `curtainDelay`, `lord-icon.jsx`?**
+  _High betweenness centrality (0.113) - this node is a cross-community bridge._
+- **Why does `cn()` connect `cn` to `next`, `react`, `layout.js`, `utils.js`, `sections.jsx`, `home-studio/fields.jsx`, `kontak-content.js`, `form-editor.jsx`, `stamp-sheet.jsx`, `faq-cms/workspace.jsx`, `agenda-desk.jsx`, `beasiswa-provider.jsx`, `konsol.jsx`, `PlaceholderTag`, `LayananWorkspace`, `meja.jsx`, `galeri.jsx`, `parseCredentials`, `route-story.jsx`, `papan.jsx`, `MagangEditor`, `chapters.jsx`, `curtainDelay`, `struktur-studio/studio.jsx`, `panggung.jsx`, `ruang.jsx`, `motion.js`, `animejs`, `useToast`, `bidang-cms/schema.js`, `catalog-cards.jsx`, `lord-icon.jsx`, `controls.jsx`, `dosen-hero.jsx`, `app/bidang-keahlian/page.jsx`, `home-studio/studio.jsx`, `plakat-sheet.jsx`, `rule-simulator.jsx`, `konversi-cms/fields.jsx`, `prefersReducedMotion`, `kurator.jsx`, `warta-cms/workspace.jsx`, `jadwal.jsx`, `berita-content.js`, `home-content.js`, `kartografer.jsx`, `kelas-hero.jsx`, `sectionOf`, `study-map.jsx`, `request-wizard.jsx`, `prestasi-hero.jsx`?**
+  _High betweenness centrality (0.101) - this node is a cross-community bridge._
+- **Why does `next` connect `next` to `layout.js`, `react`, `faq-cms/schema.js`, `utils.js`, `layanan-content.js`, `sections.jsx`, `bottom-nav.jsx`, `kontak-content.js`, `home-studio/fields.jsx`, `Testimoni.jsx`, `bootcamp-cms/schema.js`, `faq-cms/workspace.jsx`, `agenda-desk.jsx`, `konsol.jsx`, `galeri.jsx`, `PlaceholderTag`, `auth`, `meja.jsx`, `app/[slug]/page.jsx`, `profile-content/page.jsx`, `app/page.jsx`, `route-story.jsx`, `papan.jsx`, `road-hero.jsx`, `jalur-cms/schema.js`, `curtainDelay`, `struktur-studio/studio.jsx`, `content/route.js`, `regulasi-cms/server.js`, `panggung.jsx`, `ruang.jsx`, `dosen-cms/server.js`, `motion.js`, `animejs`, `useToast`, `program-kelas-cms/schema.js`, `Hero.jsx`, `deepMerge`, `catalog-cards.jsx`, `berita-server.js`, `lord-icon.jsx`, `visi-misi-cms/store.js`, `kurikulum-cms/server.js`, `controls.jsx`, `dosen-hero.jsx`, `sambutan-cms/server.js`, `app/bidang-keahlian/page.jsx`, `magang-cms/server.js`, `konversi-cms/server.js`, `home-studio/studio.jsx`, `plakat-sheet.jsx`, `package.json`, `rule-simulator.jsx`, `cn`, `prisma.js`, `prefersReducedMotion`, `layanan-server.js`, `kurator.jsx`, `warta-cms/workspace.jsx`, `bidang-cms/server.js`, `ref_server_only`, `home-content.js`, `story.jsx`, `kartografer.jsx`, `admin/bootcamp/page.jsx`, `lulusan-hero.jsx`, `achievements/route.js`, `upload/route.js`, `study-map.jsx`, `beasiswa-cms/server.js`, `request-wizard.jsx`, `prestasi-hero.jsx`?**
+  _High betweenness centrality (0.082) - this node is a cross-community bridge._
 - **What connects `prisma`, `$schema`, `style` to the rest of the system?**
-  _1620 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _1631 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `.claude/skills/impeccable/scripts/live-browser.js` be split into smaller, more focused modules?**
   _Cohesion score 0.027676548803309366 - nodes in this community are weakly interconnected._
-- **Should `reader.jsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.09959183673469388 - nodes in this community are weakly interconnected._
+- **Should `react` be split into smaller, more focused modules?**
+  _Cohesion score 0.04965920155793573 - nodes in this community are weakly interconnected._
 - **Should `.agents/skills/impeccable/scripts/live-browser.js` be split into smaller, more focused modules?**
   _Cohesion score 0.027676548803309366 - nodes in this community are weakly interconnected._

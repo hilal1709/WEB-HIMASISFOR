@@ -4,6 +4,7 @@ import { animate, stagger } from "animejs";
 import AOS from "aos";
 import { gsap, Flip, ScrollTrigger } from "@/lib/scroll";
 import { fold } from "@/lib/faq-content";
+import { faqPhrase, faqPhraseParts } from "@/lib/faq-cms/copy";
 import { prefersReducedMotion } from "@/lib/motion";
 import { Container, SectionHeader, PlaceholderTag } from "@/components/home/shared";
 import { FaqBanner } from "./faq-banner";
@@ -42,25 +43,28 @@ function Highlight({ text, query }) {
   return out;
 }
 
-function useVotes() {
+function useVotes(preview) {
   const [votes, setVotes] = useState({});
   useEffect(() => {
+    if (preview) return;
     try {
-      setVotes(JSON.parse(localStorage.getItem(VOTES_KEY) || "{}"));
+      const saved = JSON.parse(localStorage.getItem(VOTES_KEY) || "{}");
+      if (saved && typeof saved === "object" && !Array.isArray(saved)) setVotes(saved);
     } catch {}
-  }, []);
+  }, [preview]);
   const vote = (slug, v) =>
     setVotes((cur) => {
       const next = { ...cur, [slug]: v };
-      try {
-        localStorage.setItem(VOTES_KEY, JSON.stringify(next));
-      } catch {}
+      if (!preview) {
+        try { localStorage.setItem(VOTES_KEY, JSON.stringify(next)); } catch {}
+      }
       return next;
     });
   return [votes, vote];
 }
 
 function CardBody({ card, query, vote, voted, onAsk }) {
+  const { copy: { catalog, feedback }, settings } = useFaq();
   const toast = useToast();
   const body = useRef(null);
 
@@ -83,32 +87,32 @@ function CardBody({ card, query, vote, voted, onAsk }) {
             {...(card.source.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
             className="group inline-flex items-center gap-2 text-[15px] font-semibold text-maroon"
           >
-            <span className="u-gold">Selengkapnya di {card.source.label}</span>
+            <span className="u-gold">{catalog.source ? faqPhrase(catalog.source, { source: card.source.label }) : card.source.label}</span>
             <LordIcon name="arrow-right" size={18} trigger="hover" target=".group" colors="primary:#6e1423" />
-            {card.source.external && <span className="sr-only">(tab baru)</span>}
+            {card.source.external && catalog.newTab && <span className="sr-only">{catalog.newTab}</span>}
           </a>
         )}
-        {card.sample && <PlaceholderTag />}
+        {card.sample && catalog.sample && <PlaceholderTag>{catalog.sample}</PlaceholderTag>}
       </div>
 
-      <div data-reveal className="fq-card-foot">
-        <span className="flex items-center gap-2" role="group" aria-label="Apakah kartu ini membantu?">
+      {settings.showFeedback && <div data-reveal className="fq-card-foot">
+        <span className="flex flex-wrap items-center gap-2" role="group" aria-label={feedback.label}>
           {voted ? (
             <span className="text-[13px] text-text/55 animate-in fade-in-0">
-              {voted === "ya" ? "Kamu menandai kartu ini membantu." : "Terima kasih, pertanyaanmu kami tunggu."}
+              {voted === "ya" ? feedback.yesReply : feedback.noReply}
             </span>
           ) : (
             <>
-              <span className="text-[13px] text-text/55">Membantu?</span>
+              {feedback.prompt && <span className="text-[13px] text-text/55">{feedback.prompt}</span>}
               <button
                 type="button"
                 className="fq-chip"
                 onClick={() => {
                   vote(card.slug, "ya");
-                  toast.success("Senang bisa membantu", { description: "Bagikan tautannya ke teman yang bertanya hal sama." });
+                  toast.success(feedback.toastTitle, { description: feedback.toastBody, closeLabel: feedback.toastClose });
                 }}
               >
-                Ya
+                {feedback.yes}
               </button>
               <button
                 type="button"
@@ -118,12 +122,12 @@ function CardBody({ card, query, vote, voted, onAsk }) {
                   onAsk();
                 }}
               >
-                Belum
+                {feedback.no}
               </button>
             </>
           )}
         </span>
-      </div>
+      </div>}
       <span aria-hidden className="fq-card-hole" />
     </div>
   );
@@ -136,8 +140,8 @@ function CardBody({ card, query, vote, voted, onAsk }) {
  * Keyboard: ↑/↓ pindah kartu, Home/End, Esc menutup.
  */
 export function CatalogCards() {
-  const { visible, openSlug, open, deferred, drawerOf, setAsk, query, reset, persona, drawer } = useFaq();
-  const [votes, vote] = useVotes();
+  const { copy: { catalog, ask }, settings, preview, drawers, visible, openSlug, open, deferred, drawerOf, setAsk, query, reset, persona, drawer } = useFaq();
+  const [votes, vote] = useVotes(preview);
   const tray = useRef(null);
   const snap = useRef(null);
   const sig = `${visible.map((c) => c.slug).join(",")}|${openSlug}`;
@@ -191,15 +195,15 @@ export function CatalogCards() {
   return (
     <section id="katalog" className="scroll-mt-24 pb-20 pt-10 md:pb-28 md:pt-14">
       <Container>
-        <SectionHeader title={["Tarik lacinya,", "baca kartunya"]} body="Pilih topik, lalu buka kartu yang paling dekat dengan pertanyaanmu." />
+        {(catalog.title || catalog.accent || catalog.intro) && <SectionHeader title={[catalog.title, catalog.accent]} body={catalog.intro} catalogLabel={catalog.sectionLabel} />}
         <FaqBanner className="mt-8" />
-        <div className="mt-10 md:mt-12">
+        {drawers.length > 0 && <div className="mt-10 md:mt-12">
           <DrawerRail />
-        </div>
+        </div>}
 
         <div className="mx-auto mt-10 max-w-[880px] md:mt-14">
           {visible.length ? (
-            <ol ref={tray} className="fq-tray" aria-label="Kartu pertanyaan">
+            <ol ref={tray} className="fq-tray" aria-label={catalog.listLabel}>
               {visible.map((c) => {
                 const isOpen = openSlug === c.slug;
                 return (
@@ -219,43 +223,46 @@ export function CatalogCards() {
                           <Highlight text={c.q} query={deferred} />
                         </span>
                         <span className="hidden text-[12px] text-text/45 sm:block">{drawerOf(c.drawer)?.label}</span>
-                        <span aria-hidden className="fq-pull">{isOpen ? "Simpan" : "Tarik"}</span>
+                        <span aria-hidden className="fq-pull">{isOpen ? catalog.close : catalog.open}</span>
                       </button>
                     </h3>
-                    {isOpen && <CardBody card={c} query={deferred} voted={votes[c.slug]} vote={vote} onAsk={() => setAsk({ q: "", drawer: c.drawer })} />}
+                    {isOpen && <CardBody card={c} query={deferred} voted={Object.hasOwn(votes, c.slug) ? votes[c.slug] : null} vote={vote}
+                      onAsk={() => settings.showAsk && setAsk({ q: "", drawer: c.drawer, originSlug: c.slug })} />}
                   </li>
                 );
               })}
             </ol>
           ) : (
             <div className="flex flex-col items-center rounded-[8px] border border-dashed border-navy/20 bg-white px-6 py-12 text-center animate-in fade-in-0">
-              <LottieIllustration src="/lottie/qa-student.json" className="h-40 w-40" />
+              {settings.emptyIllustration && <LottieIllustration src={`/lottie/${settings.emptyIllustration}.json`} label={catalog.illustrationLabel} className="h-40 w-40" />}
               <p className="mt-4 font-serif text-2xl text-navy">
-                Laci ini belum punya kartu {query.trim() ? <>untuk “<em className="text-maroon">{query.trim()}</em>”</> : "untukmu"}
+                {query.trim() && catalog.emptyQuery ? faqPhraseParts(catalog.emptyQuery, {
+                  query: <em key="query" className="break-all text-maroon">{query.trim()}</em>,
+                }) : catalog.emptyTitle}
               </p>
-              <p className="mt-2 max-w-md text-[15px] text-text/60">Tulis pertanyaannya di kartu kosong, kami tunjukkan meja yang tepat untuk menjawab.</p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
-                <button
+              {catalog.emptyBody && <p className="mt-2 max-w-md text-[15px] text-text/60">{catalog.emptyBody}</p>}
+              {(settings.showAsk || (filtered && catalog.reset)) && <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+                {settings.showAsk && <button
                   type="button"
                   onClick={() => setAsk({ q: query.trim(), drawer })}
                   className="inline-flex h-12 items-center rounded-md bg-maroon px-6 text-[15px] font-semibold text-white transition-[background-color,transform] duration-300 hover:bg-maroon-deep active:scale-[0.98]"
                 >
-                  Isi kartu kosong
-                </button>
-                {filtered && (
+                  {ask.action}
+                </button>}
+                {filtered && catalog.reset && (
                   <button type="button" onClick={reset} className="text-[15px] font-semibold text-navy">
-                    <span className="u-gold">Buka semua laci</span>
+                    <span className="u-gold">{catalog.reset}</span>
                   </button>
                 )}
-              </div>
+              </div>}
             </div>
           )}
 
-          {visible.length > 0 && (
+          {visible.length > 0 && settings.showAsk && (
             <p className="mt-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-[15px] text-text/60">
-              Pertanyaanmu tidak ada di lemari?
+              {catalog.askPrompt}
               <button type="button" onClick={() => setAsk({ q: query.trim(), drawer })} className="font-semibold text-maroon">
-                <span className="u-gold">Isi kartu kosong</span>
+                <span className="u-gold">{ask.action}</span>
               </button>
             </p>
           )}

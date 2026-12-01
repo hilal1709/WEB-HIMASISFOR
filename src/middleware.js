@@ -26,10 +26,10 @@ export default auth((request) => {
   
   if (pathname.startsWith('/img/') || pathname.startsWith('/_next/static/')) {
     response.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
-  } else if (['/admin/jalur-kelulusan/pratinjau', '/admin/regulasi-akademik/pratinjau', '/admin/magang/pratinjau', '/admin/konversi-sks/pratinjau', '/admin/bootcamp/pratinjau', '/admin/warta/pratinjau', '/admin/layanan-akademik/pratinjau', '/admin/beasiswa/pratinjau'].includes(pathname)) {
+  } else if (['/admin/jalur-kelulusan/pratinjau', '/admin/regulasi-akademik/pratinjau', '/admin/magang/pratinjau', '/admin/konversi-sks/pratinjau', '/admin/bootcamp/pratinjau', '/admin/warta/pratinjau', '/admin/layanan-akademik/pratinjau', '/admin/beasiswa/pratinjau', '/admin/faq/pratinjau'].includes(pathname)) {
     response.headers.set('Cache-Control', 'no-store');
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
-  } else if (pathname.startsWith('/api/auth') || pathname.startsWith('/api/layanan') || pathname.startsWith('/api/warta') || pathname.startsWith('/api/course-registrations') || pathname.startsWith('/api/scholarship-applications') || pathname.startsWith('/api/registration-documents') || ['/api/jalur-cms', '/api/regulasi-cms', '/api/magang-cms', '/api/konversi-cms', '/api/bootcamp-cms', '/api/beasiswa-cms'].includes(pathname)) {
+  } else if (pathname.startsWith('/api/auth') || pathname.startsWith('/api/layanan') || pathname.startsWith('/api/warta') || pathname.startsWith('/api/course-registrations') || pathname.startsWith('/api/scholarship-applications') || pathname.startsWith('/api/registration-documents') || ['/api/jalur-cms', '/api/regulasi-cms', '/api/magang-cms', '/api/konversi-cms', '/api/bootcamp-cms', '/api/beasiswa-cms', '/api/faq-cms'].includes(pathname)) {
     // auth & pengajuan layanan bersifat pribadi — jangan pernah di-cache
     response.headers.set('Cache-Control', 'no-store');
   } else if (pathname.startsWith('/api/')) {

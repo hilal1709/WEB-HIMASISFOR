@@ -20,9 +20,9 @@ export function Spinner({ className }) {
 }
 
 /** Tiga titik melompat — untuk "mengetik" / proses ringan. */
-export function DotsLoader({ className }) {
+export function DotsLoader({ className, label = "Memuat" }) {
   return (
-    <span role="status" aria-label="Memuat" className={cn("inline-flex items-center gap-1 text-primary", className)}>
+    <span role="status" aria-label={label} className={cn("inline-flex items-center gap-1 text-primary", className)}>
       {[0, 1, 2].map((i) => (
         <span
           key={i}

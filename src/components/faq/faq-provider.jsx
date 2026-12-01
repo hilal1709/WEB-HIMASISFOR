@@ -43,20 +43,22 @@ export function smoothTo(id) {
  * dan modal "kartu kosong". Hash `#kartu-<slug>` membuka kartu saat halaman dimuat dan ikut berubah
  * ketika kartu dibuka/ditutup (tanpa menambah riwayat).
  */
-export function FaqProvider({ data, children }) {
-  const [persona, setPersona] = useState("all");
+export function FaqProvider({ data, children, preview }) {
+  const [selectedPersona, setPersona] = useState("all");
   const [query, setQuery] = useState("");
-  const [drawer, setDrawer] = useState(null);
+  const [selectedDrawer, setDrawer] = useState(null);
   const [openSlug, setOpenSlug] = useState(null);
   const [ask, setAsk] = useState(null); // { q, drawer } | null
   const deferred = useDeferredValue(query);
   const searching = query !== deferred;
 
+  const persona = data.personas.some(({ key }) => key === selectedPersona) ? selectedPersona : "all";
   const drawerOf = useCallback((key) => data.drawers.find((d) => d.key === key), [data.drawers]);
+  const drawer = drawerOf(selectedDrawer)?.key ?? null;
 
   // kartu yang lolos persona + kata kunci (belum disaring laci → dipakai menghitung isi tiap laci)
   const pool = useMemo(
-    () => data.cards.filter((c) => (persona === "all" || c.personas.includes(persona)) && matches(c, deferred, drawerOf(c.drawer)?.label)),
+    () => data.cards.filter((c) => (persona === "all" || !c.personas.length || c.personas.includes(persona)) && matches(c, deferred, drawerOf(c.drawer)?.label)),
     [data.cards, persona, deferred, drawerOf]
   );
   const counts = useMemo(() => Object.fromEntries(data.drawers.map((d) => [d.key, pool.filter((c) => c.drawer === d.key).length])), [pool, data.drawers]);
@@ -65,25 +67,34 @@ export function FaqProvider({ data, children }) {
   const open = useCallback((slug, { scroll = false } = {}) => {
     setOpenSlug(slug);
     try {
-      history.replaceState(null, "", slug ? `#${cardId(slug)}` : location.pathname + location.search);
+      history.replaceState(history.state, "", slug ? `#${cardId(encodeURIComponent(slug))}` : location.pathname + location.search);
     } catch {}
     if (slug && scroll) requestAnimationFrame(() => smoothTo(cardId(slug)));
   }, []);
 
   // deep link saat dimuat & saat hash berubah manual
   useEffect(() => {
+    let scrollTimer;
     const read = () => {
+      clearTimeout(scrollTimer);
       const m = location.hash.match(/^#kartu-(.+)$/);
-      const card = m && data.cards.find((c) => c.slug === decodeURIComponent(m[1]));      if (!card) return;
+      if (!m) return;
+      let slug;
+      try { slug = decodeURIComponent(m[1]); } catch { return; }
+      const card = data.cards.find((c) => c.slug === slug);
+      if (!card) return;
       setPersona("all");
       setQuery("");
       setDrawer(card.drawer);
       setOpenSlug(card.slug);
-      setTimeout(() => smoothTo(cardId(card.slug)), 450);
+      scrollTimer = setTimeout(() => smoothTo(cardId(card.slug)), 450);
     };
     read();
     window.addEventListener("hashchange", read);
-    return () => window.removeEventListener("hashchange", read);
+    return () => {
+      clearTimeout(scrollTimer);
+      window.removeEventListener("hashchange", read);
+    };
   }, [data.cards]);
 
   // kartu terbuka yang tersaring keluar → tutup
@@ -99,6 +110,7 @@ export function FaqProvider({ data, children }) {
 
   const value = {
     ...data,
+    preview,
     persona,
     setPersona,
     query,

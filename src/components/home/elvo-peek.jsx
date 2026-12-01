@@ -8,11 +8,11 @@ const W = { wave: 605, "thumbs-up": 510, confident: 525, proud: 474, run: 680, t
  * mati otomatis saat reduced-motion), saat di-hover/fokus balon kata muncul dan Elvo sedikit melompat.
  * `side` = posisi balon kata (kiri/kanan).
  */
-export function ElvoPeek({ pose = "wave", say, size = 120, side = "left", tone = "light", className, delay = 0 }) {
+export function ElvoPeek({ pose = "wave", say, label, size = 120, side = "left", tone = "light", className, delay = 0 }) {
   return (
     <span
       tabIndex={say ? 0 : -1}
-      aria-label={say ? `Si Elvo: ${say}` : undefined}
+      aria-label={say ? label ?? `Si Elvo: ${say}` : undefined}
       role={say ? "img" : undefined}
       aria-hidden={say ? undefined : true}
       className={cn("group/elvo pointer-events-auto inline-block outline-none", className)}

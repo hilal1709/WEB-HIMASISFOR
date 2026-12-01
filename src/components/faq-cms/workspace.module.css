@@ -1,0 +1,569 @@
+.workspace {
+  max-width: 79rem;
+  min-width: 0;
+  margin-inline: auto;
+  color: var(--navy);
+  caret-color: var(--maroon);
+  overflow-wrap: anywhere;
+}
+
+.workspace ::selection,
+.sheet ::selection {
+  background: var(--gold-soft);
+  color: var(--maroon-deep);
+}
+
+.workspace :is(button, input, textarea, a, select):focus-visible,
+.sheet :is(button, input, textarea, a, select):focus-visible,
+.preview :is(button, iframe):focus-visible {
+  outline: 2px solid var(--maroon);
+  outline-offset: 3px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  padding-block: .35rem 1.2rem;
+  border-bottom: 1px solid var(--gold);
+}
+
+.header h1 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(2.3rem, 4.5vw, 3.65rem);
+  line-height: 1.04;
+  font-weight: 400;
+  letter-spacing: -.025em;
+}
+
+.header p {
+  margin-top: .45rem;
+  font-size: .875rem;
+  color: var(--navy);
+}
+
+.header p span {
+  margin-inline: .3rem;
+  color: var(--maroon);
+}
+
+.headerActions,
+.toolbarActions,
+.rowActions,
+.order,
+.dockActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.editor {
+  min-width: 0;
+  padding-block: 1.25rem 2.5rem;
+  border: 0;
+}
+
+.toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(10rem, 13rem) auto;
+  align-items: end;
+  gap: .85rem;
+  margin-bottom: 1.8rem;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: .375rem;
+  min-width: 0;
+}
+
+.field label {
+  color: var(--navy);
+  line-height: 1.4;
+}
+
+.field :is(input, textarea, select) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--navy) 50%, var(--cream));
+  border-radius: .25rem;
+  background: var(--white, white);
+  color: var(--navy);
+  scroll-margin-block: 6rem 8rem;
+}
+
+.field [aria-invalid='true'] {
+  border-color: var(--maroon);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.select {
+  height: 2.5rem;
+  padding-inline: .7rem;
+  font-size: .875rem;
+  text-overflow: ellipsis;
+}
+
+.hint {
+  font-size: .8rem;
+  line-height: 1.55;
+  color: color-mix(in srgb, var(--navy) 80%, white);
+}
+
+.topics {
+  display: grid;
+  gap: 1.55rem;
+}
+
+.topic {
+  border-bottom: 1px solid var(--line);
+  background: white;
+}
+
+.topicHeading,
+.topicFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .55rem .9rem;
+  min-width: 0;
+  padding: .85rem 1.05rem;
+  background: var(--cream-2);
+}
+
+.topicHeading {
+  border-top: 1px solid color-mix(in srgb, var(--maroon) 55%, var(--cream));
+  border-bottom: 1px solid var(--line);
+}
+
+.topicName {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.topicName h2 {
+  margin: 0;
+  font: 400 1.4rem/1.2 var(--font-serif);
+}
+
+.topicName > span {
+  display: block;
+  margin-top: .3rem;
+  font-size: .78rem;
+  color: color-mix(in srgb, var(--navy) 80%, white);
+}
+
+.questionList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.question {
+  border-bottom: 1px solid var(--line);
+}
+
+.questionRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(6.9rem, max-content) auto;
+  align-items: center;
+  gap: .55rem;
+  padding: .2rem .7rem .2rem 0;
+}
+
+.questionRow:has([aria-expanded='true']) {
+  background: var(--cream);
+}
+
+.questionButton,
+.copyGroupButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .55rem 1.05rem;
+  color: var(--navy);
+  font-size: .925rem;
+  font-weight: 600;
+  line-height: 1.38;
+  text-align: left;
+  cursor: pointer;
+}
+
+.questionButton:hover,
+.copyGroupButton:hover {
+  color: var(--maroon);
+}
+
+.toggleGlyph {
+  position: relative;
+  flex: 0 0 .8rem;
+  width: .8rem;
+  height: .8rem;
+  color: var(--maroon);
+}
+
+.toggleGlyph::before,
+.toggleGlyph::after {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1px;
+  background: currentColor;
+  content: '';
+}
+
+.toggleGlyph::after {
+  transform: rotate(90deg);
+  transition: transform .22s ease;
+}
+
+[aria-expanded='true'] > .toggleGlyph::after {
+  transform: rotate(0);
+}
+
+.questionStatus {
+  justify-self: end;
+  font-size: .75rem;
+  color: var(--maroon);
+}
+
+.questionRow > .order {
+  grid-column: 3;
+}
+
+.order {
+  flex-wrap: nowrap;
+  gap: .12rem;
+}
+
+.orderButton {
+  height: 2rem;
+  width: 2rem;
+  padding: 0;
+  color: var(--maroon);
+}
+
+.topicFooter {
+  justify-content: flex-end;
+  padding-block: .4rem;
+}
+
+.topicEdit,
+.questionEdit {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem clamp(.85rem, 3vw, 2rem);
+}
+
+.topicEdit {
+  border-bottom: 1px solid var(--line);
+}
+
+.questionEdit {
+  border-top: 1px solid var(--line);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  align-items: start;
+}
+
+.editFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+  border-top: 1px solid var(--line);
+  padding-top: .75rem;
+}
+
+.toggle {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  gap: .5rem;
+  font-size: .85rem;
+  color: var(--navy);
+}
+
+.toggle input {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--maroon);
+}
+
+.audiences {
+  padding: .6rem 0 .1rem;
+}
+
+.audiences legend,
+.pageList legend {
+  color: var(--navy);
+  font-size: .9rem;
+  font-weight: 600;
+}
+
+.empty,
+.loading {
+  display: grid;
+  justify-items: start;
+  gap: .85rem;
+  padding: 1.25rem 1.05rem;
+  border: 1px solid var(--line);
+  background: white;
+}
+
+.loading {
+  margin-top: 1rem;
+}
+
+.loading > div {
+  display: grid;
+  gap: .75rem;
+  width: min(22rem, 100%);
+}
+
+.loading span {
+  height: .35rem;
+  background: var(--gold);
+  opacity: .45;
+}
+
+.loading span:nth-child(2) { width: 83%; }
+.loading span:nth-child(3) { width: 57%; }
+
+.banner {
+  margin-block: .8rem;
+  border-left-width: 1px;
+}
+
+.banner button {
+  margin: .5rem .5rem 0 0;
+}
+
+.dockWrap {
+  position: sticky;
+  z-index: 15;
+  bottom: .45rem;
+}
+
+.dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem 1.2rem;
+  border-top: 1px solid var(--gold);
+  background: var(--maroon-deep);
+  color: var(--cream);
+  padding: .75rem .95rem;
+  box-shadow: 0 14px 30px -18px rgb(26 6 7 / .45);
+}
+
+.dockStatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .18rem .6rem;
+  font-size: .85rem;
+}
+
+.dockStatus time {
+  color: var(--cream);
+  font-size: .73rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dockActions {
+  gap: .38rem;
+}
+
+.dockWrap .dock :is(button, a):focus-visible {
+  outline-color: var(--gold-soft);
+}
+
+.dockQuiet {
+  color: var(--cream);
+}
+
+.dockQuiet:hover {
+  background: var(--cream);
+  color: var(--maroon-deep);
+}
+
+.publish {
+  border: 1px solid var(--gold);
+  background: var(--gold-soft);
+  color: var(--maroon-deep);
+}
+
+.publish:hover {
+  background: var(--gold);
+  color: var(--maroon-deep);
+}
+
+.previewButton {
+  display: inline-flex;
+}
+
+.sheet {
+  z-index: 70;
+  width: min(100vw, 44rem);
+  max-width: 100%;
+  background: var(--cream);
+  color: var(--navy);
+}
+
+.sheetHeader {
+  padding: 1.35rem 3.4rem 1.05rem 1.25rem;
+  border-bottom: 1px solid var(--gold);
+}
+
+.sheetTitle {
+  font: 400 1.85rem/1.16 var(--font-serif);
+}
+
+.sheetBody {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: .85rem 1.25rem 1.4rem;
+}
+
+.copyGroup {
+  border-bottom: 1px solid var(--line);
+}
+
+.copyGroupButton {
+  padding-inline: .15rem;
+}
+
+.copyGroupFields {
+  display: grid;
+  gap: .95rem;
+  padding: .75rem .2rem 1.4rem;
+}
+
+.pageList {
+  display: grid;
+  justify-items: start;
+  gap: .55rem;
+  min-width: 0;
+  padding: .5rem 0 .75rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.listItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: .55rem;
+  min-width: 0;
+  width: 100%;
+  padding-block: .65rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.listItemFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: .65rem;
+}
+
+.preview {
+  width: min(calc(100% - 1.25rem), 76rem);
+  max-width: none;
+  height: 88dvh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--cream);
+}
+
+.previewHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .6rem 1.2rem;
+  padding: .85rem 3.45rem .75rem .9rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.previewStage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  overflow: auto;
+  padding: .6rem;
+  background: var(--cream-2);
+}
+
+.previewLoading {
+  position: absolute;
+  inset: .6rem;
+  z-index: 1;
+  background: var(--cream);
+}
+
+.frameDesktop,
+.frameMobile {
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  background: white;
+  margin-inline: auto;
+}
+
+.frameDesktop { width: 100%; min-width: 64rem; }
+.frameMobile { width: 390px; max-width: 100%; }
+
+.confirm {
+  border-color: var(--gold);
+  background: var(--cream);
+}
+
+.spotlight {
+  top: -45%;
+  left: -10%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggleGlyph::after { transition: none; }
+  .spotlight { display: none; }
+}
+
+@media (max-width: 1050px) {
+  .toolbar { grid-template-columns: minmax(0, 1fr) minmax(8rem, 13rem); }
+  .toolbarActions { grid-column: 1 / -1; }
+}
+
+@media (max-width: 620px) {
+  .toolbar,
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .questionRow { grid-template-columns: minmax(0, 1fr) auto; gap: 0 .4rem; }
+  .questionStatus { grid-column: 1; grid-row: 2; justify-self: start; padding-left: 1.05rem; }
+  .questionRow > .order { grid-column: 2; grid-row: 1 / span 2; }
+  .dockWrap { bottom: 0; }
+  .dock { padding: .52rem .55rem; }
+  .dockActions > :is(button, span > button) { padding-inline: .55rem; }
+  .listItem { grid-template-columns: minmax(0, 1fr); }
+}

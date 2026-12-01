@@ -29,6 +29,7 @@ function ToastItem({ toast, onClose }) {
   const warta = toast.appearance === "warta";
   const layanan = toast.appearance === "layanan";
   const beasiswa = toast.appearance === "beasiswa";
+  const faq = toast.appearance === "faq";
 
   const close = useCallback(() => {
     setLeaving(true);
@@ -51,17 +52,19 @@ function ToastItem({ toast, onClose }) {
         branded && "border-gold/50 pl-4 motion-reduce:animate-none",
         warta && "rounded-md border-gold/35 bg-maroon-deep pl-5 motion-reduce:animate-none",
         layanan && "rounded-md border-gold/55 bg-cream pl-4 text-navy motion-reduce:animate-none",
-        beasiswa && "rounded-md border-gold/50 bg-maroon-deep motion-reduce:animate-none"
+        beasiswa && "rounded-md border-gold/50 bg-maroon-deep motion-reduce:animate-none",
+        faq && "rounded-sm border-gold/70 bg-cream pl-5 text-navy motion-reduce:animate-none"
       )}
     >
-      {!branded && !warta && !layanan && !beasiswa && <span aria-hidden className={cn("absolute inset-y-0 left-0 w-1", bar)} />}
+      {!branded && !warta && !layanan && !beasiswa && !faq && <span aria-hidden className={cn("absolute inset-y-0 left-0 w-1", bar)} />}
       {warta && <span aria-hidden className={cn("absolute inset-x-0 top-0 h-px", bar)} />}
       {layanan && <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gold" />}
       {beasiswa && <span aria-hidden className="absolute inset-x-0 top-0 h-px bg-gold" />}
-      {!warta && !beasiswa && <Icon aria-hidden className={cn("mt-0.5 size-5 shrink-0", layanan ? "text-maroon" : branded ? "text-gold-soft" : text)} />}
+      {faq && <span aria-hidden className="absolute inset-y-0 left-0 w-px bg-maroon" />}
+      {!warta && !beasiswa && !faq && <Icon aria-hidden className={cn("mt-0.5 size-5 shrink-0", layanan ? "text-maroon" : branded ? "text-gold-soft" : text)} />}
       <div className="min-w-0">
         <p className="text-sm font-semibold">{toast.title}</p>
-        {toast.description && <p className={cn("mt-0.5 text-[13px] leading-relaxed", layanan ? "text-navy/75" : "text-white/70")}>{toast.description}</p>}
+        {toast.description && <p className={cn("mt-0.5 text-[13px] leading-relaxed", layanan || faq ? "text-navy/75" : "text-white/70")}>{toast.description}</p>}
         {toast.action && (
           <button
             type="button"
@@ -69,7 +72,7 @@ function ToastItem({ toast, onClose }) {
               toast.action.onClick?.();
               close();
             }}
-            className="mt-2 text-[13px] font-semibold text-gold-soft underline decoration-gold/50 underline-offset-4 transition-colors hover:text-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+            className={cn("mt-2 text-[13px] font-semibold underline decoration-gold/50 underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60", faq ? "text-maroon hover:text-maroon-deep" : "text-gold-soft hover:text-gold")}
           >
             {toast.action.label}
           </button>
@@ -77,8 +80,8 @@ function ToastItem({ toast, onClose }) {
       </div>
       <button
         onClick={close}
-        aria-label="Tutup notifikasi"
-        className={cn("absolute right-3 top-3 rounded p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60", layanan ? "text-navy/70 hover:text-navy" : "text-white/50 hover:text-white")}
+        aria-label={toast.closeLabel || "Tutup notifikasi"}
+        className={cn("absolute right-3 top-3 rounded p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60", layanan || faq ? "text-navy/70 hover:text-navy" : "text-white/50 hover:text-white")}
       >
         <X className="size-4" />
       </button>
@@ -108,7 +111,8 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <div className="pointer-events-none fixed bottom-4 right-4 z-[200] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2">
+      <div className={cn("pointer-events-none fixed right-4 z-[200] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2",
+        toasts.some(({ appearance }) => appearance === "faq") ? "bottom-36 md:bottom-24" : "bottom-4")}>
         {toasts.map((t) => (
           <div key={t.id} className="pointer-events-auto">
             <ToastItem toast={t} onClose={remove} />

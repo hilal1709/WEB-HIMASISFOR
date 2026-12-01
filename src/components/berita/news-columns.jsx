@@ -15,18 +15,16 @@ const STEP = 6;
 /**
  * Rubrik Berita: kolom koran (CSS multi-column + garis rambut antarkolom), butir tanpa kotak.
  * Butir pertama berfoto besar + drop cap; selebihnya berganti ada/tanpa foto agar ritme kolom hidup.
- * Berita di halaman depan tidak diulang selama tidak sedang menyaring. Filter → GSAP Flip.
+ * Semua berita tetap tersedia di rubrik, termasuk yang tampil sebagai sorotan. Filter → GSAP Flip.
  */
 export function NewsColumns() {
-  const { results, front, category, query, visible, setVisible, busy, config } = useWarta();
+  const { results, category, query, visible, setVisible, busy, config } = useWarta();
   const toast = useToast();
   const ref = useRef(null);
   const flip = useRef(null);
   const [loading, setLoading] = useState(false);
 
-  const filtering = Boolean(category || query);
-  const frontSlugs = new Set(front.map((p) => p.slug));
-  const all = results.berita.filter((p) => (filtering ? true : !frontSlugs.has(p.slug))).filter((p) => !category || p.categoryKey === category);
+  const all = results.berita.filter((p) => !category || p.categoryKey === category);
   const items = all.slice(0, visible);
   const more = all.length - items.length;
   const key = `${category}|${query}|${visible}`;
@@ -51,7 +49,7 @@ export function NewsColumns() {
     }, 450);
   };
 
-  if (!busy && !all.length) return !filtering && results.berita.length ? null : <EmptyEdition what="berita" />;
+  if (!busy && !all.length) return <EmptyEdition what="berita" />;
 
   return (
     <div>

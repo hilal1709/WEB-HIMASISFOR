@@ -135014,7 +135014,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/berita/news-columns.jsx",
-      "source_location": "L40",
+      "source_location": "L38",
       "weight": 1.0
     },
     {
@@ -135026,7 +135026,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/components/berita/news-columns.jsx",
-      "source_location": "L69",
+      "source_location": "L67",
       "weight": 1.0
     },
     {
@@ -346645,5 +346645,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "c3b803f445da292787bfa595e40eb3b8d82105ad"
+  "built_at_commit": "a9124faf9471cf7e6a4dafeb1b105c2f1164e711"
 }

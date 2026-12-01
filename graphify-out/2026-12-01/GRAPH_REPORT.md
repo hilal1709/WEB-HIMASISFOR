@@ -1,7 +1,7 @@
 # Graph Report - Web Sisfor  (2026-12-01)
 
 ## Corpus Check
-- 1004 files · ~2,751,723 words
+- 1004 files · ~2,751,688 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 18 file(s) not represented in the graph (top: .css 9, (none) 5, .cmd 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `19fb8907`
+- Built from commit: `c3b803f4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

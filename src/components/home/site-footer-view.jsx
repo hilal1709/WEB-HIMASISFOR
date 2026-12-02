@@ -29,8 +29,8 @@ export function SiteFooter({ content: FOOTER = HOME_DEFAULTS.footer }) {
       <div className="absolute -top-[86px] right-[8%] hidden md:block">
         <div className="relative"><ElvoPeek pose={FOOTER.mascot.pose} size={92} say={FOOTER.mascot.say} delay={0.5} /></div>
       </div>
-      <Container className="grid gap-12 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:py-16">
-        <div>
+      <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] md:py-16">
+        <div className="sm:col-span-2 lg:col-span-1">
           <span className="inline-block rounded bg-white px-3 py-2">
             <Image src={FOOTER.logo} alt="Sistem Informasi UISI" width={1400} height={420} className="h-9 w-auto" />
           </span>
@@ -74,7 +74,7 @@ export function SiteFooter({ content: FOOTER = HOME_DEFAULTS.footer }) {
       <div className="border-t border-gold/40">
         <Container className="flex flex-col gap-4 py-5 text-xs text-white/55 md:flex-row md:items-center md:justify-between">
           <p>{FOOTER.copyright.replace("{tahun}", String(new Date().getFullYear()))}</p>
-          <div className="flex items-center gap-5">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             {FOOTER.bottomLinks.map((a) => (
               <a key={a.label} href={a.href} className="u-gold hover:text-white">{a.label}</a>
             ))}

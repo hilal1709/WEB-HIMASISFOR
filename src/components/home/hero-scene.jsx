@@ -86,8 +86,8 @@ export function HeroScene({ content: c = HOME_DEFAULTS.hero }) {
       </div>
 
       <Container className="flex w-full items-end pb-28 pt-12 md:pb-36 md:pt-16">
-        <div data-hero-in data-hero-panel className="invisible max-w-2xl border-t-4 border-gold bg-maroon/[0.92] p-6 text-white sm:p-7 md:p-10">
-          <h1 key={`${c.titleLead}|${c.titleAccent}|${c.titleTail}`} className="font-serif text-[clamp(2rem,3.6vw,3.25rem)] font-normal leading-[1.08] tracking-[-0.01em]">
+        <div data-hero-in data-hero-panel className="invisible w-full min-w-0 max-w-2xl border-t-4 border-gold bg-maroon/[0.92] p-5 text-white sm:p-7 md:p-10">
+          <h1 key={`${c.titleLead}|${c.titleAccent}|${c.titleTail}`} className="font-serif text-[clamp(1.75rem,3.6vw,3.25rem)] font-normal leading-[1.08] tracking-[-0.01em] [overflow-wrap:anywhere]">
             {c.titleLead} {c.titleAccent && <em className="italic text-gold-soft">{c.titleAccent}</em>} {c.titleTail}
           </h1>
           <p data-hero-fade className="mt-5 max-w-lg text-pretty text-[16.5px] leading-relaxed text-white/75">
@@ -122,7 +122,7 @@ export function HeroScene({ content: c = HOME_DEFAULTS.hero }) {
           type="button"
           onClick={toggle}
           aria-label={playing ? "Jeda video latar" : "Putar video latar"}
-          className="absolute bottom-28 right-5 grid size-11 place-items-center rounded-full border border-white/40 text-white backdrop-blur-sm transition-colors hover:bg-white hover:text-navy md:bottom-32 md:right-8"
+          className="absolute right-5 top-4 grid size-11 place-items-center rounded-full border border-white/40 bg-maroon-deep/60 text-white backdrop-blur-sm transition-colors hover:bg-white hover:text-navy md:right-8"
         >
           {playing ? (
             <svg aria-hidden viewBox="0 0 16 16" className="size-4" fill="currentColor"><rect x="3.5" y="3" width="3" height="10" rx="1" /><rect x="9.5" y="3" width="3" height="10" rx="1" /></svg>

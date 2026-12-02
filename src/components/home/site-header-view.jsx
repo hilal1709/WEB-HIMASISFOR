@@ -65,12 +65,12 @@ export function SiteHeader({ content: c = HOME_DEFAULTS.header }) {
 
   return (
     <header className={cn("sticky top-0 z-50 border-b bg-white transition-[border-color,box-shadow] duration-500", scrolled ? "border-line shadow-[0_8px_24px_-20px_rgb(20_33_61/0.45)]" : "border-transparent")}>
-      <div className={cn("mx-auto flex max-w-[1240px] items-center justify-between gap-6 px-5 transition-[height] duration-500 ease-cinematic md:px-8", scrolled ? "h-16" : "h-20")}>
-        <a href="/" aria-label={`${c.logoAlt}, ke beranda`} className="shrink-0">
-          <Image src={c.logo} alt={c.logoAlt} width={1400} height={420} priority className={cn("w-auto transition-[height] duration-500", scrolled ? "h-9" : "h-11")} />
+      <div className={cn("mx-auto flex max-w-[1240px] items-center justify-between gap-2 px-4 transition-[height] duration-500 ease-cinematic sm:gap-6 sm:px-5 md:px-8", scrolled ? "h-16" : "h-20")}>
+        <a href="/" aria-label={`${c.logoAlt}, ke beranda`} className="min-w-0 shrink">
+          <Image src={c.logo} alt={c.logoAlt} width={1400} height={420} priority className={cn("w-auto max-w-full object-contain object-left transition-[height] duration-500", scrolled ? "h-9" : "h-10 sm:h-11")} />
         </a>
 
-        <NavigationMenu className="hidden lg:flex" aria-label="Menu utama">
+        <NavigationMenu className="hidden xl:flex" aria-label="Menu utama">
           <NavigationMenuList>
             {NAV.map((item, idx) =>
               item.items?.length ? (
@@ -99,10 +99,10 @@ export function SiteHeader({ content: c = HOME_DEFAULTS.header }) {
           </NavigationMenuList>
         </NavigationMenu>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <SearchButton nav={NAV} placeholder={c.searchPlaceholder} empty={c.searchEmpty} />
           {c.pmb?.label && (
-            <a href={c.pmb.href} {...ext(c.pmb.href)} className="hidden h-10 items-center rounded-md bg-maroon px-5 text-sm font-semibold text-white transition-colors hover:bg-maroon-deep sm:inline-flex">
+            <a href={c.pmb.href} {...ext(c.pmb.href)} className="hidden h-11 items-center whitespace-nowrap rounded-md bg-maroon px-5 text-sm font-semibold text-white transition-colors hover:bg-maroon-deep sm:inline-flex">
               {c.pmb.label}
             </a>
           )}
@@ -161,7 +161,7 @@ function SearchButton({ nav: NAV, placeholder, empty }) {
   const shown = links.filter((l) => (l.label + " " + (l.desc ?? "")).toLowerCase().includes(q.toLowerCase()));
   return (
     <Modal onOpenChange={(o) => !o && setQ("")}>
-      <ModalTrigger aria-label="Cari" className="grid size-10 place-items-center rounded-md text-navy transition-colors hover:bg-cream">
+      <ModalTrigger aria-label="Cari" className="grid size-11 place-items-center rounded-md text-navy transition-colors hover:bg-cream">
         <svg aria-hidden viewBox="0 0 20 20" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
           <circle cx="9" cy="9" r="6" />
           <path d="M13.5 13.5 17 17" />
@@ -198,7 +198,7 @@ function MobileMenu({ c }) {
   const [open, setOpen] = useState(null);
   return (
     <Sheet>
-      <SheetTrigger aria-label="Buka menu" className="grid size-10 place-items-center rounded-md text-navy ring-1 ring-line transition hover:bg-cream lg:hidden">
+      <SheetTrigger aria-label="Buka menu" className="grid size-11 place-items-center rounded-md text-navy ring-1 ring-line transition hover:bg-cream xl:hidden">
         <MenuGlyph className="size-5" />
       </SheetTrigger>
       <SheetContent>

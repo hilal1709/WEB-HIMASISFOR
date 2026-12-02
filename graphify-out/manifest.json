@@ -1626,16 +1626,16 @@
     "semantic_hash": "ecabec017e09915a597fb277ab01b68d"
   },
   "src/components/home/expertise-scene.jsx": {
-    "mtime": 1794633189.7221136,
-    "seen": 1794651734.918489,
-    "ast_hash": "344469055dd60d975187cb9177054472",
-    "semantic_hash": "344469055dd60d975187cb9177054472"
+    "mtime": 1796184865.4658566,
+    "seen": 1796185192.27835,
+    "ast_hash": "d8a8e1ca6d5c433056588323db5ed46b",
+    "semantic_hash": ""
   },
   "src/components/home/hero-scene.jsx": {
-    "mtime": 1794554492.9400003,
-    "seen": 1794651734.9184952,
-    "ast_hash": "6973e79fe16cdd804a58afc29f662e3f",
-    "semantic_hash": "6973e79fe16cdd804a58afc29f662e3f"
+    "mtime": 1796184835.7566416,
+    "seen": 1796185192.2793655,
+    "ast_hash": "ff6c9a9c5386d0a7a15c549ae84eeb85",
+    "semantic_hash": ""
   },
   "src/components/home/join-scene.jsx": {
     "mtime": 1794553266.0063727,
@@ -2454,10 +2454,10 @@
     "semantic_hash": "50c5cc8be146507135972fe1ec9ad7aa"
   },
   "src/components/home/accreditation-band.jsx": {
-    "mtime": 1794553091.2454035,
-    "seen": 1794651734.918464,
-    "ast_hash": "5ab2d3971c24bcd8f52746247448c841",
-    "semantic_hash": "5ab2d3971c24bcd8f52746247448c841"
+    "mtime": 1796184837.3771243,
+    "seen": 1796185192.270217,
+    "ast_hash": "30991341f87dd30630f48199b663c80f",
+    "semantic_hash": ""
   },
   "src/components/home/partners-marquee.jsx": {
     "mtime": 1794553266.0056467,
@@ -4434,15 +4434,15 @@
     "semantic_hash": "76cc920b5c300241483dac4a373b15d8"
   },
   "src/components/home/site-footer-view.jsx": {
-    "mtime": 1794553044.2512271,
-    "seen": 1794651734.9185252,
-    "ast_hash": "dccadfdb46466d1b236ab5bad8e05d2f",
-    "semantic_hash": "dccadfdb46466d1b236ab5bad8e05d2f"
+    "mtime": 1796184838.149036,
+    "seen": 1796185192.2876499,
+    "ast_hash": "7bb953f6c88a5d678272821703dd8dca",
+    "semantic_hash": ""
   },
   "src/components/home/site-header-view.jsx": {
-    "mtime": 1796140041.4424958,
-    "seen": 1796140200.5507505,
-    "ast_hash": "53979494d7b153fe878382b90294bf8c",
+    "mtime": 1796184835.1764936,
+    "seen": 1796185192.2887263,
+    "ast_hash": "78dcc7d8dc364339eaef973c00d8848c",
     "semantic_hash": ""
   },
   "src/components/realtime/live-refresh.jsx": {

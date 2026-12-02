@@ -1,0 +1,7 @@
+/* Pada layar sentuh, seluruh isi kartu terbaca tanpa bergantung pada hover. */
+@media (min-width: 768px) and (hover: none) {
+  .expertise-card { aspect-ratio: auto; }
+  .expertise-card-image { position: relative; inset: auto; aspect-ratio: 16 / 10; }
+  .expertise-card-panel { position: relative; inset: auto; }
+  .expertise-card-details { grid-template-rows: 1fr; }
+}

@@ -8,7 +8,7 @@ import { LottieIllustration } from "@/components/media/lottie-illustration";
 export function AccreditationBand({ content: ACCREDITATION = HOME_DEFAULTS.accreditation }) {
   return (
     <section id="akreditasi" aria-label="Akreditasi" className="bg-navy text-white">
-      <Container className="flex flex-col gap-6 py-8 md:flex-row md:items-center md:gap-10">
+      <Container className="flex flex-col gap-6 py-8 lg:flex-row lg:items-center lg:gap-10">
         <Modal>
           <ModalTrigger className="group relative w-32 shrink-0 overflow-hidden rounded border border-gold/50 bg-white" aria-label="Perbesar sertifikat akreditasi">
             <Image src={ACCREDITATION.certificate} alt="Sertifikat akreditasi" width={1151} height={762} className="h-auto w-full transition-transform duration-700 ease-cinematic group-hover:scale-110" />
@@ -24,7 +24,7 @@ export function AccreditationBand({ content: ACCREDITATION = HOME_DEFAULTS.accre
           {ACCREDITATION.lead} <em className="italic text-gold">“{ACCREDITATION.grade}”</em>
           <span className="block font-sans text-sm text-white/65 md:mt-1">{ACCREDITATION.issuer}{ACCREDITATION.issuerFull && ` · ${ACCREDITATION.issuerFull}`}</span>
         </p>
-        <dl className="grid gap-x-10 gap-y-2 text-sm md:ml-auto md:grid-cols-2">
+        <dl className="grid gap-x-10 gap-y-4 text-sm sm:grid-cols-2 lg:ml-auto">
           {ACCREDITATION.rows.map(({ label, value }) => (
             <div key={label}>
               <dt className="kicker text-[11px] text-gold">{label}</dt>

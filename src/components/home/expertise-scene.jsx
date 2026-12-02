@@ -3,6 +3,7 @@ import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { A11y, Keyboard } from "swiper/modules";
 import "swiper/css";
+import "./expertise-responsive.css";
 import { HOME_DEFAULTS } from "@/lib/home-cms/defaults";
 import { cn } from "@/lib/utils";
 import { ArrowLink, Container, SectionHeader } from "./shared";
@@ -45,15 +46,17 @@ export function ExpertiseScene({ content: EXPERTISE = HOME_DEFAULTS.expertise, i
 
 function Card({ item, index, open, careersLabel }) {
   return (
-    <a href={`/bidang-keahlian#bidang-${item.slug}`} className="group relative block aspect-[3/4] overflow-hidden rounded-lg bg-maroon-deep text-white">
-      {item.image && <Image src={item.image} alt="" fill sizes="(min-width:1024px) 300px, (min-width:768px) 45vw, 85vw" className={cn("object-cover transition-transform duration-1000 ease-cinematic group-hover:scale-[1.07]", item.crop && "scale-[1.12]")} />}
+    <a href={`/bidang-keahlian#bidang-${item.slug}`} className="expertise-card group relative block overflow-hidden rounded-lg bg-maroon-deep text-white md:aspect-[3/4]">
+      <div className="expertise-card-image relative aspect-[16/10] md:absolute md:inset-0 md:aspect-auto">
+        {item.image && <Image src={item.image} alt="" fill sizes="(min-width:1024px) 300px, (min-width:768px) 45vw, 85vw" className={cn("object-cover transition-transform duration-1000 ease-cinematic group-hover:scale-[1.07]", item.crop && "scale-[1.12]")} />}
+      </div>
       <span className="absolute left-4 top-4 grid size-9 place-items-center rounded-full bg-gold font-serif text-sm text-navy">{String(index + 1).padStart(2, "0")}</span>
-      <div className="absolute inset-x-0 bottom-0 bg-maroon/[0.94] p-5">
+      <div className="expertise-card-panel bg-maroon/[0.94] p-5 md:absolute md:inset-x-0 md:bottom-0">
         <div className="flex items-center gap-3">
           {item.lottie && <LottieIllustration src={item.lottie} replayOnHover className="size-12 shrink-0" />}
           <h3 className="font-serif text-[1.45rem] leading-tight">{item.title}</h3>
         </div>
-        <div className={cn("grid transition-[grid-template-rows] duration-700 ease-cinematic", open ? "grid-rows-[1fr]" : "grid-rows-[0fr] group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr]")}>
+        <div className={cn("expertise-card-details grid transition-[grid-template-rows] duration-700 ease-cinematic", open ? "grid-rows-[1fr]" : "grid-rows-[0fr] group-hover:grid-rows-[1fr] group-focus-visible:grid-rows-[1fr]")}>
           <div className="overflow-hidden">
             <p className="pt-3 text-sm leading-relaxed text-white/80">{item.body}</p>
             <p className="kicker mt-4 text-[11px] text-gold-soft">{careersLabel}</p>
